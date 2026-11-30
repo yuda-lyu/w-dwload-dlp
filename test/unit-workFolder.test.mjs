@@ -36,4 +36,17 @@ describe(`work folder rules in the source (R3)`, function() {
         }
     })
 
+    it(`should require wsemi 1.9.90 or later, whose fsDeleteFolderSafe returns a result object synchronously without throwing, which the deletion of the work folder relies on`, function() {
+        //規格: 清理端不接.catch、不檢查結果; 舊版wsemi回Promise, 刪除失敗會成為未處理之rejection
+        let atLeast = (a, b) => {
+            let i = a.findIndex((v, k) => v !== b[k])
+            return i < 0 || a[i] > b[i]
+        }
+        let ver = (v) => String(v).replace(/^[^\d]*/, '').split('.').map(Number)
+        let pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'))
+        let installed = JSON.parse(fs.readFileSync('node_modules/wsemi/package.json', 'utf8')).version
+        assert.strict.equal(atLeast(ver(pkg.dependencies.wsemi), [1, 9, 90]), true, pkg.dependencies.wsemi)
+        assert.strict.equal(atLeast(ver(installed), [1, 9, 90]), true, installed)
+    })
+
 })

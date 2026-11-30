@@ -2,6 +2,13 @@
 
 本檔為執行工作時特有之累積經驗,留給後續之嘗試、執行與判斷,由agent自行編列、擴充與維護.過長時抽出舊者為`experience_<年月日>.md`,並於本檔註明何時抽出.
 
+## wsemi 1.9.90 刪除函數改同步(2026-11-30,dl765,第 765 項下游,Gitea #253、#255;規則 R3)
+
+- **只升 wsemi 不改呼叫端的後果**:`await fsDeleteFolderSafe(fdWork).catch(() => {})` 之 `.catch` 對結果物件呼叫即拋 `TypeError`,在 `finally` 內蓋過本次結果——修前紅實跑(1.9.90＋舊呼叫)五個不連網測試檔 47 案紅、41 案綠,紅案為走到工作夾清理之呼叫(直接拋出該 `TypeError`,或使 reject 值成為物件而非字串).升套件前先 Grep 回傳值之 `.catch`／`.then`／`Promise.all` 用法.
+- **量「同步等待可否接受」以實機獨占開檔**:子行程 `fs.openSync(fp, fs.constants.O_RDONLY | 0x10000000)`(libuv 之 `UV_FS_O_EXLOCK`,不共用刪除)可重現 Windows 占用(一般 `openSync` 帶共用刪除,重現不出);刪該夾得 `EPERM`.呼叫前排一個 0 ms 計時器,量其實際觸發時刻即阻塞時間.結果:舊版約 108 ms 後放棄(Node `rmSync` 內層等待,同步),新版持續占用約 322 ms、4 次嘗試,第 1 次重試時放開則約 102 ms 刪成;無占用時 3 個 1 MB 檔之工作夾刪除中位數新 1.26 ms、舊 1.16 ms.舊版只重試 `EBUSY`,對此實際情形從未重試.
+- **相依之連帶範圍**:本次升版只有頂層 `wsemi` 變動;`w-ffmpeg` 之 `dist` 內嵌自己那份 wsemi(只 `require` Node 內建模組),`toolg/` 所用之 `w-package-tools` 各入口不匯入 wsemi.
+- **變異用鏡像根**(`tmp/` 內,結束即清):只複製 `src`、`test`、`bin`、`package.json`、`README.md`,模組向上解析到本庫 `node_modules`;鏡像根內不可放殘缺之 `node_modules/wsemi`(會截斷解析),故讀 `node_modules/wsemi/package.json` 之相依下限案另用一個只放該檔之鏡像根.
+
 ## 測試取得 ffmpeg.exe 與樣本(2026-11-25,tdlp632,排程第 632 項;規則 R6)
 
 - **`w-ffmpeg` 之公開 UMD 入口與頂層 wsemi 無關**:`w-ffmpeg` 1.0.60 之 `dist/w-ffmpeg.umd.js` 把 wsemi 打包進去(發布時之版本,無鎖),頂層 `node_modules/wsemi` 升到 1.9.75 對 `WFfmpeg.ensureBins` 與 `WDwloadDlp` 內部之取得**皆無作用**(`npm ls` 顯示 deduped 1.9.75 會讓人誤以為已套);深層入口 `w-ffmpeg/src/ensureBins.mjs` 才經頂層 wsemi(有鎖).實測兩程序同時對空快取取得:公開入口每分片取 2 次(共 10 次、約 27 秒、無等候),深層入口每分片 1 次(共 5 次、另一程序 `lock-wait`、約 10 秒).故 tdlp632 輪暫以深層入口作測試之共用取得點;**已解(2026-11-25 t633b)**:`w-ffmpeg` 1.0.61 之 `dist` 內嵌 wsemi 1.9.76(`lock-wait` 在 dist 內),取得點已改回公開入口 `WFfmpeg.ensureBins`.檢查法:`grep -c "E_LOCK_TIMEOUT" node_modules/w-ffmpeg/dist/*.umd.js`(0＝無鎖).
@@ -25,11 +32,11 @@
 ## 併行呼叫與工作夾(2026-10-29,bin-dlp2)
 
 - **根因**:`dw_mp4`、`dw_m3u8` 兩功能測試在 `mocha --parallel` 下各在一個 worker 行程,共用同一下載夾,且皆 `clean: true`(`fsCleanFolder` 整夾)→ 後開始者清掉先開始者下載中之檔 → `[outputNotFound] … it may be removed during downloading`.改造前下載夾在執行檔旁(同樣共用),屬既有缺陷;`clean` 之 JSDoc 自承「單一程序執行時」才可用,即**並行即互相破壞之設計**,不是時序偶發.修法是消除共用(每次呼叫自有工作夾)而非調 `clean` 或加鎖.
-- **工作夾由 yt-dlp 寫檔時自動建立**(沿用 bin-dlp 輪之 `Downloads` 作法,功能測試實證可行),故不另 `mkdir`,也不新增錯誤碼;結束時 `finally` 整夾刪(`fsDeleteFolderSafe`:被占用時重試,失敗忽略).刪除失敗**不可**蓋過本次結果(`finally` 內拋錯會取代 `return`／rejection),所以 `.catch(() => {})`.
+- **工作夾由 yt-dlp 寫檔時自動建立**(沿用 bin-dlp 輪之 `Downloads` 作法,功能測試實證可行),故不另 `mkdir`,也不新增錯誤碼;結束時 `finally` 整夾刪(`fsDeleteFolderSafe`:被占用時重試,失敗忽略).刪除失敗**不可**蓋過本次結果(`finally` 內拋錯會取代 `return`／rejection);原以 `.catch(() => {})` 達成,**wsemi 1.9.90 起改為直接呼叫**(該函數同步回結果物件而不拋錯,見上方 dl765 節).
 - **殘留清理只看工作夾本身之修改時間**(`statSync(fd).mtimeMs`),不掃夾內檔案;名稱以 `reWork` 認(`^\d{14}-[0-9A-Za-z]{6}$`),與 `mkIdWork`(`now2strp()-genID(6)`)成對,有測試保證「呼叫所產生之名稱確為清除所認得」(逾時後的自己之殘留夾被清掉).`Dirent.isDirectory()` 對連結為 false,故不會跟進連結.
 - **併行案不用 sleep**:假 yt-dlp(`test/tools/fakeDlp.mjs`)以環境變數 `FAKE_DLP_GATE` 為閘門——寫好 `.part` 後建立 `<gate>-<url 末段>.started`,等 `<gate>-<末段>` 檔出現才繼續;測試輪詢 `.started` 後才斷言,再逐個放行,故「A 先結束時 B 下載中之檔仍在」是確定性的.案例中途失敗時 `afterEach` 放行全部閘門並 `allSettled`,否則假行程與未處理 rejection 殘留到下一案.
 - **`os.tmpdir()` 在 Windows 每次呼叫都讀 `process.env.TEMP`／`TMP`**(Node 24 實測),測試把兩者導到 `test/_tmp/workFolder/tmp` 即可隔離殘留清理案,不碰使用者暫存夾;並以 `assert(os.tmpdir() === 導向處)` 防導向失效.
-- **刪除失敗之模擬**:攔截 `fs.rmSync`(只對工作夾路徑底下拋 `EPERM`,其餘透傳).wsemi 之 `fsDeleteFolder`／`fsDeleteFolderSafe` 皆經 default import 之 `fs` 於呼叫時查 `rmSync`,攔截有效;`EPERM` 不是 `EBUSY`,`fsDeleteFolderSafe` 不重試而立即 reject,測試不拖慢.攔截前先暖機一次(快取就緒),使攔截只影響工作夾.
+- **刪除失敗之模擬**:攔截 `fs.rmSync`(只對工作夾路徑底下拋 `EPERM`,其餘透傳).wsemi 之 `fsDeleteFolder`／`fsDeleteFolderSafe` 皆經 default import 之 `fs` 於呼叫時查 `rmSync`,攔截有效(1.9.90 亦然,另可攔 `readdirSync` 模擬走訪中失敗);1.9.90 起 `EPERM` 屬可重試碼,`fsDeleteFolderSafe` 試 4 次(同步等待合計 0.3 s)才回 `{ error }`(舊版不重試而立即 reject).攔截前先暖機一次(快取就緒),使攔截只影響工作夾.
 - **變異腳本**(`tmp/` 內,結束即清):以字串取代逐項改壞 `src/WDwloadDlp.mjs`,每項先 `node --check` 確認語法有效再跑相關三檔,以 mocha json reporter 取失敗標題判定 killed;`src` 為 CRLF,多行取代前須把 `\n` 轉 `\r\n`;結束(含中途失敗)必寫回基準檔並比對 sha256.
 - **測試鎖會久等**:其他套件(如 wsemi 負載試驗)可獨占兩槽數十分鐘,`quiet-run --lock` 會排隊;排隊中之指令於取得鎖時才讀檔,等待期間不要改動它會跑的 `src/`、測試檔.先寫完測試與文件,鎖到手再一次跑完.
 

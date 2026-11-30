@@ -117,8 +117,9 @@ async function runInWork(fun) {
     finally {
 
         //刪除工作夾(含中介檔與失敗時的殘檔), 暫時被占用(例如防毒掃描)時重試, 仍刪不掉則忽略並留待之後調用的殘留清理, 不可讓清理失敗蓋過本次調用的結果
-        await fsDeleteFolderSafe(fdWork)
-            .catch(() => {})
+        //wsemi 1.9.90起之fsDeleteFolderSafe為同步, 回傳結果物件而不拋錯, 故不接.catch(對結果物件呼叫即拋TypeError)亦不檢查結果;
+        //沿用預設retries 3: 僅占用類錯誤才重試, 重試前之同步等待合計至多0.3秒(期間阻塞事件迴圈), 換取不遺留工作夾
+        fsDeleteFolderSafe(fdWork)
 
     }
 

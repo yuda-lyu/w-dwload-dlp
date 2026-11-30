@@ -367,4 +367,86 @@ describe(`work folder of each call`, function() {
         assert.strict.deepStrictEqual(listRoot(), [])
     })
 
+    //規格(R3): 清理失敗不得蓋過本次呼叫之結果. 工作夾之刪除在runInWork之finally內(WDwloadDlp與dwloadSubtitle共用), fsDeleteFolderSafe(wsemi 1.9.90起)同步回結果物件且不拋錯, 本套件不檢查該結果:
+    //底層fs拋出任何值時, 成功之呼叫仍resolve原結果、失敗之呼叫仍reject原錯誤字串, 刪不掉之工作夾留下; 占用類(EPERM)重試3次後放棄(共4次), 其他立即停止
+    let mkErr = (code) => {
+        let err = new Error(`${code}: fake`)
+        err.code = code
+        return err
+    }
+
+    let faults = [
+        //method: 被攔截之fs函數(只攔工作夾內之路徑); thrown: 拋出之值; tries: 清理本次工作夾時該函數被呼叫之次數
+        { title: 'rmSync throws a busy error (EPERM) on every attempt', method: 'rmSync', thrown: () => mkErr('EPERM'), tries: 4 },
+        { title: 'rmSync throws an error that is not a busy code (EIO)', method: 'rmSync', thrown: () => mkErr('EIO'), tries: 1 },
+        { title: 'readdirSync throws a value that is not an Error while the folder is walked', method: 'readdirSync', thrown: () => 'fake thrown string', tries: 1 },
+    ]
+
+    let resolvedWith = (check) => (got) => {
+        assert.strict.equal(got.ok, true, `should resolve, but rejected with: ${String(got.err)}`)
+        check(got.value)
+    }
+    let rejectedWith = (code) => (got) => {
+        assert.strict.equal(got.ok, false, 'should reject')
+        assert.strict.equal(typeof got.err, 'string', `reject value should be the string of the call, but was: ${String(got.err)}`) //既有之reject型態為字串
+        assert.strict.equal(got.err.startsWith(`[${code}] `), true, got.err)
+    }
+
+    let outcomes = [
+        {
+            title: 'the success of WDwloadDlp',
+            url: urlOf('v'),
+            run: (url) => WDwloadDlp(url, path.join(fdOut, 'k.mp4')),
+            check: resolvedWith((r) => {
+                assert.strict.equal(r, 'ok')
+                assert.strict.equal(fs.readFileSync(path.join(fdOut, 'k.mp4'), 'utf8'), `FAKE-MP4 ${urlOf('v')}`)
+            }),
+        },
+        { title: 'the rejection of WDwloadDlp when yt-dlp fails', url: urlOf('fail'), run: (url) => WDwloadDlp(url, path.join(fdOut, 'k.mp4')), check: rejectedWith('dlpFailed') },
+        { title: 'the rejection of WDwloadDlp when the output can not be copied to fp', url: urlOf('v'), run: (url) => WDwloadDlp(url, mkBlockedFp()), check: rejectedWith('copyFailed') },
+        {
+            title: 'the success of dwloadSubtitle',
+            url: urlOf('subManual'),
+            run: (url) => WDwloadDlp.dwloadSubtitle(url),
+            check: resolvedWith((r) => {
+                assert.strict.equal(r.url, urlOf('subManual'))
+                assert.strict.equal(r.plainText, '第一句\n第二 句') //test/tools/fakeDlpSub.mjs之字幕內容
+            }),
+        },
+        { title: 'the rejection of dwloadSubtitle when there is no subtitle', url: urlOf('subNone'), run: (url) => WDwloadDlp.dwloadSubtitle(url), check: rejectedWith('noSubtitle') },
+    ]
+
+    for (let f of faults) {
+        for (let c of outcomes) {
+            it(`should keep ${c.title} when deleting its work folder fails because ${f.title} (R3)`, async function() {
+                if (!isWindows()) {
+                    this.skip()
+                }
+                let bak = fs[f.method]
+                let tried = []
+                fs[f.method] = (p, ...rest) => {
+                    let r = path.resolve(String(p))
+                    if (r.toLowerCase().startsWith(path.resolve(fdRoot).toLowerCase() + path.sep)) {
+                        tried.push(r)
+                        throw f.thrown()
+                    }
+                    return bak(p, ...rest)
+                }
+                let got = null
+                try {
+                    got = await c.run(c.url).then((value) => ({ ok: true, value }), (err) => ({ ok: false, err }))
+                }
+                finally {
+                    fs[f.method] = bak
+                }
+                c.check(got)
+
+                //攔截有效: 確實嘗試刪除本次之工作夾且失敗, 工作夾留下(留待之後呼叫之殘留清理)
+                let w = workOf(c.url)
+                assert.strict.equal(tried.filter((v) => sameDir(v, w)).length, f.tries, tried.join('\n'))
+                assert.strict.equal(fs.existsSync(w), true)
+            })
+        }
+    }
+
 })
