@@ -1,6 +1,6 @@
 {
   "name": "w-dwload-dlp",
-  "version": "1.0.106",
+  "version": "1.0.107",
   "main": "dist/w-dwload-dlp.umd.js",
   "dependencies": {
     "w-ffmpeg": "^1.0.80",
