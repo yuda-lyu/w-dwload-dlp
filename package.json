@@ -1,13 +1,13 @@
 {
   "name": "w-dwload-dlp",
-  "version": "1.0.107",
+  "version": "1.0.108",
   "main": "dist/w-dwload-dlp.umd.js",
   "dependencies": {
-    "w-ffmpeg": "^1.0.80",
-    "wsemi": "^1.9.104"
+    "w-ffmpeg": "^1.0.81",
+    "wsemi": "^1.9.106"
   },
   "devDependencies": {
-    "w-package-tools": "^1.1.35"
+    "w-package-tools": "^1.1.36"
   },
   "scripts": {
     "test": "mocha --parallel \"test/*.test.mjs\" --timeout 180000",
