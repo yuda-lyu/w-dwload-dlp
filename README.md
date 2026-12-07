@@ -8,8 +8,29 @@ A download tool for video.
 [![npm download](https://img.shields.io/npm/dm/w-dwload-dlp.svg)](https://npmjs.org/package/w-dwload-dlp) 
 [![jsdelivr download](https://img.shields.io/jsdelivr/npm/hm/w-dwload-dlp.svg)](https://www.jsdelivr.com/package/npm/w-dwload-dlp)
 
-## Documentation
-To view documentation or get support, visit [docs](https://yuda-lyu.github.io/w-dwload-dlp/global.html).
+## 定位
+
+以yt-dlp下載影音串流與YouTube字幕之Windows工具
+
+## 何時用 / 不適用
+
+- 適用:依網址下載單一影音(`yt-dlp` 支援之網站與 HLS 串流)至指定檔案,影音分軌者合併為 mp4,並以回呼回報進度
+- 適用:只取 YouTube 字幕(`WDwloadDlp.dwloadSubtitle`),不下載影片,不需瀏覽器與登入
+- 適用:內網或離線部署:以快取或鏡像取得 `yt-dlp.exe` 與 `ffmpeg.exe`(見〈外部執行檔〉)
+- 不適用:Windows 以外之作業系統
+- 不適用:一般檔案之 HTTP 下載,請用 w-dwload-file
+- 不適用:整個播放清單或頻道之批次下載(請傳單一影片之網址)
+- 不適用:只需下載 Facebook Reel 且不想取得外部執行檔,請用 w-dwload-reel
+
+## API 一覽
+<!-- wpt:api:start files=WDwloadDlp.mjs,ensureBins.mjs -->
+
+| 名稱 | 參數 | 說明 |
+| --- | --- | --- |
+| WDwloadDlp | url, fp, [opt], [opt.funProg] | 下載video檔案，預設轉mp4，核心調用yt-dlp，只能用於Windows作業系統 |
+| ensureBins | [opt] | 取得本套件之外部執行檔yt-dlp.exe: 首次使用時自GitHub主幹(master)下載(或自鏡像取得)，以清單之SHA-256與大小校驗，之後自快取取得(亦校驗) |
+
+<!-- wpt:api:end -->
 
 ## Core
 > `w-dwload-dlp` is basing on `yt-dlp`, and should run in `Windows`.
@@ -69,6 +90,32 @@ test()
 // prog 100.00% 99 99
 // len 22394508
 // done: ./test.mp4
+```
+
+## 用法
+
+
+前置條件:Windows、可連網;首次執行會自動取得 `yt-dlp.exe` 與 `ffmpeg.exe`(見〈外部執行檔〉).改寫自 `g.mjs` 與〈下載字幕〉之範例:
+
+```js
+import WDwloadDlp from 'w-dwload-dlp/src/WDwloadDlp.mjs'
+
+async function test() {
+
+    //下載影音存為mp4
+    await WDwloadDlp('https://www.youtube.com/watch?v=jfXg5ZslKg4', './test.mp4', {
+        funProg: (prog, nn, na) => console.log('prog', `${prog.toFixed(2)}%`, nn, na),
+    })
+
+    //只取字幕, 不下載影片
+    let r = await WDwloadDlp.dwloadSubtitle('https://www.youtube.com/watch?v=TXcnAHNA0RU', { langs: ['zh-TW', 'en'] })
+    console.log(r.title, r.language, r.segmentsCount)
+
+}
+test()
+    .catch((err) => {
+        console.log('catch', err) //reject字串首行為「[代碼] 說明與處置」
+    })
 ```
 
 ## 下載字幕
@@ -163,3 +210,6 @@ catch (err) {
 - 移除選項 `opt.clean`:共用下載夾時預先清除會把併行呼叫下載中之檔清掉(`[outputNotFound]`),改為各呼叫自有工作夾後已無共用之暫存檔可清.傳入 `clean` 不再有作用(不保留別名);崩潰殘留之舊工作夾改由每次呼叫開始時自動清除逾 24 小時者.
 - 新增相依 `wsemi` ≥ 1.9.27、`w-ffmpeg` ≥ 1.0.29;`ffmpeg.exe` 不再位於 `node_modules/w-ffmpeg/src/`.
 - `WDwloadDlp(url, fp, opt)` 把 `url` 置於 yt-dlp 引數 `--` 之後(修正選項注入):以 `-` 開頭之 `url`(例如 `--version`)改視為網址,由 yt-dlp 回 `[dlpFailed] … is not a valid URL`;原先會被當成 yt-dlp 選項執行(`--version` 令 yt-dlp 印出版本並以離開碼 0 結束,回 `[outputNotFound]`).呼叫端若以未經驗證之字串當 `url`,不再能夾帶選項.
+
+## Documentation
+To view documentation or get support, visit [docs](https://yuda-lyu.github.io/w-dwload-dlp/global.html).

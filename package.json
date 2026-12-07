@@ -1,13 +1,14 @@
 {
   "name": "w-dwload-dlp",
-  "version": "1.0.108",
+  "version": "1.0.109",
+  "description": "以yt-dlp下載影音串流與YouTube字幕之Windows工具",
   "main": "dist/w-dwload-dlp.umd.js",
   "dependencies": {
-    "w-ffmpeg": "^1.0.81",
-    "wsemi": "^1.9.106"
+    "w-ffmpeg": "^1.0.82",
+    "wsemi": "^1.9.107"
   },
   "devDependencies": {
-    "w-package-tools": "^1.1.36"
+    "w-package-tools": "^1.1.37"
   },
   "scripts": {
     "test": "mocha --parallel \"test/*.test.mjs\" --timeout 180000",
@@ -25,7 +26,11 @@
     "youtube",
     "bilibili",
     "windows",
-    "nodejs"
+    "nodejs",
+    "subtitle",
+    "字幕",
+    "影音下載",
+    "m3u8"
   ],
   "author": "yuda-lyu(semisphere)",
   "license": "MIT"
