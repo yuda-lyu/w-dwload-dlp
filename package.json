@@ -1,6 +1,6 @@
 {
   "name": "w-dwload-dlp",
-  "version": "1.0.114",
+  "version": "1.0.115",
   "description": "以yt-dlp下載影音串流與YouTube字幕之Windows工具",
   "main": "dist/w-dwload-dlp.umd.js",
   "dependencies": {
