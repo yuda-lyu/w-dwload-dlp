@@ -8,7 +8,7 @@
 |---|---|
 | `bin/yt-dlp.exe` | yt-dlp stable **2026.10.26**(brotli **1.2.1**),入 git、**不入 npm 包** |
 | `bin/manifest.json` | 制式清單 schema 1:`mode: "floating"`、`repo: yuda-lyu/w-dwload-dlp`、不帶 `commit`、`version`(yt-dlp 版本,取自 `bin/yt-dlp.exe --version`)、`files: [{ name, path, sha256, size }]`;由 `toolg/genBinManifest.mjs` 產生;入 git 且入 npm 包(取不到主幹清單時之基準清單) |
-| `src/ensureBins.mjs` | 轉呼叫 wsemi `fsEnsureBins('bin/manifest.json', { …opt, pkgRoot })`;`pkgRoot` 以本檔位置推得(`src/`、`dist/` 皆為套件根下一層);不轉傳 `floatingManifestUrl` |
+| `src/ensureBins.mjs` | 轉呼叫 wsemi `fsEnsureBins('bin/manifest.json', { pkgRoot, callerOpt: opt })`(使用端之 opt 由 wsemi 檢測);`pkgRoot` 以本檔位置推得(`src/`、`dist/` 皆為套件根下一層);不轉傳 `floatingManifestUrl` |
 | `src/WDwloadDlp.mjs` | `await ensureBins({ names: 'yt-dlp.exe' })` 取 yt-dlp.exe、`await WFfmpeg.ensureBins({ names: 'ffmpeg.exe' })` 取 ffmpeg.exe(`import WFfmpeg from 'w-ffmpeg'`,rollup external);失敗以字串 reject `[exeNotReady] …\n<錯誤碼> <說明>`(離線缺檔 `E_OFFLINE_MISSING` 時次行為 `offline: <缺之檔名> not in the cache or the mirror; to prepare offline, call ensureBins() … and read err.missing[] …`,檔名取自 `err.missing[].name`,不帶 sha256、路徑、網址、大小;由 `strExeNotReady` 組,`WDwloadDlp` 與 `dwloadSubtitle` 共用;2026-11-18 起,wsemi 1.9.64 之 V20);`ensureBins()` 之 `E_OFFLINE_MISSING` 訊息不帶值,sha256、大小、`cachePath`/`mirrorPath` 在 `err.missing[]`;`WDwloadDlp.ensureBins = ensureBins`(靜態屬性,主檔只有 default 匯出);不再 `process.chdir` |
 | 工作夾(2026-10-29,bin-dlp2;規則 R3) | **每次呼叫用自己之工作夾** `os.tmpdir()/w-dwload-dlp/<now2strp()>-<genID(6)>/`(下載、合併、轉檔之中介檔皆在其內,夾由 yt-dlp 自動建立),`finally` 以 `fsDeleteFolderSafe` 整夾刪除(成功與失敗皆然;2026-11-30 dl765 起依 wsemi 1.9.90 之同步結果物件契約直接呼叫、不檢查結果;占用類重試 `retries` 3〔預設〕,同步等待合計至多 0.3 s,仍刪不掉則忽略);結果檔仍複製到呼叫端之 `fp`;**`opt.clean` 已移除**(不留別名);每次呼叫在 `ensureBins` 成功後先刪 `w-dwload-dlp/` 下命名符合 `reWork`、為資料夾、修改時間逾 `msStaleWork`(24 小時,單一常數)者(失敗忽略);主函數拆為 `WDwloadDlp`(前置檢查、取執行檔)、`runInWork`(工作夾生命週期,2026-11-04 起與 `dwloadSubtitle` 共用)與 `dwloadInWork`(於工作夾內下載並交付) |
 | 取得順序 | 快取(`bin-cache/<sha256>/yt-dlp.exe` 或 `W_BIN_CACHE`)→ 鏡像(`W_BIN_MIRROR`)→ GitHub master(`https://raw.githubusercontent.com/yuda-lyu/w-dwload-dlp/master/bin/yt-dlp.exe`);連網呼叫先取 master 之 `bin/manifest.json`(取不到/無效 → 基準清單),離線不取主幹清單;任何來源皆以清單校驗 |
@@ -65,3 +65,7 @@ bin-dlp 輪(2026-10-29)之結果:舊碼(HEAD)配新測試 14 案紅、變異 28 
 - 舊版套件(≤1.0.51)在無 `yt-dlp.exe` 時依 `yt-dlp/manifest.json`(或 `yt-dlp/yt-dlp.exe`)自 master 取,master 移除 `yt-dlp/` 後得 404(明確錯誤);既有 `yt-dlp.exe` 之舊安裝不受影響.
 - 行程被強制結束時 `bin-cache/<sha256>/` 內暫存檔之清理由 wsemi 處理;`os.tmpdir()/w-dwload-dlp/` 內之工作夾殘留則由之後任一次呼叫刪除逾 24 小時者(規則 R3).
 - 單一呼叫持續逾 24 小時(如錄製直播)者,其工作夾於他呼叫開始時會被視為殘留而嘗試刪除(殘留判定只看工作夾本身之修改時間);本套件定位為下載檔案,不支援,README 已載明.- Node 24.22.1 之 undici 缺陷(與本套件程式無關):伺服端回應後關閉連線(`Connection: close`)且用戶端因背壓暫停讀取時,於 `Parser.finish` 拋未捕捉之 `AssertionError(assert(!this.paused))` 使行程結束;GitHub raw 為 keep-alive 故未見;測試夾具刻意不設 `Connection: close`.
+
+## 外部執行檔之取得 `ensureBins`
+
+- 現況(2026-12-15,wsemi 1.9.114;未發布): `src/ensureBins.mjs` 只把使用端之 `opt` 以 `callerOpt` 交給 wsemi `fsEnsureBins`,由 wsemi 一處檢測(非一般物件或不可讀即以 `E_ARG` 拒收,只取自有屬性、每鍵讀一次,不收 `pkgRoot`、`floatingManifestUrl`),本套件不自行解構.測試 `test/unit-ensureBinsOpt.test.mjs`(4 案).
