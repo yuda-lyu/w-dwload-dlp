@@ -16,10 +16,16 @@ import strdelright from 'wsemi/src/strdelright.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
 import isnum from 'wsemi/src/isnum.mjs'
 import isfun from 'wsemi/src/isfun.mjs'
+import isErr from 'wsemi/src/isErr.mjs'
 import cint from 'wsemi/src/cint.mjs'
 import cdbl from 'wsemi/src/cdbl.mjs'
+import chkPath from 'wsemi/src/chkPath.mjs'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
+import getErrorMessage from 'wsemi/src/getErrorMessage.mjs'
 import execProcess from 'wsemi/src/execProcess.mjs'
 import fsIsFile from 'wsemi/src/fsIsFile.mjs'
+import fsReadText from 'wsemi/src/fsReadText.mjs'
+import fsReadJson from 'wsemi/src/fsReadJson.mjs'
 import fsCopyFile from 'wsemi/src/fsCopyFile.mjs'
 import fsDeleteFolder from 'wsemi/src/fsDeleteFolder.mjs'
 import fsDeleteFolderSafe from 'wsemi/src/fsDeleteFolderSafe.mjs'
@@ -48,8 +54,15 @@ function isWindows() {
 }
 
 
+//isNonBlankStr, 是否為非空白之原始字串(去除前後空白後不為空); url(交給spawn)與opt.langs之各語言共用
+function isNonBlankStr(v) {
+    return isestr(v) && v.trim() !== ''
+}
+
+
 //strExeNotReady, 取得外部執行檔失敗時reject之字串(既有契約為字串, 不改型別): 首行為[exeNotReady]與處置, 次行為錯誤碼與說明
 //訊息不帶路徑、sha256、網址與大小(輸入參數之檢測機制V20): 離線缺檔(E_OFFLINE_MISSING)時次行只含缺哪些檔之檔名與固定說明(離線準備請呼叫ensureBins()並讀err.missing[]取得放置位置), 其餘錯誤碼沿用ensureBins之說明(固定詞彙, 不含值)
+//說明只取Error之字串訊息, 其餘(非Error、訊息為空或非字串、讀取拋錯)只輸出錯誤碼; 不用getErrorMessage: 它對訊息讀不到或為物件之Error回其欄位之JSON、對訊息為空而有cause者回cause之訊息(實測), 會帶出路徑等值
 function strExeNotReady(what, err) {
     let code = get(err, 'code', 'E_ENSURE_BINS')
     let head = `[exeNotReady] can not prepare ${what}, check the network, or see the README (external executables) for W_BIN_CACHE, W_BIN_MIRROR and W_BIN_OFFLINE`
@@ -63,7 +76,15 @@ function strExeNotReady(what, err) {
         })
         return `${head}\n${code} offline: ${names.length > 0 ? names.join(', ') : 'the file(s)'} not in the cache or the mirror; to prepare offline, call ensureBins() (of this package for yt-dlp.exe, of w-ffmpeg for ffmpeg.exe) and read err.missing[] for where to put the file(s)`
     }
-    return `${head}\n${code} ${get(err, 'message', String(err))}`
+    let msg = ''
+    try {
+        let m = isErr(err) ? err.message : ''
+        if (isestr(m)) {
+            msg = m
+        }
+    }
+    catch (e) {}
+    return `${head}\n${code} ${msg}`.trimEnd()
 }
 
 
@@ -137,11 +158,13 @@ async function runInWork(fun) {
  * 每次調用在作業系統暫存夾(os.tmpdir())下之w-dwload-dlp夾內，以時間加隨機id命名專用之工作夾內作業(下載、合併、轉檔之中介檔皆在其內)，結束時(成功或失敗)刪除該夾，結果檔複製到fp，
  * 故多個調用可併行互不影響，不寫執行檔所在夾，也不切換工作路徑；每次調用開始時另刪除w-dwload-dlp/下修改時間逾24小時之殘留工作夾(行程崩潰或被強制結束所遺)
  *
- * @param {String} url 輸入網址字串，支援網站種類詳見yt-dlp；以-開頭之字串亦視為網址，不會被當成yt-dlp選項
- * @param {String} fp 輸入儲存video(*.mp4)檔案路徑字串
- * @param {Object} [opt={}] 輸入設定物件，預設{}
- * @param {Function} [opt.funProg=null] 輸入回傳進度函數，傳入參數為prog代表進度百分比、nn代表當前已下載ts檔案數量、na代表全部須下載ts檔案數量，預設null
- * @returns {Promise} 回傳Promise，resolve回傳成功訊息，reject回傳錯誤訊息字串，首行固定為`[代碼] 說明與處置`供調用方判斷錯誤類型，代碼可為osNotSupported、invalidUrl、exeNotReady、outputNotFound、copyFailed，以及yt-dlp執行失敗時由parseDlpError分類之unsupportedUrl、unavailable、sslFailed、dnsFailed、connectFailed、http403、http404、httpError、dlpFailed、execFailed，yt-dlp執行失敗時次行起依序為下載進度(有fragment資訊時)與yt-dlp之ERROR、WARNING原文
+ * @param {String} url 輸入網址字串，不得為空白，支援網站種類詳見yt-dlp；以-開頭之字串亦視為網址，不會被當成yt-dlp選項
+ * @param {String} fp 輸入儲存video(*.mp4)檔案路徑字串，須為可寫入之檔案路徑(不得為空白、含空字元、以路徑分隔字元結尾、為根或磁碟根，檔名不得為Windows保留名或含其不允許之字元)，於下載前檢測，不檢查存在與權限
+ * @param {Object} [opt={}] 輸入設定物件，須為一般物件，只讀其自有屬性，非一般物件視為未給，預設{}
+ * @param {Function} [opt.funProg=null] 輸入回傳進度函數，傳入參數為prog代表進度百分比、nn代表當前已下載ts檔案數量、na代表全部須下載ts檔案數量，非函數或讀取拋錯者視為未給，預設null
+ * @param {Boolean} [opt.debug=false] 輸入是否於opt.funProg為非預期之輸入時輸出警告，須為true才生效，警告不含傳入之值，同一行程只警告一次，預設false
+ * @param {Function} [opt.funLog=null] 輸入警告輸出函數，格式為(msg, { fn, reason, key })=>{}，未給則用console.warn，預設null
+ * @returns {Promise} 回傳Promise，resolve回傳成功訊息，reject回傳錯誤訊息字串，首行固定為`[代碼] 說明與處置`供調用方判斷錯誤類型，代碼可為osNotSupported、invalidUrl、invalidFp、exeNotReady、outputNotFound、copyFailed，以及yt-dlp執行失敗時由parseDlpError分類之unsupportedUrl、unavailable、sslFailed、dnsFailed、connectFailed、http403、http404、httpError、dlpFailed、execFailed；次行起為細節，yt-dlp執行失敗時依序為下載進度(有fragment資訊時)與yt-dlp之ERROR、WARNING原文，其餘只含固定詞彙與錯誤碼，不含路徑與檔案內容
  * @example
  * import fs from 'fs'
  * import WDwloadDlp from './src/WDwloadDlp.mjs'
@@ -191,8 +214,9 @@ async function runInWork(fun) {
 async function WDwloadDlp(url, fp, opt = {}) {
     let errTemp = null
 
-    //funProg
-    let funProg = get(opt, 'funProg')
+    //funProg, 只讀opt之自有屬性且只讀1次, 非函數或讀取拋錯者視為未給(null); 列於keys使其先於opt.debug被讀
+    let rd = getOptReader('w-dwload-dlp WDwloadDlp', opt, { keys: ['funProg'] })
+    let funProg = rd('funProg', null, isfun, 'a function', 'none')
 
     //isWindows
     if (!isWindows()) {
@@ -200,8 +224,14 @@ async function WDwloadDlp(url, fp, opt = {}) {
     }
 
     //check
-    if (!isestr(url)) {
+    if (!isNonBlankStr(url)) {
         return Promise.reject('[invalidUrl] url is not an effective string')
+    }
+
+    //check, fp於取得執行檔與下載之前檢測, 否則無效者要等整部影片下載完才於複製時失敗
+    let errFp = chkPath(fp, 'fp', { file: true, nonBlank: true })
+    if (errFp !== '') {
+        return Promise.reject(`[invalidFp] ${errFp}`)
     }
 
     //fpExeDlp, fpExeFfmpeg, 經ensureBins取得yt-dlp.exe與ffmpeg.exe(快取、鏡像或GitHub, 皆依清單校驗), 首次使用才下載, 離線與內網之用法見README〈外部執行檔〉
@@ -256,7 +286,7 @@ async function dwloadInWork(url, fp, funProg, fpExeDlp, fpExeFfmpeg, fdWork) {
     let naf = 0 //全部須下載fragment(ts)數量, 0代表尚未取得
     let nnf = 0 //當前已下載fragment(ts)數量
     let prog = 0
-    let bFunProg = isfun(funProg)
+    let bFunProg = funProg !== null //入口已限定為函數或null
     let parseLine = (msg) => {
         // console.log('parseLine', msg)
 
@@ -500,7 +530,7 @@ async function dwloadInWork(url, fp, funProg, fpExeDlp, fpExeFfmpeg, fdWork) {
 
         //check
         if (!fsIsFile(_fpInMp4)) {
-            return Promise.reject(`[outputNotFound] yt-dlp finished but the downloaded file can not be found, it may be removed during downloading\n${fpInMp4}`)
+            return Promise.reject(`[outputNotFound] yt-dlp finished but the downloaded file can not be found, it may be removed during downloading\nexpected ${fnAny}.mp4 or ${fnAny} in the work folder of this call`)
         }
 
         //modify
@@ -516,7 +546,7 @@ async function dwloadInWork(url, fp, funProg, fpExeDlp, fpExeFfmpeg, fdWork) {
     rc = fsCopyFile(fpInMp4, fpOut)
     errTemp = get(rc, 'error')
     if (errTemp) {
-        return Promise.reject(`[copyFailed] can not copy the downloaded file to fp, check whether the folder exists and is writable\n${fpOut}\n${errTemp}`)
+        return Promise.reject(`[copyFailed] can not copy the downloaded file to fp, check whether the folder exists and is writable\n${getErrorMessage(errTemp)}`)
     }
 
     //funProg
@@ -531,47 +561,25 @@ async function dwloadInWork(url, fp, funProg, fpExeDlp, fpExeFfmpeg, fdWork) {
 //langsDef, opt.langs之預設值(沿用fetch-youtube-transcript技能之偏好序, 偏中文)
 let langsDef = ['zh-TW', 'zh-Hant', 'zh', 'en']
 
-//bWarnedLangs, opt.langs之非預期輸入警告每個行程只輸出1次
-let bWarnedLangs = false
-
-
-//parseLangs, 讀取opt.langs, 種類為非空字串或非空字串之非空陣列(前後空白會去除, 去除後為空者視為非空字串以外); 未給或非預期之輸入改用預設, 不改寫呼叫端之opt; opt.debug為true時另輸出警告, 警告不含傳入之值
-//註: 規格(輸入參數之檢測機制 K1、§7)要求由wsemi共用檢測函數宣告種類, 但wsemi現無「字串或字串陣列」種類之公開函數, 故暫為手寫, wsemi日後有對應函數時改用
+//parseLangs, 讀取opt.langs, 種類為非空字串或非空字串之非空陣列(前後空白會去除, 去除後為空者視為非空字串以外); 未給、非預期之輸入或讀取拋錯者改用預設, 不改寫呼叫端之opt
+//opt之讀取(只讀自有屬性、每鍵只讀1次)與opt.debug為true時之警告(每行程1次, 不含傳入之值)皆由getOptReader處理
 function parseLangs(opt) {
-    let v = null
-    let debug = false
-    let funLog = null
-    try {
-        v = get(opt, 'langs')
-        debug = get(opt, 'debug') === true
-        funLog = get(opt, 'funLog')
-    }
-    catch (err) {
-        return [...langsDef] //opt不可讀(存取器拋錯、已撤銷之Proxy)視為未給
-    }
-    if (v === undefined || v === null) {
-        return [...langsDef]
-    }
-    let isLang = (s) => {
-        return typeof s === 'string' && s.trim() !== ''
-    }
-    if (isLang(v)) {
-        return [v.trim()]
-    }
-    if (isArray(v) && v.length > 0 && every(v, isLang)) {
-        return v.map((s) => s.trim())
-    }
-    if (debug && !bWarnedLangs) {
-        bWarnedLangs = true
-        let msg = `[w-dwload-dlp dwloadSubtitle] invalid opt.langs: must be a non-empty string or an array of non-empty strings, using default ${langsDef.join(',')}`
-        if (isfun(funLog)) {
-            funLog(msg, { fn: 'dwloadSubtitle', reason: 'invalid', key: 'opt.langs' })
+    let langs = [...langsDef]
+
+    //chkLangs, 陣列先複製, 檢測與取用皆為同一份副本, 通過才取代預設
+    let chkLangs = (v) => {
+        let vs = isArray(v) ? [...v] : [v]
+        if (vs.length === 0 || !every(vs, isNonBlankStr)) {
+            return false
         }
-        else {
-            console.warn(msg)
-        }
+        langs = vs.map((s) => s.trim())
+        return true
     }
-    return [...langsDef]
+
+    let rd = getOptReader('w-dwload-dlp dwloadSubtitle', opt, { keys: ['langs'] })
+    rd('langs', null, chkLangs, 'a non-empty string or an array of non-empty strings', langsDef.join(','))
+
+    return langs
 }
 
 
@@ -606,11 +614,11 @@ async function runDlp(fpExeDlp, args) {
  * YouTube對字幕下載會限流(HTTP 429，機器翻譯軌尤甚)，本函數不重試，reject為httpError，訊息含原文
  *
  * @param {String} url 輸入單一影片之網址字串，播放清單或頻道頁網址將reject；以-開頭之字串亦視為網址，不會被當成yt-dlp選項
- * @param {Object} [opt={}] 輸入設定物件，預設{}
+ * @param {Object} [opt={}] 輸入設定物件，須為一般物件，只讀其自有屬性，非一般物件視為未給，預設{}
  * @param {String|Array} [opt.langs=['zh-TW','zh-Hant','zh','en']] 輸入偏好語言，為非空字串或非空字串之非空陣列，依序比對語言代碼(大小寫不分，先比完全相同，再比語言前綴，例如'zh'可中'zh-Hans')，非預期之輸入改用預設
  * @param {Boolean} [opt.debug=false] 輸入是否於opt.langs為非預期之輸入時輸出警告，須為true才生效，警告不含傳入之值，同一行程只警告一次，預設false
  * @param {Function} [opt.funLog=null] 輸入警告輸出函數，格式為(msg, { fn, reason, key })=>{}，未給則用console.warn，預設null
- * @returns {Promise} 回傳Promise，resolve回傳物件，含url、videoId、title、channel、uploadDate(YYYYMMDD)、durationString、description、language(所挑字幕軌之語言代碼)、languageName、kind('manual'為手動字幕，'asr'為自動字幕)、translated(是否為YouTube機器翻譯之布林值，無原文軌而無從判定者為false)、availableTracks(挑選範圍內之全部字幕軌，每項為{ languageCode, name, kind })、segments(字幕段落，每項為{ tMs, t, txt })、segmentsCount、plainText(各段落之txt以換行串接，不去除連續相同之行)、timestampedText；reject回傳錯誤訊息字串，首行固定為`[代碼] 說明與處置`，代碼可為osNotSupported、invalidUrl(非字串、空字串，或為播放清單、頻道頁)、exeNotReady、noSubtitle(無可用字幕軌)、outputNotFound、invalidOutput(輸出檔無法讀取、內容無法解析或無文字)，以及yt-dlp執行失敗時由parseDlpError分類者
+ * @returns {Promise} 回傳Promise，resolve回傳物件，含url、videoId、title、channel、uploadDate(YYYYMMDD)、durationString、description、language(所挑字幕軌之語言代碼)、languageName、kind('manual'為手動字幕，'asr'為自動字幕)、translated(是否為YouTube機器翻譯之布林值，無原文軌而無從判定者為false)、availableTracks(挑選範圍內之全部字幕軌，每項為{ languageCode, name, kind })、segments(字幕段落，每項為{ tMs, t, txt })、segmentsCount、plainText(各段落之txt以換行串接，不去除連續相同之行)、timestampedText；reject回傳錯誤訊息字串，首行固定為`[代碼] 說明與處置`，代碼可為osNotSupported、invalidUrl(非字串、空字串，或為播放清單、頻道頁)、exeNotReady、noSubtitle(無可用字幕軌)、outputNotFound、invalidOutput(輸出檔無法讀取、內容無法解析或無文字)，以及yt-dlp執行失敗時由parseDlpError分類者；次行起為細節，yt-dlp執行失敗時為其ERROR、WARNING原文，其餘只含固定詞彙與錯誤碼，不含路徑與檔案內容
  * @example
  * import fs from 'fs'
  * import WDwloadDlp from './src/WDwloadDlp.mjs'
@@ -641,7 +649,7 @@ async function dwloadSubtitle(url, opt = {}) {
     }
 
     //check, 只收原始字串(交給spawn), 且不得為空白
-    if (typeof url !== 'string' || url.trim() === '') {
+    if (!isNonBlankStr(url)) {
         return Promise.reject('[invalidUrl] url is not an effective string')
     }
 
@@ -689,14 +697,12 @@ async function dwloadSubtitleInWork(url, langs, fpExeDlp, fdWork) {
         return Promise.reject('[outputNotFound] yt-dlp finished but the video information file can not be found')
     }
 
-    //info
-    let info = null
-    try {
-        info = JSON.parse(fs.readFileSync(fpInfo, 'utf8'))
+    //info, fsReadJson之錯誤為固定詞彙(加錯誤碼), 不含路徑與檔案內容; 有無失敗以error判定, 內容為null、0等時success照實
+    let rInfo = fsReadJson(fpInfo)
+    if (rInfo.error !== undefined) {
+        return Promise.reject(`[invalidOutput] can not read or parse the video information file\n${getErrorMessage(rInfo.error)}`)
     }
-    catch (err) {
-        return Promise.reject(`[invalidOutput] can not read or parse the video information file\n${get(err, 'message', String(err))}`)
-    }
+    let info = rInfo.success
     if (!isPlainObject(info)) {
         return Promise.reject('[invalidOutput] the video information file is not an object')
     }
@@ -728,15 +734,12 @@ async function dwloadSubtitleInWork(url, langs, fpExeDlp, fdWork) {
         return Promise.reject('[outputNotFound] yt-dlp finished but the subtitle file can not be found')
     }
 
-    //segments
-    let strSub = ''
-    try {
-        strSub = fs.readFileSync(fpSub, 'utf8')
+    //segments, fsReadText之錯誤同上
+    let rSub = fsReadText(fpSub)
+    if (rSub.error !== undefined) {
+        return Promise.reject(`[invalidOutput] can not read the subtitle file\n${getErrorMessage(rSub.error)}`)
     }
-    catch (err) {
-        return Promise.reject(`[invalidOutput] can not read the subtitle file\n${get(err, 'message', String(err))}`)
-    }
-    let segments = parseSubJson3(strSub)
+    let segments = parseSubJson3(rSub.success)
     if (size(segments) === 0) {
         return Promise.reject('[invalidOutput] subtitle file can not be parsed or has no text')
     }

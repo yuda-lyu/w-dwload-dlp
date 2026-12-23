@@ -1,0 +1,356 @@
+import fs from 'fs'
+import os from 'os'
+import path from 'path'
+import assert from 'assert/strict'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
+import fsCopyFile from 'wsemi/src/fsCopyFile.mjs'
+import WDwloadDlp from '../src/WDwloadDlp.mjs'
+import { createFakeRun } from './tools/fakeRun.mjs'
+
+
+//規格(sgud/rule/rulebook.md R7、R4規則7): WDwloadDlp(url, fp, opt)之輸入檢測與reject字串
+//url、fp於取得執行檔與下載之前檢測; opt只讀自有屬性且每鍵只讀1次, 非預期者視為未給; reject字串首行為`[代碼] …`, 除yt-dlp執行失敗者外次行只含固定詞彙與錯誤碼
+//以假yt-dlp(test/tools/fakeDlp.mjs)真的起子行程, 不連外網; 以環境變數TEMP/TMP把os.tmpdir()導到test/_tmp, 不碰使用者之暫存夾
+describe(`inputs and rejections of WDwloadDlp`, function() {
+    this.timeout(180000)
+
+    //本套件只支援Windows
+    if (process.platform !== 'win32') {
+        return
+    }
+
+    let fr = createFakeRun('mainInputs')
+    let { fdt, spawnCalls, ffCalls, netCalls, outCalls, setEnv } = fr
+    let fdTmp = path.join(fdt, 'tmp')
+    let fdRoot = path.join(fdTmp, 'w-dwload-dlp')
+    let fdOut = path.join(fdt, 'out')
+    let tmpBak = {}
+    let urlOk = 'https://example.invalid/v'
+    let nOut = 0
+    let newFp = () => {
+        nOut += 1
+        return path.join(fdOut, `o${nOut}.mp4`)
+    }
+
+    //rejectOf, 取reject之值, 未reject或非字串即失敗
+    let rejectOf = async(p) => {
+        let r = await p.then(() => ({ ok: true }), (err) => ({ ok: false, err }))
+        assert.equal(r.ok, false, 'should reject')
+        assert.equal(typeof r.err, 'string', 'reject value should be a string')
+        return r.err
+    }
+
+    //assertNothingStarted, 未取執行檔、未起行程、未建工作夾
+    let assertNothingStarted = (msg) => {
+        assert.deepEqual(ffCalls, [], msg)
+        assert.deepEqual(spawnCalls, [], msg)
+        assert.equal(fs.existsSync(fdRoot), false, msg)
+    }
+
+    before(fr.install)
+    before(function() {
+        setEnv({ W_BIN_CACHE: path.join(fdt, 'cache'), W_BIN_MIRROR: fr.mirror, W_BIN_OFFLINE: '1' })
+        for (let k of ['TEMP', 'TMP']) {
+            tmpBak[k] = process.env[k]
+            process.env[k] = fdTmp
+        }
+        fs.mkdirSync(fdTmp, { recursive: true })
+        assert.equal(path.resolve(os.tmpdir()).toLowerCase(), path.resolve(fdTmp).toLowerCase()) //os.tmpdir()確實已導向測試夾
+    })
+    after(function() {
+        for (let k of ['TEMP', 'TMP']) {
+            if (tmpBak[k] === undefined) {
+                delete process.env[k]
+            }
+            else {
+                process.env[k] = tmpBak[k]
+            }
+        }
+    })
+    after(fr.uninstall)
+    beforeEach(fr.reset)
+    beforeEach(function() {
+        fs.rmSync(fdRoot, { recursive: true, force: true })
+        fs.rmSync(fdOut, { recursive: true, force: true })
+        fs.mkdirSync(fdOut, { recursive: true })
+        getOptReader.resetWarned() //警告狀態為行程層級, 每案重設
+    })
+    afterEach(function() {
+        assert.deepEqual(netCalls, []) //全部案例皆未連網
+        assert.deepEqual(outCalls, []) //全部案例皆未把輸出檔寫到測試夾之外
+    })
+
+    it(`should have a guard that stops the test from copying a file out of the test folder`, function() {
+        //夾具之自驗: 相對路徑(即套件根)之複製被攔下並記錄, 不產生檔案; 測試夾內之複製照常. 未設此守門時, fp檢測一旦失效, 下方無效fp各案會把輸出檔寫到套件根
+        let fpSrc = path.join(fdOut, 'guard-src.mp4')
+        fs.writeFileSync(fpSrc, 'x')
+        let r = fsCopyFile(fpSrc, 'guard-out.mp4')
+        assert.notEqual(r.error, undefined)
+        assert.equal(fs.existsSync('guard-out.mp4'), false)
+        assert.deepEqual(outCalls, ['guard-out.mp4'])
+        outCalls.length = 0
+        assert.equal(fsCopyFile(fpSrc, path.join(fdOut, 'guard-in.mp4')).error, undefined)
+        assert.deepEqual(outCalls, [])
+    })
+
+    describe(`url and fp`, function() {
+
+        it(`should reject [invalidUrl] for a non-string or blank url, like dwloadSubtitle does, before preparing anything`, async function() {
+            //規格: url為非空白之原始字串(S1), 兩入口之收拒相同
+            //eslint-disable-next-line no-new-wrappers
+            for (let url of [undefined, null, '', ' ', '\t\n', '\u3000', 0, 123, true, {}, [], () => {}, new String(urlOk)]) {
+                let err1 = await rejectOf(WDwloadDlp(url, newFp()))
+                let err2 = await rejectOf(WDwloadDlp.dwloadSubtitle(url))
+                assert.equal(err1, '[invalidUrl] url is not an effective string')
+                assert.equal(err2, err1)
+                assertNothingStarted(typeof url)
+            }
+        })
+
+        it(`should reject [invalidFp] for an fp that can not be a file to write, before preparing anything, without echoing it`, async function() {
+            //規格: fp須為可寫入之檔案路徑, 無效者於下載之前即拒, 訊息不含傳入之值(V20)
+            let cs = [
+                [undefined, 'must be a non-empty string'],
+                [null, 'must be a non-empty string'],
+                ['', 'must be a non-empty string'],
+                [123, 'must be a non-empty string'],
+                [{}, 'must be a non-empty string'],
+                [['a.mp4'], 'must be a non-empty string'],
+                ['   ', 'must be a non-blank string'],
+                ['\u3000', 'must be a non-blank string'],
+                ['a\u0000b.mp4', 'must not contain a NUL character'],
+                [`${fdOut}/sub/`, 'must be a file path'],
+                [`${fdOut}\\sub\\`, 'must be a file path'],
+                ['.', 'must be a file path'],
+                [`${fdOut}\\..`, 'must be a file path'],
+                ['C:\\', 'must be a file path'],
+                ['nul.mp4', 'must be a file path'],
+                [path.join(fdOut, 'a?.mp4'), 'must be a file path'],
+                [path.join(fdOut, 'a.mp4.'), 'must be a file path'],
+            ]
+            for (let [fp, desc] of cs) {
+                let err = await rejectOf(WDwloadDlp(urlOk, fp))
+                assert.equal(err, `[invalidFp] invalid fp: ${desc}`)
+                assertNothingStarted(String(fp))
+            }
+        })
+
+        it(`should check the operating system, then url, then fp`, async function() {
+            //規格: 檢測順序固定, 同時無效時回最先者
+            assert.equal(await rejectOf(WDwloadDlp('', '')), '[invalidUrl] url is not an effective string')
+            let bak = Object.getOwnPropertyDescriptor(process, 'platform')
+            Object.defineProperty(process, 'platform', { ...bak, value: 'linux' })
+            try {
+                assert.equal(await rejectOf(WDwloadDlp('', '')), '[osNotSupported] operating system is not windows')
+            }
+            finally {
+                Object.defineProperty(process, 'platform', bak)
+            }
+        })
+
+    })
+
+    describe(`opt.funProg, opt.debug and opt.funLog`, function() {
+
+        let calls = []
+        let f = (...args) => {
+            calls.push(args)
+        }
+        beforeEach(function() {
+            calls = []
+        })
+
+        for (let c of [
+            { title: 'a plain object', mk: () => ({ funProg: f }) },
+            { title: 'an object without a prototype', mk: () => Object.assign(Object.create(null), { funProg: f }) },
+        ]) {
+            it(`should report the progress and end with 100 when funProg is a property of ${c.title}`, async function() {
+                //規格: funProg(prog, nn, na), 進度遞增, 完成時以(100, na, na)結尾
+                assert.equal(await WDwloadDlp(urlOk, newFp(), c.mk()), 'ok')
+                assert.equal(calls.length >= 2, true, JSON.stringify(calls))
+                assert.equal(calls[0][0] > 0 && calls[0][0] < 100, true, JSON.stringify(calls))
+                assert.deepEqual(calls[calls.length - 1], [100, 100, 100])
+            })
+        }
+
+        class Opt {
+
+            constructor() {
+                this.funProg = f
+            }
+
+        }
+        let mkThrowing = () => Object.defineProperty({}, 'funProg', {
+            enumerable: true,
+            get() {
+                throw new Error('unreadable funProg')
+            },
+        })
+        let mkRevoked = () => {
+            let p = Proxy.revocable({ funProg: f }, {})
+            p.revoke()
+            return p.proxy
+        }
+        for (let c of [
+            { title: 'opt is undefined', mk: () => undefined },
+            { title: 'opt is null', mk: () => null },
+            { title: 'opt is a number', mk: () => 123 },
+            { title: 'opt is a string', mk: () => 'abc' },
+            { title: 'funProg is undefined', mk: () => ({ funProg: undefined }) },
+            { title: 'funProg is null', mk: () => ({ funProg: null }) },
+            { title: 'funProg is a number', mk: () => ({ funProg: 5 }) },
+            { title: 'funProg is an object', mk: () => ({ funProg: {} }) },
+            { title: 'funProg is inherited', mk: () => Object.create({ funProg: f }) },
+            { title: 'opt is an instance of a class', mk: () => new Opt() },
+            { title: 'opt is a function with a property', mk: () => Object.assign(() => {}, { funProg: f }) },
+            { title: 'opt is an array with a property', mk: () => Object.assign([], { funProg: f }) },
+            { title: 'reading funProg throws', mk: mkThrowing },
+            { title: 'opt is a revoked proxy', mk: mkRevoked },
+        ]) {
+            it(`should download without progress when ${c.title}`, async function() {
+                //規格: V4、V11、K3: 只讀一般物件之自有屬性, 非預期或讀取拋錯者視為未給, 不報錯, 未開debug時不警告
+                let warnBak = console.warn
+                let warns = []
+                console.warn = (...args) => warns.push(args)
+                try {
+                    let fp = newFp()
+                    assert.equal(await WDwloadDlp(urlOk, fp, c.mk()), 'ok')
+                    assert.equal(fs.readFileSync(fp, 'utf8'), `FAKE-MP4 ${urlOk}`)
+                }
+                finally {
+                    console.warn = warnBak
+                }
+                assert.deepEqual(calls, [])
+                assert.deepEqual(warns, [])
+            })
+        }
+
+        it(`should warn once per process, with a fixed message, through funLog when debug is true and funProg is unexpected`, async function() {
+            //規格: K3、K9: debug恰為true才警告, 訊息只含固定詞彙, 每行程一次
+            let logs = []
+            let funLog = (msg, info) => logs.push([msg, info])
+            await WDwloadDlp(urlOk, newFp(), { funProg: 987654, debug: 1, funLog })
+            await WDwloadDlp(urlOk, newFp(), { funProg: f, debug: true, funLog })
+            await WDwloadDlp(urlOk, newFp(), { debug: true, funLog })
+            assert.deepEqual(logs, [])
+            await WDwloadDlp(urlOk, newFp(), { funProg: 987654, debug: true, funLog })
+            await WDwloadDlp(urlOk, newFp(), { funProg: 987654, debug: true, funLog })
+            assert.deepEqual(logs, [[
+                '[w-dwload-dlp WDwloadDlp] invalid opt.funProg: must be a function, using default none',
+                { fn: 'w-dwload-dlp WDwloadDlp', reason: 'invalid', key: 'funProg' },
+            ]])
+        })
+
+        it(`should warn through console.warn when debug is true without funLog`, async function() {
+            //規格: K3: 未給funLog時出口為console.warn
+            let warnBak = console.warn
+            let warns = []
+            console.warn = (...args) => warns.push(args)
+            try {
+                await WDwloadDlp(urlOk, newFp(), { funProg: 'x', debug: true })
+            }
+            finally {
+                console.warn = warnBak
+            }
+            assert.deepEqual(warns, [['[w-dwload-dlp WDwloadDlp] invalid opt.funProg: must be a function, using default none']])
+        })
+
+        it(`should read each key of opt only once, funProg first`, async function() {
+            //規格: V11: 每個鍵只讀一次(快照), 業務鍵先於debug與funLog
+            let seq = []
+            let opt = {}
+            let vals = { funProg: f, debug: true, funLog: () => {} }
+            for (let k of ['funLog', 'debug', 'funProg']) {
+                Object.defineProperty(opt, k, {
+                    enumerable: true,
+                    get() {
+                        seq.push(k)
+                        return vals[k]
+                    },
+                })
+            }
+            assert.equal(await WDwloadDlp(urlOk, newFp(), opt), 'ok')
+            assert.deepEqual(seq, ['funProg', 'debug', 'funLog'])
+            assert.equal(calls.length >= 2, true)
+        })
+
+    })
+
+    describe(`second line of the rejections`, function() {
+
+        let headExe = '[exeNotReady] can not prepare yt-dlp.exe or ffmpeg.exe, check the network, or see the README (external executables) for W_BIN_CACHE, W_BIN_MIRROR and W_BIN_OFFLINE'
+        let mark = 'C:\\secret-dir\\secret.exe'
+        let mkGetter = () => {
+            let e = Object.assign(new Error('x'), { code: 'E_FAKE', path: mark })
+            Object.defineProperty(e, 'message', {
+                configurable: true,
+                get() {
+                    throw new Error('unreadable message')
+                },
+            })
+            return e
+        }
+        for (let c of [
+            { title: 'null', mk: () => null, line: 'E_ENSURE_BINS' },
+            { title: 'undefined', mk: () => undefined, line: 'E_ENSURE_BINS' },
+            { title: 'a string', mk: () => mark, line: 'E_ENSURE_BINS' },
+            { title: 'an empty object', mk: () => ({}), line: 'E_ENSURE_BINS' },
+            { title: 'an object with a path and no message', mk: () => ({ fp: mark }), line: 'E_ENSURE_BINS' },
+            { title: 'an object that is not an Error, with a code and a message', mk: () => ({ code: 'E_FAKE', message: mark }), line: 'E_FAKE' },
+            { title: 'an Error without a message', mk: () => new Error(''), line: 'E_ENSURE_BINS' },
+            { title: 'an Error without a message, with a code and a path', mk: () => Object.assign(new Error(''), { code: 'E_FAKE', path: mark }), line: 'E_FAKE' },
+            { title: 'an Error without a message, with a cause', mk: () => new Error('', { cause: new Error(`open '${mark}'`) }), line: 'E_ENSURE_BINS' },
+            { title: 'an Error whose message throws when it is read', mk: mkGetter, line: 'E_FAKE' },
+            { title: 'an Error whose message is an object', mk: () => Object.assign(new Error('x'), { code: 'E_FAKE', message: { p: mark } }), line: 'E_FAKE' },
+            { title: 'an Error with a blank message', mk: () => Object.assign(new Error('  '), { code: 'E_FAKE' }), line: 'E_FAKE' },
+            { title: 'an Error with a code and a message', mk: () => Object.assign(new Error('fixed words of ensureBins'), { code: 'E_FAKE' }), line: 'E_FAKE fixed words of ensureBins' },
+        ]) {
+            it(`should be the code, followed by the message only if there is one, when an executable can not be obtained because of ${c.title}`, async function() {
+                //規格(R4規則7、V20): [exeNotReady]之次行為錯誤碼與Error之字串訊息, 其餘情形只有錯誤碼, 不帶出欄位之值, 行尾無空白
+                fr.ffMode = 'throw'
+                fr.ffThrown = c.mk()
+                let err = await rejectOf(WDwloadDlp(urlOk, newFp()))
+                assert.equal(err, `${headExe}\n${c.line}`)
+                assert.deepEqual(spawnCalls, [])
+            })
+        }
+
+        it(`should name the expected files but no path when yt-dlp ends without the output file`, async function() {
+            //規格(R4規則7、V20): [outputNotFound]之次行為固定詞彙, 不含工作夾路徑
+            let err = await rejectOf(WDwloadDlp('https://example.invalid/nofile', newFp()))
+            assert.equal(err, '[outputNotFound] yt-dlp finished but the downloaded file can not be found, it may be removed during downloading\nexpected dl.mp4 or dl in the work folder of this call')
+        })
+
+        it(`should be the error code, without fp or the message of the system, when the output can not be copied to fp`, async function() {
+            //規格(R4規則7、V20): [copyFailed]之次行為固定詞彙加錯誤碼, 不回顯fp與原生訊息
+            let head = '[copyFailed] can not copy the downloaded file to fp, check whether the folder exists and is writable'
+
+            //實際之失敗: fp之上層是檔案而非資料夾
+            fs.writeFileSync(path.join(fdOut, 'blocker'), 'x')
+            let ls = (await rejectOf(WDwloadDlp(urlOk, path.join(fdOut, 'blocker', 'secret-name.mp4')))).split('\n')
+            assert.equal(ls.length, 2, ls.join('\n'))
+            assert.equal(ls[0], head)
+            assert.match(ls[1], /^operation failed \(code [A-Z]+\)$/)
+
+            //指定錯誤碼之失敗: fp被占用
+            let fp = path.join(fdOut, 'secret-name.mp4')
+            let bak = fs.copyFileSync
+            fs.copyFileSync = (a, b, ...rest) => {
+                if (b === fp) {
+                    throw Object.assign(new Error(`EBUSY: resource busy or locked, copyfile '${a}' -> '${b}'`), { code: 'EBUSY', path: a, dest: b })
+                }
+                return bak.call(fs, a, b, ...rest)
+            }
+            let err = ''
+            try {
+                err = await rejectOf(WDwloadDlp(urlOk, fp))
+            }
+            finally {
+                fs.copyFileSync = bak
+            }
+            assert.equal(err, `${head}\noperation failed (code EBUSY)`)
+        })
+
+    })
+
+})

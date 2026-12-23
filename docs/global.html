@@ -152,7 +152,7 @@
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="WDwloadDlp.mjs.html">WDwloadDlp.mjs</a>, <a href="WDwloadDlp.mjs.html#line191">line 191</a>
+        <a href="WDwloadDlp.mjs.html">WDwloadDlp.mjs</a>, <a href="WDwloadDlp.mjs.html#line214">line 214</a>
     </li></ul></dd>
     
 
@@ -262,7 +262,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入網址字串，支援網站種類詳見yt-dlp；以-開頭之字串亦視為網址，不會被當成yt-dlp選項</p></td>
+            <td class="description last"><p>輸入網址字串，不得為空白，支援網站種類詳見yt-dlp；以-開頭之字串亦視為網址，不會被當成yt-dlp選項</p></td>
         </tr>
 
     
@@ -298,7 +298,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入儲存video(*.mp4)檔案路徑字串</p></td>
+            <td class="description last"><p>輸入儲存video(*.mp4)檔案路徑字串，須為可寫入之檔案路徑(不得為空白、含空字元、以路徑分隔字元結尾、為根或磁碟根，檔名不得為Windows保留名或含其不允許之字元)，於下載前檢測，不檢查存在與權限</p></td>
         </tr>
 
     
@@ -338,7 +338,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，預設{}</p>
+            <td class="description last"><p>輸入設定物件，須為一般物件，只讀其自有屬性，非一般物件視為未給，預設{}</p>
                 <h6>Properties</h6>
                 
 
@@ -401,7 +401,87 @@
                 </td>
             
 
-            <td class="description last"><p>輸入回傳進度函數，傳入參數為prog代表進度百分比、nn代表當前已下載ts檔案數量、na代表全部須下載ts檔案數量，預設null</p></td>
+            <td class="description last"><p>輸入回傳進度函數，傳入參數為prog代表進度百分比、nn代表當前已下載ts檔案數量、na代表全部須下載ts檔案數量，非函數或讀取拋錯者視為未給，預設null</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>debug</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Boolean</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    <code>false</code>
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入是否於opt.funProg為非預期之輸入時輸出警告，須為true才生效，警告不含傳入之值，同一行程只警告一次，預設false</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>funLog</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">function</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    <code>null</code>
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入警告輸出函數，格式為(msg, { fn, reason, key })=&gt;{}，未給則用console.warn，預設null</p></td>
         </tr>
 
     
@@ -434,7 +514,7 @@
 
         
 <div class="param-desc">
-    <p>回傳Promise，resolve回傳成功訊息，reject回傳錯誤訊息字串，首行固定為<code>[代碼] 說明與處置</code>供調用方判斷錯誤類型，代碼可為osNotSupported、invalidUrl、exeNotReady、outputNotFound、copyFailed，以及yt-dlp執行失敗時由parseDlpError分類之unsupportedUrl、unavailable、sslFailed、dnsFailed、connectFailed、http403、http404、httpError、dlpFailed、execFailed，yt-dlp執行失敗時次行起依序為下載進度(有fragment資訊時)與yt-dlp之ERROR、WARNING原文</p>
+    <p>回傳Promise，resolve回傳成功訊息，reject回傳錯誤訊息字串，首行固定為<code>[代碼] 說明與處置</code>供調用方判斷錯誤類型，代碼可為osNotSupported、invalidUrl、invalidFp、exeNotReady、outputNotFound、copyFailed，以及yt-dlp執行失敗時由parseDlpError分類之unsupportedUrl、unavailable、sslFailed、dnsFailed、connectFailed、http403、http404、httpError、dlpFailed、execFailed；次行起為細節，yt-dlp執行失敗時依序為下載進度(有fragment資訊時)與yt-dlp之ERROR、WARNING原文，其餘只含固定詞彙與錯誤碼，不含路徑與檔案內容</p>
 </div>
 
 
@@ -482,7 +562,7 @@ YouTube對字幕下載會限流(HTTP 429，機器翻譯軌尤甚)，本函數不
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="WDwloadDlp.mjs.html">WDwloadDlp.mjs</a>, <a href="WDwloadDlp.mjs.html#line636">line 636</a>
+        <a href="WDwloadDlp.mjs.html">WDwloadDlp.mjs</a>, <a href="WDwloadDlp.mjs.html#line644">line 644</a>
     </li></ul></dd>
     
 
@@ -632,7 +712,7 @@ YouTube對字幕下載會限流(HTTP 429，機器翻譯軌尤甚)，本函數不
                 </td>
             
 
-            <td class="description last"><p>輸入設定物件，預設{}</p>
+            <td class="description last"><p>輸入設定物件，須為一般物件，只讀其自有屬性，非一般物件視為未給，預設{}</p>
                 <h6>Properties</h6>
                 
 
@@ -811,7 +891,7 @@ YouTube對字幕下載會限流(HTTP 429，機器翻譯軌尤甚)，本函數不
 
         
 <div class="param-desc">
-    <p>回傳Promise，resolve回傳物件，含url、videoId、title、channel、uploadDate(YYYYMMDD)、durationString、description、language(所挑字幕軌之語言代碼)、languageName、kind('manual'為手動字幕，'asr'為自動字幕)、translated(是否為YouTube機器翻譯之布林值，無原文軌而無從判定者為false)、availableTracks(挑選範圍內之全部字幕軌，每項為{ languageCode, name, kind })、segments(字幕段落，每項為{ tMs, t, txt })、segmentsCount、plainText(各段落之txt以換行串接，不去除連續相同之行)、timestampedText；reject回傳錯誤訊息字串，首行固定為<code>[代碼] 說明與處置</code>，代碼可為osNotSupported、invalidUrl(非字串、空字串，或為播放清單、頻道頁)、exeNotReady、noSubtitle(無可用字幕軌)、outputNotFound、invalidOutput(輸出檔無法讀取、內容無法解析或無文字)，以及yt-dlp執行失敗時由parseDlpError分類者</p>
+    <p>回傳Promise，resolve回傳物件，含url、videoId、title、channel、uploadDate(YYYYMMDD)、durationString、description、language(所挑字幕軌之語言代碼)、languageName、kind('manual'為手動字幕，'asr'為自動字幕)、translated(是否為YouTube機器翻譯之布林值，無原文軌而無從判定者為false)、availableTracks(挑選範圍內之全部字幕軌，每項為{ languageCode, name, kind })、segments(字幕段落，每項為{ tMs, t, txt })、segmentsCount、plainText(各段落之txt以換行串接，不去除連續相同之行)、timestampedText；reject回傳錯誤訊息字串，首行固定為<code>[代碼] 說明與處置</code>，代碼可為osNotSupported、invalidUrl(非字串、空字串，或為播放清單、頻道頁)、exeNotReady、noSubtitle(無可用字幕軌)、outputNotFound、invalidOutput(輸出檔無法讀取、內容無法解析或無文字)，以及yt-dlp執行失敗時由parseDlpError分類者；次行起為細節，yt-dlp執行失敗時為其ERROR、WARNING原文，其餘只含固定詞彙與錯誤碼，不含路徑與檔案內容</p>
 </div>
 
 
@@ -1784,7 +1864,7 @@ event之tStartMs缺漏或非有效數字時，沿用前一段落之tMs(首段為
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Sun Dec 20 2026 17:46:35 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
+    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Wed Dec 23 2026 20:16:29 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
 </footer>
 
 <script>prettyPrint();</script>

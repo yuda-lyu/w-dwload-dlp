@@ -2,6 +2,14 @@
 
 本檔為執行工作時特有之累積經驗,留給後續之嘗試、執行與判斷,由agent自行編列、擴充與維護.過長時抽出舊者為`experience_<年月日>.md`,並於本檔註明何時抽出.
 
+## reject 次行去原生訊息與入口檢測(2026-12-23,dl1499,第 1499 項;規則 R4 規則 7、R7)
+
+- **`getErrorMessage` 不是「只取訊息」**(wsemi 1.9.123 實測):Error 之 `message` 讀取拋錯且帶可列舉欄位(`code`、`path`)者回欄位之 JSON;`message` 為物件者回該物件之 JSON;`message` 為空而有 `cause` 者回 cause 之訊息.三者皆可能帶出路徑.來源為 wsemi 檔案函數之 `error`(固定詞彙)時可用;來源不受本套件控制之值(`strExeNotReady` 之 `err`)只取 Error 之字串 `message`.
+- **`fsReadJson` 與 `JSON.parse(readFileSync)` 之差**:去除檔首一個 BOM(放寬);`success` 可為 `null`、`0`,故失敗只能以 `error !== undefined` 判定.`fsReadText` 保留 BOM,與 `readFileSync(…, 'utf8')` 相同.
+- **V8 之 JSON 解析訊息只帶檔首約 10 字之片段**:驗「不回顯內容」之夾具,標記須置於檔首 10 字內,否則修前亦綠.
+- **`[execFailed]` 之次行可含執行檔路徑**:`execProcess` 無法啟動程式時之 reject 為 `spawn[ENOENT]` 加原生訊息,經 `parseDlpError` 之 `raw` 帶出;屬 yt-dlp 執行失敗之契約,帳本列為例外,不可寫成「一律不含路徑」.
+- **入口檢測之無效 `fp` 案須配寫檔守門**:相對路徑或空白之 `fp`,在檢測被拿掉(修前版、變異)時會真的把輸出檔複製到工作目錄(套件根).`test/tools/fakeRun.mjs` 攔 `fs.copyFileSync`(wsemi 之 `fsCopyFile` 取同一個 `fs` 物件之屬性,故攔得到),目標不在該案夾內即記錄並拋錯.
+
 ## wsemi 1.9.90 刪除函數改同步(2026-11-30,dl765,第 765 項下游,Gitea #253、#255;規則 R3)
 
 - **只升 wsemi 不改呼叫端的後果**:`await fsDeleteFolderSafe(fdWork).catch(() => {})` 之 `.catch` 對結果物件呼叫即拋 `TypeError`,在 `finally` 內蓋過本次結果——修前紅實跑(1.9.90＋舊呼叫)五個不連網測試檔 47 案紅、41 案綠,紅案為走到工作夾清理之呼叫(直接拋出該 `TypeError`,或使 reject 值成為物件而非字串).升套件前先 Grep 回傳值之 `.catch`／`.then`／`Promise.all` 用法.

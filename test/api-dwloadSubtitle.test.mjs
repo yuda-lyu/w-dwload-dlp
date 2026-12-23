@@ -2,6 +2,7 @@ import fs from 'fs'
 import os from 'os'
 import path from 'path'
 import assert from 'assert'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 import WDwloadDlp from '../src/WDwloadDlp.mjs'
 import { createFakeRun } from './tools/fakeRun.mjs'
 
@@ -235,6 +236,15 @@ describe(`dwloadSubtitle`, function() {
                     throw new Error('unreadable')
                 },
             },
+            Object.create({ langs: ['ko'] }), //V4: 只讀一般物件之自有屬性, 原型鏈上之langs與類別實例之langs皆不採用
+            new (class {
+
+                constructor() {
+                    this.langs = ['ko']
+                }
+
+            })(),
+            Object.assign(() => {}, { langs: ['ko'] }),
         ]
         for (let opt of bad) {
             let r = await dwl('subAuto', opt)
@@ -254,22 +264,57 @@ describe(`dwloadSubtitle`, function() {
         }
         let optFrozen = Object.freeze({ langs: Object.freeze(['ko']) })
         assert.strict.equal((await dwl('subAuto', optFrozen)).language, 'ko') //凍結之opt亦可
+        let optNull = Object.assign(Object.create(null), { langs: ['ko'] })
+        assert.strict.equal((await dwl('subAuto', optNull)).language, 'ko') //無原型之物件亦為一般物件
+    })
+
+    it(`should read each key of opt only once, opt.langs first, and use the very values it checked`, async function() {
+        //規格: V11: 每個鍵只讀一次(快照), 業務鍵先於debug與funLog; 陣列之元素亦只讀一次, 檢測之值即使用之值
+        let seq = []
+        let opt = {}
+        let vals = { langs: ['ko'], debug: true, funLog: () => {} }
+        for (let k of ['funLog', 'debug', 'langs']) {
+            Object.defineProperty(opt, k, {
+                enumerable: true,
+                get() {
+                    seq.push(k)
+                    return vals[k]
+                },
+            })
+        }
+        assert.strict.equal((await dwl('subAuto', opt)).language, 'ko')
+        assert.strict.deepEqual(seq, ['langs', 'debug', 'funLog'])
+        let n = 0
+        let langs = ['zz']
+        Object.defineProperty(langs, 0, {
+            enumerable: true,
+            get() {
+                n += 1
+                return n === 1 ? 'ko' : 'en'
+            },
+        })
+        assert.strict.equal((await dwl('subAuto', { langs })).language, 'ko')
+        assert.strict.equal(n, 1)
     })
 
     it(`should warn once without echoing the value only when opt.debug is true`, async function() {
         //規格: dspec輸入參數K3: debug為true才警告, 出口為opt.funLog或console.warn, 每行程一次; K9: 不含傳入之值
-        //警告狀態為行程層級, 本案之前未以debug給過非預期值
+        //警告狀態為行程層級(getOptReader), 先重設使本案不受他案影響
+        getOptReader.resetWarned()
         let logs = []
         let funLog = (msg, info) => logs.push({ msg, info })
         await dwl('subAuto', { langs: 987654, funLog })
         assert.strict.equal(logs.length, 0) //無debug不警告
         await dwl('subAuto', { langs: 987654, debug: 1, funLog })
         assert.strict.equal(logs.length, 0) //debug非布林視為false
+        for (let langs of ['ko', ['ko'], undefined]) {
+            await dwl('subAuto', { langs, debug: true, funLog })
+            assert.strict.equal(logs.length, 0, String(langs)) //有效或未給者不警告
+        }
         await dwl('subAuto', { langs: 987654, debug: true, funLog })
         assert.strict.equal(logs.length, 1)
-        assert.strict.equal(logs[0].msg.includes('opt.langs'), true)
-        assert.strict.equal(logs[0].msg.includes('987654'), false)
-        assert.strict.deepEqual(logs[0].info, { fn: 'dwloadSubtitle', reason: 'invalid', key: 'opt.langs' })
+        assert.strict.equal(logs[0].msg, '[w-dwload-dlp dwloadSubtitle] invalid opt.langs: must be a non-empty string or an array of non-empty strings, using default zh-TW,zh-Hant,zh,en')
+        assert.strict.deepEqual(logs[0].info, { fn: 'w-dwload-dlp dwloadSubtitle', reason: 'invalid', key: 'langs' })
         await dwl('subAuto', { langs: 987654, debug: true, funLog })
         assert.strict.equal(logs.length, 1) //同一行程只一次
     })
@@ -325,30 +370,73 @@ describe(`dwloadSubtitle`, function() {
         }
     })
 
-    it(`should reject [invalidOutput] as a string when an output file exists but can not be read, and still remove the work folder`, async function() {
-        //規格: 檔案存在卻讀不到(權限、被占用)時reject字串而非拋出Error物件; 工作夾照刪
-        for (let suffix of ['dl.info.json', '.json3']) {
-            fr.reset()
-            let rfBak = fs.readFileSync
-            fs.readFileSync = (p, ...rest) => {
-                if (String(p).endsWith(suffix)) {
-                    let e = new Error(`EACCES: permission denied, open '${p}'`)
-                    e.code = 'EACCES'
-                    throw e
-                }
-                return rfBak.call(fs, p, ...rest)
-            }
-            let err = ''
-            try {
-                err = await rejectOf(dwl('subManual'))
-            }
-            finally {
-                fs.readFileSync = rfBak
-            }
-            assert.strict.equal(codeOf(err), 'invalidOutput', `${suffix}: ${err}`)
-            assert.strict.deepEqual(workLeft(), [], suffix)
+    it(`should not echo any content of the video information file when it can not be parsed`, async function() {
+        //規格(R4規則7、V20): 資訊檔內容無法解析(非JSON、截斷、空檔)時, 次行為固定詞彙, 不含檔案內容之片段
+        for (let mode of ['subInfoMark', 'subInfoTrunc', 'subInfoEmpty']) {
+            let err = await rejectOf(dwl(mode))
+            assert.strict.equal(err.includes('SecretMk7'), false, `${mode}: ${err}`)
+            assert.strict.equal(err, '[invalidOutput] can not read or parse the video information file\ninvalid json: must be a valid JSON text', mode)
         }
     })
+
+    it(`should tell a video information file that is valid JSON but not an object from one that can not be parsed`, async function() {
+        //規格(R4規則7): 內容為有效JSON而非物件(null、0、5、陣列)者另以固定訊息拒收, 不當成解析失敗亦不當成成功
+        for (let mode of ['subInfoNull', 'subInfoZero', 'subInfoNum', 'subInfoArr']) {
+            let err = await rejectOf(dwl(mode))
+            assert.strict.equal(err, '[invalidOutput] the video information file is not an object', mode)
+            assert.strict.equal(spawnCalls.length, 1, mode)
+            fr.reset()
+        }
+    })
+
+    it(`should accept a video information file that begins with a BOM`, async function() {
+        //規格(R4規則7): 資訊檔檔首之一個BOM於解析前移除(wsemi fsReadJson)
+        let r = await dwl('subInfoBom')
+        assert.strict.equal(r.title, '假影片')
+        assert.strict.equal(r.plainText, '第一句\n第二 句')
+    })
+
+    it(`should reject [invalidOutput] for a subtitle file that begins with a BOM, as its content is passed on unchanged`, async function() {
+        //規格(R4規則7): 字幕檔內容逐字交給parseSubJson3(不移除BOM), 故帶BOM者解析不出段落
+        let err = await rejectOf(dwl('subDlBom'))
+        assert.strict.equal(err, '[invalidOutput] subtitle file can not be parsed or has no text')
+    })
+
+    for (let c of [
+        { title: 'video information file', suffix: 'dl.info.json', head: '[invalidOutput] can not read or parse the video information file' },
+        { title: 'subtitle file', suffix: '.json3', head: '[invalidOutput] can not read the subtitle file' },
+    ]) {
+        for (let code of ['EACCES', 'EBUSY']) {
+            it(`should reject [invalidOutput] with the error code only, no path, when the ${c.title} exists but can not be read (${code}), and still remove the work folder`, async function() {
+                //規格(R4規則7、V20): 檔案存在卻讀不到(權限、被占用)時reject字串而非拋出Error物件; 次行為固定詞彙加錯誤碼, 不含工作夾路徑與檔名; 工作夾照刪
+                let rfBak = fs.readFileSync
+                let hit = 0
+                fs.readFileSync = (p, ...rest) => {
+                    if (String(p).endsWith(c.suffix)) {
+                        hit += 1
+                        let e = new Error(`${code}: fake, open '${p}'`)
+                        e.code = code
+                        e.path = String(p)
+                        throw e
+                    }
+                    return rfBak.call(fs, p, ...rest)
+                }
+                let err = ''
+                try {
+                    err = await rejectOf(dwl('subManual'))
+                }
+                finally {
+                    fs.readFileSync = rfBak
+                }
+                assert.strict.equal(hit, 1) //攔截有效
+                for (let v of [os.tmpdir(), path.basename(workOfCall(0)), c.suffix]) {
+                    assert.strict.equal(err.includes(v), false, `${v}: ${err}`)
+                }
+                assert.strict.equal(err, `${c.head}\noperation failed (code ${code})`)
+                assert.strict.deepEqual(workLeft(), [])
+            })
+        }
+    }
 
     it(`should remove the work folder of the call on success and on every failure`, async function() {
         //規格: 同WDwloadDlp(rulebook R3), 結束時(成功或失敗)刪除工作夾; 各模式皆確認工作夾曾被使用過(由-o取得)且已不存在

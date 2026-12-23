@@ -5,9 +5,10 @@ import WFfmpeg from 'w-ffmpeg'
 
 
 //createFakeRun, 主函數類測試(api-ensureBins、api-workFolder)共用之假執行環境: WDwloadDlp主函數無法注入fetch與spawn, 故攔截全域fetch(被呼叫即記錄並拋錯)與child_process.spawn(記錄後改以node執行假yt-dlp), 另以假檔取代w-ffmpeg之ensureBins
+//另攔截fs.copyFileSync(WDwloadDlp交付輸出檔所用): 目標不在本案夾(fdt)內者不寫入, 記錄於outCalls並拋錯, 使輸入檢測失效時亦不會把檔案寫到套件根或他處
 //斷言: 未連網(否則回歸為直連時測試仍會因真網路而綠)、啟動者為ensureBins回傳之路徑(舊路徑檔與快取檔位元相同時, 只驗功能輸出之測試對[先取得卻仍用舊路徑]盲)
 //用法: let fr = createFakeRun('案名'); before(fr.install); after(fr.uninstall); beforeEach(fr.reset)
-//陣列netCalls、spawnCalls、ffCalls全程為同一個物件(reset時就地清空), 可解構後長期持有; ffMode可設為'fail'令假WFfmpeg.ensureBins拋錯、'offline'令其拋E_OFFLINE_MISSING(帶ffMissing), reset時還原為'ok'
+//陣列netCalls、spawnCalls、ffCalls、outCalls全程為同一個物件(reset時就地清空), 可解構後長期持有; ffMode可設為'fail'令假WFfmpeg.ensureBins拋錯、'offline'令其拋E_OFFLINE_MISSING(帶ffMissing)、'throw'令其拋出ffThrown(任意值, 含null、非Error), reset時還原為'ok'
 function createFakeRun(tag) {
     let fdt = path.resolve('./test/_tmp', tag)
     let manifest = JSON.parse(fs.readFileSync('bin/manifest.json', 'utf8'))
@@ -15,6 +16,7 @@ function createFakeRun(tag) {
     let bak = {}
     let fetchBak = null
     let spawnBak = null
+    let copyBak = null
     let ffBak = null
 
     let fr = {
@@ -29,7 +31,9 @@ function createFakeRun(tag) {
         netCalls: [],
         spawnCalls: [],
         ffCalls: [],
+        outCalls: [],
         ffMode: 'ok',
+        ffThrown: undefined,
         ffMissing: { name: 'ffmpeg.exe', sha256: 'f1e2d3c4b5a6978877665544332211009f8e7d6c5b4a39281706f5e4d3c2b1a0', size: 123456789, cachePath: 'Z:\\fake-w-ffmpeg-cache\\f1e2d3c4\\ffmpeg.exe', mirrorPath: null, url: 'https://fake.invalid/w-ffmpeg/ffmpeg.exe', member: null, archive: null, parts: null, reasons: [], bundle: null },
     }
 
@@ -56,6 +60,15 @@ function createFakeRun(tag) {
             fr.spawnCalls.push({ prog, args: [...args], cwd: process.cwd() })
             return spawnBak(process.execPath, [fr.fpFakeDlp, ...args], opts)
         }
+        copyBak = fs.copyFileSync
+        fs.copyFileSync = (src, tar, ...rest) => {
+            let rel = path.relative(fdt, path.resolve(String(tar)))
+            if (rel === '' || rel.startsWith('..') || path.isAbsolute(rel)) {
+                fr.outCalls.push(String(tar))
+                throw Object.assign(new Error('copying to a path outside the folder of this test is forbidden'), { code: 'E_TEST_OUTSIDE' })
+            }
+            return copyBak.call(fs, src, tar, ...rest)
+        }
         ffBak = WFfmpeg.ensureBins
         WFfmpeg.ensureBins = async(opt) => {
             fr.ffCalls.push(opt)
@@ -70,6 +83,9 @@ function createFakeRun(tag) {
                 err.code = 'E_OFFLINE_MISSING'
                 err.missing = [fr.ffMissing]
                 throw err
+            }
+            if (fr.ffMode === 'throw') {
+                throw fr.ffThrown
             }
             return { 'ffmpeg.exe': fr.fpFakeFfmpeg }
         }
@@ -87,6 +103,7 @@ function createFakeRun(tag) {
     fr.uninstall = () => {
         globalThis.fetch = fetchBak
         cp.spawn = spawnBak
+        fs.copyFileSync = copyBak
         WFfmpeg.ensureBins = ffBak
         fr.setEnv(bak)
         fs.rmSync(fdt, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
@@ -96,7 +113,9 @@ function createFakeRun(tag) {
         fr.netCalls.length = 0
         fr.spawnCalls.length = 0
         fr.ffCalls.length = 0
+        fr.outCalls.length = 0
         fr.ffMode = 'ok'
+        fr.ffThrown = undefined
     }
 
     return fr

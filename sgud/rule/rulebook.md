@@ -48,11 +48,15 @@
   5. 工作夾依 R3(`runInWork`,與 `WDwloadDlp` 共用);主檔只有 default 匯出,以靜態屬性 `WDwloadDlp.dwloadSubtitle` 提供(R1).
   6. 第 1 次呼叫 `--flat-playlist --playlist-items 1`:播放清單與頻道頁不逐一解析清單內之影片(實測不加 `--flat-playlist` 會逐一解析),且只列舉第 1 項(項目多之頻道仍須逐頁列舉全部才得知是清單);`_type` 非 `video`(`playlist`、`multi_video`)回 `[invalidUrl]`.
   7. reject 一律為字串,首行 `[代碼] …`(V16);讀不到或損壞之輸出檔轉 `[invalidOutput]`,不得拋出 Error 物件;非字串或空白之 url 回 `[invalidUrl]`(只收原始字串,dspec S1),檢測先於副作用(V17).
+     - **次行之內容(兩入口皆適用;V20,2026-12-23 dl1499)**:除 `parseDlpError` 所給之 yt-dlp 原文(契約,README 與 JSDoc 所載)外,次行只含固定詞彙與錯誤碼,不含路徑、`fp`、檔案內容片段與系統原生訊息.檔案讀寫一律用 wsemi 回結果物件之函數(`fsReadJson`、`fsReadText`、`fsCopyFile`),其 `error` 已為固定詞彙,以 `getErrorMessage(r.error)` 取文字;有無失敗以 `r.error !== undefined` 判定(內容為 `null`、`0` 時 `success` 照實).前輪(wr1209 之 DL7)曾以「會換掉解析訊息」為由判 `fsReadJson` 維持不用,本條取代之:V20 正要換掉該訊息.
+     - `strExeNotReady` 之說明只取 Error 之**字串** `message`,其餘情形只輸出錯誤碼、行尾無空白;**不用 `getErrorMessage`**:它對訊息讀取拋錯或為物件之 Error 回欄位之 JSON、對訊息為空而有 `cause` 者回 cause 之訊息(wsemi 1.9.123 實測),會帶出路徑.
+     - 資訊檔檔首之一個 BOM 由 `fsReadJson` 移除;字幕檔內容逐字交 `parseSubJson3`(帶 BOM 者解析不出而回 `[invalidOutput]`).
   8. 429:維持 `[httpError]` 且訊息含原文,不重試、不另立分類;不設整體逾時(與 `WDwloadDlp` 一致).
 - **盤點指令**:`Grep "fetch\s*\(|WFfmpeg" src/WDwloadDlp.mjs`(`WFfmpeg` 只在 `WDwloadDlp` 內,`dwloadSubtitle` 不得出現);`Grep "'--', url" src/WDwloadDlp.mjs`(2 處:`dwloadInWork`、`dwloadSubtitleInWork` 第 1 次,見 R5).
-- **站點全集**:啟動 yt-dlp 之字幕站點 `runDlp` 1 處(2 次呼叫:資訊、字幕);工作夾建名、刪除、殘留清理仍各 1 處(`runInWork`);opt 解析 `parseLangs` 1 處(手寫,見已知限制).
-- **把關測試**:`test/unit-subtitle.test.mjs`(挑軌、解析、匯出)、`test/api-dwloadSubtitle.test.mjs`(假 yt-dlp `test/tools/fakeDlpSub.mjs` 起真子行程,不連網:引數、錯誤分類、檔案缺漏/損壞/讀不到、工作夾、殘留清理、併行、opt 檢測、url 檢測)、`test/api-optionInjection.test.mjs`(真 yt-dlp.exe,不連外網)、`test/dw_subtitle.test.mjs`(真 YouTube/jsdelivr;預期值由 oracle——直接以 yt-dlp 取同一影片之資訊——導出,不寫死特定軌;限流〔`[httpError]` 且含 `HTTP Error 429`〕標 pending,其餘錯誤照常失敗;影片已變動時以 `[fixture changed upstream]` 失敗,別於函數缺陷).
-- **執行指令**:`node node_modules/mocha/bin/mocha.js --no-parallel test/unit-subtitle.test.mjs test/api-dwloadSubtitle.test.mjs test/api-optionInjection.test.mjs --timeout 180000`(約 15 秒);真實網路 `node node_modules/mocha/bin/mocha.js --no-parallel test/dw_subtitle.test.mjs --timeout 180000`(約 1.5 分).
+  - 規則 7 之次行:`git grep -n --untracked "'message'\|String(err)\|JSON.parse(fs" -- src` 應 2 處,皆為 `parseDlpError` 之 `raw`(`dwloadInWork`、`runDlp`;yt-dlp 無 ERROR 時之備援原文,屬上述例外);`git grep -n --untracked "\.message\b\|getErrorMessage(" -- src` 應 4 處(`strExeNotReady` 1、`[copyFailed]` 1、`[invalidOutput]` 2;不含 import 列).
+- **站點全集**:啟動 yt-dlp 之字幕站點 `runDlp` 1 處(2 次呼叫:資訊、字幕);工作夾建名、刪除、殘留清理仍各 1 處(`runInWork`);opt 解析 `parseLangs` 1 處(見 R7).帶次行之 reject(規則 7):`strExeNotReady`(2 個呼叫點)、`[outputNotFound]` 1(`dwloadInWork`,固定說明)、`[copyFailed]` 1、`[invalidOutput]` 2,皆已套;`parseDlpError` 2 個呼叫點刻意不套(yt-dlp 原文為契約,其 `[execFailed]` 於無法啟動 yt-dlp.exe 時含執行檔路徑).
+- **把關測試**:`test/unit-subtitle.test.mjs`(挑軌、解析、匯出)、`test/api-dwloadSubtitle.test.mjs`(假 yt-dlp `test/tools/fakeDlpSub.mjs` 起真子行程,不連網:引數、錯誤分類、檔案缺漏/損壞/讀不到、工作夾、殘留清理、併行、opt 檢測、url 檢測)、`test/api-mainInputs.test.mjs`(規則 7 於 `WDwloadDlp` 之各次行)、`test/api-optionInjection.test.mjs`(真 yt-dlp.exe,不連外網)、`test/dw_subtitle.test.mjs`(真 YouTube/jsdelivr;預期值由 oracle——直接以 yt-dlp 取同一影片之資訊——導出,不寫死特定軌;限流〔`[httpError]` 且含 `HTTP Error 429`〕標 pending,其餘錯誤照常失敗;影片已變動時以 `[fixture changed upstream]` 失敗,別於函數缺陷).
+- **執行指令**:`node node_modules/mocha/bin/mocha.js --no-parallel test/unit-subtitle.test.mjs test/api-dwloadSubtitle.test.mjs test/api-mainInputs.test.mjs test/api-optionInjection.test.mjs --timeout 180000`(約 15 秒);真實網路 `node node_modules/mocha/bin/mocha.js --no-parallel test/dw_subtitle.test.mjs --timeout 180000`(約 1.5 分).
 
 ## R5 url 一律置於 yt-dlp 引數 `--` 之後(防選項注入;資安)
 
@@ -78,18 +82,32 @@
 - **驗收(清空快取之平行全套)**:清空 `node_modules/w-ffmpeg/bin-cache` 後,以 `W_DLP_TEST_TRACE=<檔案>` 跑 `npm test`(平行,經 `quiet-run --lock`),再 `node test/tools/ffmpegTrace.mjs <檔案>`:每個分片之下載次數恰 1、他程序有 `lock-wait`(離開碼 0);另單檔執行 `dw_m3u8`(不依賴他檔先跑).
 - **執行指令**:`node node_modules/mocha/bin/mocha.js --no-parallel test/unit-ffmpegBins.test.mjs test/api-sampleServer.test.mjs test/unit-testNetworkGuard.test.mjs --timeout 180000`(數秒,不連網);`node node_modules/mocha/bin/mocha.js --no-parallel test/dw_m3u8.test.mjs --timeout 180000`(需 `ffmpeg.exe` 快取或首次下載).
 
+## R7 兩入口之輸入於取得執行檔與下載之前檢測,opt 經 wsemi `getOptReader` 讀取(2026-12-23 dl1499,排程第 1499 項;dspec〈輸入參數之檢測機制〉K1～K3、V4、V11、V17、V20)
+
+- **規則**:
+  1. 檢測順序:作業系統 → `url` → `fp`(只 `WDwloadDlp`)→ 取得執行檔;無效即 reject,不取執行檔、不建工作夾.
+  2. `url` 以 `isNonBlankStr`(非空白之原始字串)判定,兩入口共用同一函數,回 `[invalidUrl]`.
+  3. `fp` 以 wsemi `chkPath(fp, 'fp', { file: true, nonBlank: true })` 判定,回 `[invalidFp] <chkPath 之說明>`(不含傳入之值);只依字面判定,不查存在與權限(複製失敗仍為 `[copyFailed]`).
+  4. opt 之鍵一律經 `getOptReader` 讀:只收一般物件之自有屬性、每鍵只讀一次、非預期或讀取拋錯視為未給,`opt.debug` 恰為 `true` 時警告一次(每行程、不含值).業務鍵列於 `keys`,使其先於 `debug`、`funLog` 被讀.陣列型之鍵(`langs`)於檢測函數內先複製,檢測與取用為同一份副本.
+  5. 內部函數(`dwloadInWork`)收入口已檢測之值(`funProg` 為函數或 `null`),不重複判型.
+- **盤點指令**:`git grep -nE --untracked "getOptReader\(|chkPath\(|isNonBlankStr\(" -- src`(應 6 處:`getOptReader` 2、`chkPath` 1、`isNonBlankStr` 定義 1 與呼叫 2;另以函數參照傳給 `every` 1 處不在內);`git grep -nE --untracked "get\(opt," -- src`(應 3 處,皆在 `parseDlpError`:內部函數,opt 由本套件組成).
+- **站點全集**:opt 之鍵 `funProg`、`langs`(連同共用之 `debug`、`funLog`),已套;`ensureBins` 之 opt 由 wsemi 檢測(R1),不在此列.
+- **刻意不改**:`src/parseSubJson3.mjs` 之 `toMs` 不改用 wsemi `isenum`(主控 2026-12-23 裁定:會改變字幕時間之收拒範圍而效益低).
+- **把關測試**:`test/api-mainInputs.test.mjs`(`WDwloadDlp` 之 `url`、`fp`、`funProg`／`debug`／`funLog` 與各代碼之次行)、`test/api-dwloadSubtitle.test.mjs`(`langs`、資訊檔與字幕檔之內容 × 讀取失敗).
+- **執行指令**:`node node_modules/mocha/bin/mocha.js --no-parallel test/api-mainInputs.test.mjs test/api-dwloadSubtitle.test.mjs --timeout 180000`(不連網).
+
 ## 破壞性變更紀錄(依自有套件原則:不留舊版相容層)
 
 - 移除 `src/autoDownloadFiles.mjs`、`downloadFiles.mjs`、`ensureDlpExe.mjs`、`parseDlpManifest.mjs`、`scripts/install.mjs`(postinstall)、`toolg/genManifest.mjs`、`yt-dlp/` 目錄(`manifest.json` 舊單檔格式、`yt-dlp-ver.txt`、`yt-dlp.exe`);`yt-dlp.exe` 改在 `bin/`;下載暫存夾改 `os.tmpdir()`;見 README〈Breaking changes〉.
 - 移除 `opt.clean`、下載暫存夾改為每次呼叫專用之 `os.tmpdir()/w-dwload-dlp/<id>/`(結束刪除,逾 24 小時殘留自動清除);見 R3、README〈Breaking changes〉.
 - `WDwloadDlp` 之 `url` 改置於 yt-dlp 引數 `--` 之後(2026-11-04,wd72):以 `-` 開頭之 `url` 不再被當成選項;見 R5、README〈Breaking changes〉.
+- reject 次行改固定詞彙加錯誤碼、新增代碼 `[invalidFp]`、`url` 純空白即拒、opt 只收一般物件之自有屬性、`dwloadSubtitle` 之 `funLog` 第 2 引數改為 `getOptReader` 之形狀(2026-12-23,dl1499;晚於 1.0.121):見 R4 規則 7、R7、README〈Breaking changes〉.
 
 ## 已知限制
 
 - 單一呼叫持續超過 24 小時(如錄製直播)者,其工作夾於他呼叫開始時會被視為殘留而嘗試刪除(殘留判定只看工作夾本身之修改時間);本套件定位為下載檔案,不支援此用法,README 已載明.
 
 - 兩入口皆不設整體逾時(`dwloadSubtitle` 依主控裁示與 `WDwloadDlp` 一致,不加 `opt.timeout`).2026-11-04 實測(本機伺服器 127.0.0.1,見 wd72 報告):對方接受連線但不回應時,yt-dlp 於約 23 秒以 `Read timed out (read timeout=20.0)` 失敗;對方持續少量送出資料(每 3 秒 1 位元組、標頭永不結束)時,80 秒後仍不結束(per-read 逾時不觸發),**可能無限等待**.wsemi `execProcess` 已有 `opt.timeout`(逾時殺行程樹),日後要加時只需轉傳;呼叫端現可自行以逾時包裝(行程會繼續,工作夾於結束或下次呼叫逾 24 小時時清除).
-- `parseLangs`(`opt.langs` 之檢測)為手寫:dspec〈輸入參數之檢測機制〉K1 要求由 wsemi 共用檢測函數宣告種類,但 wsemi 現無公開之「字串或字串陣列」種類函數;日後有對應函數時改用.
 - 429 不重試(主控裁示):`dwloadSubtitle` 遇 YouTube 限流回 `[httpError]` 含原文,連續呼叫(尤其機器翻譯軌)易觸發;功能測試遇之標 pending.
 - 主幹模式依 wsemi 1.9.27:離線時不取主幹清單,只用 npm 包內之基準清單,故離線部署之鏡像/快取須含基準清單所載版本;鏡像內之 `manifest-last.json` 退路、雜湊不符重取主幹清單,待 wsemi-run05.
 - 主幹清單與 `yt-dlp.exe` 之信任錨為 GitHub master(已接受之風險,使用者 2026-10-27 裁定採 B).

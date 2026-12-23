@@ -1,14 +1,14 @@
 {
   "name": "w-dwload-dlp",
-  "version": "1.0.121",
+  "version": "1.0.122",
   "description": "以yt-dlp下載影音串流與YouTube字幕之Windows工具",
   "main": "dist/w-dwload-dlp.umd.js",
   "dependencies": {
-    "w-ffmpeg": "^1.0.93",
-    "wsemi": "^1.9.120"
+    "w-ffmpeg": "^1.0.94",
+    "wsemi": "^1.9.124"
   },
   "devDependencies": {
-    "w-package-tools": "^1.1.41"
+    "w-package-tools": "^1.1.42"
   },
   "scripts": {
     "test": "mocha --parallel \"test/*.test.mjs\" --timeout 180000",

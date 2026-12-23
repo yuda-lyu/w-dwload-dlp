@@ -35,7 +35,8 @@ let modes = {
     subMultiVideo: { _type: 'multi_video' },
     subUpper: { subtitles: { 'ZH-hans': tr('Chinese (Simplified)') } },
     subOddCode: { subtitles: { '-all': tr('Dash'), 'zh.*': tr('Regex'), 'en-uYU-mmqFLq8': tr('English - CC1') } },
-    subInfoNull: {},
+    subInfoBom: { subtitles: okTracks },
+    subDlBom: { subtitles: okTracks },
     subDlFail: { subtitles: okTracks },
     subDlNofile: { subtitles: okTracks },
     subDlVtt: { subtitles: okTracks },
@@ -43,6 +44,19 @@ let modes = {
     subDlEmpty: { subtitles: okTracks },
     subDlDup: { subtitles: okTracks },
     subDlOdd: { subtitles: okTracks },
+}
+
+
+//rawInfos, 資訊檔直接寫入之內容; 含SecretMk7者為可辨識之標記, 置於檔首10字內(JSON.parse之訊息會回顯該處之片段), 用以確認錯誤訊息不帶檔案內容
+let rawInfos = {
+    subInfoBad: 'NOT-JSON',
+    subInfoMark: 'SecretMk7 is not json',
+    subInfoTrunc: '{"SecretMk7":"x","subtitles":{',
+    subInfoEmpty: '',
+    subInfoNull: 'null',
+    subInfoNum: '5',
+    subInfoZero: '0',
+    subInfoArr: '[]',
 }
 
 
@@ -101,12 +115,8 @@ function runFakeSub(args) {
         if (mode === 'subInfoNofile') {
             return
         }
-        if (mode === 'subInfoBad') {
-            fs.writeFileSync(`${fpBase}.info.json`, 'NOT-JSON')
-            return
-        }
-        if (mode === 'subInfoNull') {
-            fs.writeFileSync(`${fpBase}.info.json`, 'null')
+        if (rawInfos[mode] !== undefined) {
+            fs.writeFileSync(`${fpBase}.info.json`, rawInfos[mode])
             return
         }
         let info = {
@@ -119,12 +129,12 @@ function runFakeSub(args) {
             _fakeMode: mode,
             ...modes[mode],
         }
-        fs.writeFileSync(`${fpBase}.info.json`, JSON.stringify(info))
+        fs.writeFileSync(`${fpBase}.info.json`, `${mode === 'subInfoBom' ? '\uFEFF' : ''}${JSON.stringify(info)}`)
         return
     }
 
     //第2次
-    let info = JSON.parse(fs.readFileSync(argOf(args, '--load-info-json'), 'utf8'))
+    let info = JSON.parse(fs.readFileSync(argOf(args, '--load-info-json'), 'utf8').replace(/^\uFEFF/, ''))
     let mode = info._fakeMode
     let lang = argOf(args, '--sub-langs')
     let dict = args.includes('--write-subs') ? info.subtitles : (args.includes('--write-auto-subs') ? info.automatic_captions : {})
@@ -157,7 +167,7 @@ function runFakeSub(args) {
         fs.writeFileSync(fpSub, JSON.stringify(json3Odd))
         return
     }
-    fs.writeFileSync(fpSub, JSON.stringify({ ...json3Ok, _lang: lang, _kindFlag: args.includes('--write-subs') ? 'manual' : 'asr' }))
+    fs.writeFileSync(fpSub, `${mode === 'subDlBom' ? '\uFEFF' : ''}${JSON.stringify({ ...json3Ok, _lang: lang, _kindFlag: args.includes('--write-subs') ? 'manual' : 'asr' })}`)
 }
 
 

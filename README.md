@@ -27,7 +27,7 @@ A download tool for video.
 
 | 名稱 | 參數 | 說明 |
 | --- | --- | --- |
-| WDwloadDlp | url, fp, [opt], [opt.funProg] | 下載video檔案，預設轉mp4，核心調用yt-dlp，只能用於Windows作業系統 |
+| WDwloadDlp | url, fp, [opt], [opt.funProg], [opt.debug], [opt.funLog] | 下載video檔案，預設轉mp4，核心調用yt-dlp，只能用於Windows作業系統 |
 | ensureBins | [opt] | 取得本套件之外部執行檔yt-dlp.exe: 首次使用時自GitHub主幹(master)下載(或自鏡像取得)，以清單之SHA-256與大小校驗，之後自快取取得(亦校驗) |
 
 <!-- wpt:api:end -->
@@ -118,6 +118,28 @@ test()
     })
 ```
 
+## 下載影音
+
+`WDwloadDlp(url, fp, opt)` 下載單一影音並存為 `fp`,成功時 resolve `'ok'`.
+
+- **`url`**:非空白字串;以 `-` 開頭者亦視為網址.
+- **`fp`**:儲存之檔案路徑,於下載前檢測:不得為空白、含空字元、以 `/` 或 `\` 結尾、為根或磁碟根,檔名不得為 Windows 保留名(如 `nul`)或含其不允許之字元.不檢查資料夾是否存在(不存在時自動建立)與權限.
+- **`opt.funProg`**:進度函數 `(prog, nn, na) => {}`,`prog` 為百分比、`nn` 為已下載片段數、`na` 為片段總數(無片段資訊時為 100),完成時以 `prog` 為 100 呼叫一次.
+- **`opt.debug`、`opt.funLog`**:`opt` 須為一般物件且只讀其自有屬性,非預期之輸入視為未給、不報錯;`debug: true` 時另輸出一次警告(出口為 `funLog(msg, { fn, reason, key })` 或 `console.warn`,不含傳入之值).
+- **錯誤**:reject 字串,首行為 `[代碼] 說明與處置`,請以代碼判斷錯誤類型:
+
+| 代碼 | 情形 | 次行起 |
+|---|---|---|
+| `osNotSupported` | 不是 Windows | 無 |
+| `invalidUrl` | `url` 不是字串或為空白 | 無 |
+| `invalidFp` | `fp` 不是可寫入之檔案路徑(尚未下載) | 無 |
+| `exeNotReady` | 取不到 `yt-dlp.exe` 或 `ffmpeg.exe`(見〈外部執行檔〉) | 錯誤碼與說明 |
+| `outputNotFound` | yt-dlp 正常結束而找不到下載之檔案 | 固定說明 |
+| `copyFailed` | 無法把下載之檔案複製到 `fp` | 固定說明加錯誤碼,如 `operation failed (code EBUSY)` |
+| `unsupportedUrl`、`unavailable`、`sslFailed`、`dnsFailed`、`connectFailed`、`http403`、`http404`、`httpError`、`dlpFailed`、`execFailed` | yt-dlp 執行失敗 | 下載進度(有片段資訊時)與 yt-dlp 之 ERROR、WARNING 原文;`execFailed`(無 ERROR)為行程之結束原因與輸出末段 |
+
+除 yt-dlp 執行失敗者外,訊息不含路徑與檔案內容.
+
 ## 下載字幕
 
 `WDwloadDlp.dwloadSubtitle(url, opt)` 只下載字幕、不下載影片,不需瀏覽器、登入與 `ffmpeg.exe`(只取 `yt-dlp.exe`);目前支援提供 json3 字幕軌之網站(YouTube).結果以物件回傳,不寫檔.
@@ -141,11 +163,11 @@ test()
 // { tMs: 133, t: '00:00', txt: '大家好，这里是最佳拍档，我是大飞' }
 ```
 
-- **選項 `opt.langs`**:偏好語言,非空字串或非空字串之非空陣列,依序比對(大小寫不分,先比完全相同,再比語言前綴,例如 `'zh'` 可中 `'zh-Hans'`);**預設 `['zh-TW', 'zh-Hant', 'zh', 'en']`(偏中文)**,要別的語言請自行傳入.非預期之輸入(空字串、空陣列、含非字串之陣列等)視為未給而改用預設,不報錯;`opt.debug: true` 時另輸出一次警告(出口為 `opt.funLog` 或 `console.warn`,不含傳入之值).
+- **選項 `opt.langs`**:偏好語言,非空字串或非空字串之非空陣列,依序比對(大小寫不分,先比完全相同,再比語言前綴,例如 `'zh'` 可中 `'zh-Hans'`);**預設 `['zh-TW', 'zh-Hant', 'zh', 'en']`(偏中文)**,要別的語言請自行傳入.非預期之輸入(空字串、空陣列、含非字串之陣列等)視為未給而改用預設,不報錯;`opt` 須為一般物件且只讀其自有屬性;`opt.debug: true` 時另輸出一次警告(出口為 `opt.funLog` 或 `console.warn`,不含傳入之值).
 - **挑選字幕軌**:只考慮有 json3 格式者(`live_chat` 等無 json3 者不列).**有手動字幕時只從手動字幕挑(任何語言之手動字幕皆優先於自動字幕,即使偏好語言只有自動字幕)**,否則從自動字幕挑;皆不符 `opt.langs` 時取原文軌(自動字幕之 `-orig`),無原文軌時取清單第 1 筆.
 - **機器翻譯**:自動字幕常含 YouTube 由原文機器翻譯之百餘種語言.語言相符者先取非機器翻譯者(原文軌與原文語言),只有機器翻譯相符時才取之,並回傳 `translated: true`(無原文軌而無從判定者為 `false`).要原文請把原文語言列入 `opt.langs`.
 - **回傳**:`url`、`videoId`、`title`、`channel`、`uploadDate`(YYYYMMDD)、`durationString`、`description`、`language`、`languageName`、`kind`(`manual` 手動/`asr` 自動)、`translated`、`availableTracks`(挑選範圍內之全部字幕軌)、`segments`(每項 `{ tMs, t, txt }`,依 YouTube 所給之順序)、`segmentsCount`、`plainText`(各段 `txt` 以換行串接,一段一行;**連續相同之行不去除**,其為字幕本身)、`timestampedText`(`[mm:ss] 文字`,逾 1 小時為 `[hh:mm:ss]`).
-- **錯誤**:reject 字串,首行為 `[代碼] 說明與處置`:`osNotSupported`、`invalidUrl`(非字串或空白,或為播放清單、頻道頁)、`exeNotReady`、`noSubtitle`(無可用字幕軌)、`outputNotFound`、`invalidOutput`(輸出檔無法讀取、解析或無文字),以及 yt-dlp 執行失敗時之分類(同 `WDwloadDlp`,如 `unavailable`、`http403`、`httpError`、`dlpFailed`),次行起為 yt-dlp 之 ERROR、WARNING 原文.
+- **錯誤**:reject 字串,首行為 `[代碼] 說明與處置`:`osNotSupported`、`invalidUrl`(非字串或空白,或為播放清單、頻道頁)、`exeNotReady`、`noSubtitle`(無可用字幕軌)、`outputNotFound`、`invalidOutput`(輸出檔無法讀取、解析或無文字),以及 yt-dlp 執行失敗時之分類(同 `WDwloadDlp`,如 `unavailable`、`http403`、`httpError`、`dlpFailed`).次行起為細節:yt-dlp 執行失敗時為其 ERROR、WARNING 原文,其餘只含固定詞彙與錯誤碼(如 `operation failed (code EACCES)`),不含路徑與檔案內容.
 - **限流**:YouTube 對字幕下載會限流(`HTTP Error 429`,機器翻譯軌尤甚),此時 reject 為 `[httpError] …`,訊息含 `HTTP Error 429` 原文;本函數**不重試、不另立分類**,請呼叫端自行延後重試.
 - **逾時**:與 `WDwloadDlp` 相同,不設整體逾時.yt-dlp 預設對無回應之連線 20 秒後放棄(實測),但對方若持續少量送出資料(標頭送不完),yt-dlp 不會逾時而可能無限等待;需要時請由呼叫端自行設定逾時.
 - 網址以 `-` 開頭者(如 `--version`)視為網址,不會被當成 yt-dlp 之選項(`WDwloadDlp` 亦同);只下載單一影片,`list` 參數會被忽略.
@@ -184,7 +206,7 @@ catch (err) {
 }
 ```
 
-- 取不到 `yt-dlp.exe` 或 `ffmpeg.exe` 時,`WDwloadDlp` 以字串 reject(維持既有型態),首行為 `[exeNotReady] …`,次行為 `錯誤碼 說明`(如 `E_OFFLINE_MISSING`、`E_HASH_MISMATCH`);離線缺檔(`E_OFFLINE_MISSING`)之次行只含缺哪些檔之檔名與固定說明(離線準備請呼叫 `ensureBins()` 並讀 `err.missing[]` 取得放置位置),不帶 sha256、路徑與網址;`WDwloadDlp.ensureBins()` 則 reject 帶 `code` 與 `missing` 之 Error.
+- 取不到 `yt-dlp.exe` 或 `ffmpeg.exe` 時,`WDwloadDlp` 以字串 reject(維持既有型態),首行為 `[exeNotReady] …`,次行為 `錯誤碼 說明`(如 `E_OFFLINE_MISSING`、`E_HASH_MISMATCH`;取不到說明時只有錯誤碼);離線缺檔(`E_OFFLINE_MISSING`)之次行只含缺哪些檔之檔名與固定說明(離線準備請呼叫 `ensureBins()` 並讀 `err.missing[]` 取得放置位置),不帶 sha256、路徑與網址;`WDwloadDlp.ensureBins()` 則 reject 帶 `code` 與 `missing` 之 Error.
 - 每次呼叫 `WDwloadDlp` 都在自己的工作夾內作業:`os.tmpdir()` 下之 `w-dwload-dlp/<14 位時間>-<6 碼 id>/`,下載、合併、轉檔之中介檔皆在其內,結束時(成功或失敗)即整夾刪除,結果檔複製到呼叫端指定之 `fp`.故多個呼叫可同時進行,互不影響;不寫執行檔所在夾,也不切換行程工作路徑(`process.chdir`).
 - 行程崩潰或被強制結束時工作夾會殘留:每次呼叫開始時,自動刪除 `w-dwload-dlp/` 下修改時間逾 24 小時之工作夾(只認上述命名之資料夾,其他東西不動;刪除失敗則忽略,不影響本次呼叫).已知限制:單一呼叫若持續超過 24 小時(例如錄製直播),其工作夾在他呼叫開始時會被視為殘留而嘗試刪除,本套件不支援此用法.
 - 維護者更新 `yt-dlp.exe` 見 [yt-dlp.md](yt-dlp.md).
@@ -210,6 +232,12 @@ catch (err) {
 - 移除選項 `opt.clean`:共用下載夾時預先清除會把併行呼叫下載中之檔清掉(`[outputNotFound]`),改為各呼叫自有工作夾後已無共用之暫存檔可清.傳入 `clean` 不再有作用(不保留別名);崩潰殘留之舊工作夾改由每次呼叫開始時自動清除逾 24 小時者.
 - 新增相依 `wsemi` ≥ 1.9.27、`w-ffmpeg` ≥ 1.0.29;`ffmpeg.exe` 不再位於 `node_modules/w-ffmpeg/src/`.
 - `WDwloadDlp(url, fp, opt)` 把 `url` 置於 yt-dlp 引數 `--` 之後(修正選項注入):以 `-` 開頭之 `url`(例如 `--version`)改視為網址,由 yt-dlp 回 `[dlpFailed] … is not a valid URL`;原先會被當成 yt-dlp 選項執行(`--version` 令 yt-dlp 印出版本並以離開碼 0 結束,回 `[outputNotFound]`).呼叫端若以未經驗證之字串當 `url`,不再能夾帶選項.
+- 晚於 1.0.121 之版本:
+  - reject 字串之次行改為固定詞彙加錯誤碼(`[invalidOutput]`、`[copyFailed]`、`[outputNotFound]`、`[exeNotReady]`),不再含系統之原生訊息、路徑、`fp` 與檔案內容片段;首行與代碼不變,yt-dlp 執行失敗者照舊帶其原文.以次行之原生訊息比對者,請改以首行之代碼判斷.
+  - `WDwloadDlp` 於下載前檢測 `fp`,無效者(未給、空白、含空字元、以 `/` 或 `\` 結尾、磁碟根、Windows 保留名、具名管道等)以新代碼 `[invalidFp]` reject;原先要等整部影片下載完才失敗.
+  - `WDwloadDlp` 之 `url` 為純空白者改以 `[invalidUrl]` reject,與 `dwloadSubtitle` 一致;原先交由 yt-dlp 處理.
+  - `opt` 須為一般物件且只讀其自有屬性:`funProg`、`langs` 在原型鏈上,或 `opt` 為類別實例、函數、陣列者,視為未給.讀取 `funProg` 拋錯時亦視為未給,不再使整個呼叫失敗.
+  - `dwloadSubtitle` 之 `opt.funLog` 所收第 2 引數由 `{ fn: 'dwloadSubtitle', key: 'opt.langs' }` 改為 `{ fn: 'w-dwload-dlp dwloadSubtitle', key: 'langs' }`(`reason` 於讀取拋錯時為 `'unreadable'`,原先不警告);訊息文字不變.
 
 ## Documentation
 To view documentation or get support, visit [docs](https://yuda-lyu.github.io/w-dwload-dlp/global.html).
