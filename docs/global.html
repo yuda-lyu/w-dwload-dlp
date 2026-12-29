@@ -140,19 +140,23 @@
 <dl class="details">
     
     <dt class="tag-description">Description:</dt>
-    <dd class="tag-description"><ul class="dummy"><li><p>下載video檔案，預設轉mp4，核心調用yt-dlp，只能用於Windows作業系統</p>
+    <dd class="tag-description"><ul class="dummy"><li><p>下載video檔案，存為mp4，核心調用yt-dlp，只能用於Windows作業系統</p>
 <p>yt-dlp: https://github.com/yt-dlp/yt-dlp</p>
 <p>yt-dlp.exe與ffmpeg.exe不含於npm包，首次調用時經ensureBins依清單之SHA-256與大小校驗後取得(快取、鏡像或GitHub)，安裝時不下載；
 部署前可預先調用WDwloadDlp.ensureBins()(yt-dlp.exe)與WFfmpeg.ensureBins()(ffmpeg.exe，見w-ffmpeg)，
 離線與內網之用法(W_BIN_CACHE、W_BIN_MIRROR、W_BIN_OFFLINE)見README〈外部執行檔〉；
 每次調用在作業系統暫存夾(os.tmpdir())下之w-dwload-dlp夾內，以時間加隨機id命名專用之工作夾內作業(下載、合併、轉檔之中介檔皆在其內)，結束時(成功或失敗)刪除該夾，結果檔複製到fp，
-故多個調用可併行互不影響，不寫執行檔所在夾，也不切換工作路徑；每次調用開始時另刪除w-dwload-dlp/下修改時間逾24小時之殘留工作夾(行程崩潰或被強制結束所遺)</p></li></ul></dd>
+故fp不同之多個調用可併行互不影響，不寫執行檔所在夾，也不切換工作路徑；每次調用開始時另刪除w-dwload-dlp/下修改時間逾24小時之殘留工作夾(行程崩潰或被強制結束所遺)</p>
+<p>結果檔一律為mp4：來源為其他容器(例如webm)者由ffmpeg換容器，不重新編碼，無法換者以[remuxFailed] reject；
+就位時先於fp之同夾寫入暫存檔再改名取代，失敗或中斷時既有之fp不變；
+同一行程內有較晚開始而fp為同一位置之調用時(例如逾時後重試)，較早之調用不寫入fp並以[superseded] reject，不論較晚之調用是否成功；不同行程之間不協調；
+不讀使用者之yt-dlp設定檔</p></li></ul></dd>
     
 
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="WDwloadDlp.mjs.html">WDwloadDlp.mjs</a>, <a href="WDwloadDlp.mjs.html#line214">line 214</a>
+        <a href="WDwloadDlp.mjs.html">WDwloadDlp.mjs</a>, <a href="WDwloadDlp.mjs.html#line331">line 331</a>
     </li></ul></dd>
     
 
@@ -298,7 +302,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入儲存video(*.mp4)檔案路徑字串，須為可寫入之檔案路徑(不得為空白、含空字元、以路徑分隔字元結尾、為根或磁碟根，檔名不得為Windows保留名或含其不允許之字元)，於下載前檢測，不檢查存在與權限</p></td>
+            <td class="description last"><p>輸入儲存video(*.mp4)檔案路徑字串，須為可寫入之檔案路徑(不得為空白、含空字元、以路徑分隔字元結尾、為根或磁碟根，檔名不得為Windows保留名或含其不允許之字元，各層資料夾名不得為Windows保留名或以點、空白結尾)，於下載前檢測，不檢查存在與權限</p></td>
         </tr>
 
     
@@ -401,7 +405,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入回傳進度函數，傳入參數為prog代表進度百分比、nn代表當前已下載ts檔案數量、na代表全部須下載ts檔案數量，非函數或讀取拋錯者視為未給，預設null</p></td>
+            <td class="description last"><p>輸入回傳進度函數，傳入參數為prog代表進度百分比、nn代表當前已下載ts檔案數量、na代表全部須下載ts檔案數量，影音分軌者nn與na為已開始下載之各軌之和(故na可能於下一軌開始時增加，prog不倒退)，無片段資訊時nn為百分比、na為100；不影響下載：拋錯或回傳之Promise被拒時，下載與其後之回報照常，每次下載只以console.log印出第1次之失敗(固定訊息，附遮蔽後之原錯誤)，故不能以拋錯中止下載；非函數或讀取拋錯者視為未給，預設null</p></td>
         </tr>
 
     
@@ -514,7 +518,7 @@
 
         
 <div class="param-desc">
-    <p>回傳Promise，resolve回傳成功訊息，reject回傳錯誤訊息字串，首行固定為<code>[代碼] 說明與處置</code>供調用方判斷錯誤類型，代碼可為osNotSupported、invalidUrl、invalidFp、exeNotReady、outputNotFound、copyFailed，以及yt-dlp執行失敗時由parseDlpError分類之unsupportedUrl、unavailable、sslFailed、dnsFailed、connectFailed、http403、http404、httpError、dlpFailed、execFailed；次行起為細節，yt-dlp執行失敗時依序為下載進度(有fragment資訊時)與yt-dlp之ERROR、WARNING原文，其餘只含固定詞彙與錯誤碼，不含路徑與檔案內容</p>
+    <p>回傳Promise，resolve回傳成功訊息，reject回傳錯誤訊息字串，首行固定為<code>[代碼] 說明與處置</code>供調用方判斷錯誤類型，代碼可為osNotSupported、invalidUrl、invalidFp、exeNotReady、workFolderFailed、outputNotFound、remuxFailed、superseded、copyFailed，以及yt-dlp執行失敗時由parseDlpError分類之unsupportedUrl、unavailable、botCheck、remuxFailed、sslFailed、dnsFailed、connectFailed、http403、http404、httpError、dlpFailed、execFailed；次行起為細節，yt-dlp執行失敗時依序為下載進度(有fragment資訊時)與yt-dlp之ERROR、WARNING原文，其餘只含固定詞彙與錯誤碼，不含路徑與檔案內容</p>
 </div>
 
 
@@ -556,13 +560,13 @@
 有手動字幕時只從手動字幕挑(任何語言之手動字幕皆優先於自動字幕)，否則從自動字幕挑，自動字幕中語言相符者先取非機器翻譯者</p>
 <p>yt-dlp.exe之取得、工作夾之建立與刪除皆與WDwloadDlp相同，併行調用互不影響；結果不寫檔，由呼叫端自行處理；
 與WDwloadDlp相同不設整體逾時：yt-dlp預設20秒無回應即放棄，但對方持續少量送出資料時可能無限等待，需要時請由呼叫端自行設定逾時；
-YouTube對字幕下載會限流(HTTP 429，機器翻譯軌尤甚)，本函數不重試，reject為httpError，訊息含原文</p></li></ul></dd>
+YouTube對字幕下載會限流(HTTP 429，機器翻譯軌尤甚)，本函數不重試，reject為httpError，訊息含原文；要求登入以確認不是機器人者reject為botCheck</p></li></ul></dd>
     
 
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="WDwloadDlp.mjs.html">WDwloadDlp.mjs</a>, <a href="WDwloadDlp.mjs.html#line644">line 644</a>
+        <a href="WDwloadDlp.mjs.html">WDwloadDlp.mjs</a>, <a href="WDwloadDlp.mjs.html#line785">line 785</a>
     </li></ul></dd>
     
 
@@ -778,7 +782,7 @@ YouTube對字幕下載會限流(HTTP 429，機器翻譯軌尤甚)，本函數不
                 </td>
             
 
-            <td class="description last"><p>輸入偏好語言，為非空字串或非空字串之非空陣列，依序比對語言代碼(大小寫不分，先比完全相同，再比語言前綴，例如'zh'可中'zh-Hans')，非預期之輸入改用預設</p></td>
+            <td class="description last"><p>輸入偏好語言，為非空字串或非空字串之非空陣列，逐一語言比對語言代碼(大小寫不分；每個語言先比完全相同，再比語言前綴，例如'zh'可中'zh-Hans'，皆不符才換下一個語言)，故前面語言之前綴相符優先於後面語言之完全相同，要讓'zh-Hant'優先於'zh'者須把'zh-Hant'放在前面；非預期之輸入改用預設</p></td>
         </tr>
 
     
@@ -891,7 +895,7 @@ YouTube對字幕下載會限流(HTTP 429，機器翻譯軌尤甚)，本函數不
 
         
 <div class="param-desc">
-    <p>回傳Promise，resolve回傳物件，含url、videoId、title、channel、uploadDate(YYYYMMDD)、durationString、description、language(所挑字幕軌之語言代碼)、languageName、kind('manual'為手動字幕，'asr'為自動字幕)、translated(是否為YouTube機器翻譯之布林值，無原文軌而無從判定者為false)、availableTracks(挑選範圍內之全部字幕軌，每項為{ languageCode, name, kind })、segments(字幕段落，每項為{ tMs, t, txt })、segmentsCount、plainText(各段落之txt以換行串接，不去除連續相同之行)、timestampedText；reject回傳錯誤訊息字串，首行固定為<code>[代碼] 說明與處置</code>，代碼可為osNotSupported、invalidUrl(非字串、空字串，或為播放清單、頻道頁)、exeNotReady、noSubtitle(無可用字幕軌)、outputNotFound、invalidOutput(輸出檔無法讀取、內容無法解析或無文字)，以及yt-dlp執行失敗時由parseDlpError分類者；次行起為細節，yt-dlp執行失敗時為其ERROR、WARNING原文，其餘只含固定詞彙與錯誤碼，不含路徑與檔案內容</p>
+    <p>回傳Promise，resolve回傳物件，含url、videoId、title、channel、uploadDate(YYYYMMDD)、durationString、description、language(所挑字幕軌之語言代碼)、languageName、kind('manual'為手動字幕，'asr'為自動字幕)、translated(是否為YouTube機器翻譯之布林值，無原文軌而無從判定者為false)、availableTracks(挑選範圍內之全部字幕軌，每項為{ languageCode, name, kind })、segments(字幕段落，每項為{ tMs, t, txt })、segmentsCount、plainText(各段落之txt以換行串接，不去除連續相同之行)、timestampedText；reject回傳錯誤訊息字串，首行固定為<code>[代碼] 說明與處置</code>，代碼可為osNotSupported、invalidUrl(非字串、空字串，或為播放清單、頻道頁)、exeNotReady、workFolderFailed、noSubtitle(無可用字幕軌)、outputNotFound、invalidOutput(輸出檔無法讀取、內容無法解析或無文字)，以及yt-dlp執行失敗時由parseDlpError分類者；次行起為細節，yt-dlp執行失敗時為其ERROR、WARNING原文，其餘只含固定詞彙與錯誤碼，不含路徑與檔案內容</p>
 </div>
 
 
@@ -1130,13 +1134,13 @@ test()
     <dt class="tag-description">Description:</dt>
     <dd class="tag-description"><ul class="dummy"><li><p>由yt-dlp之stderr提取錯誤並分類，組成調用方易讀之錯誤訊息</p>
 <p>回傳字串首行固定為<code>[代碼] 說明與處置</code>，供調用方判斷錯誤類型，次行起依序為下載進度(有fragment資訊時)、yt-dlp之ERROR原文、WARNING原文(去重後最多3行)</p>
-<p>代碼可為unsupportedUrl、unavailable、sslFailed、dnsFailed、connectFailed、http403、http404、httpError，有ERROR但不屬前述者為dlpFailed，無任何ERROR者為execFailed</p></li></ul></dd>
+<p>代碼可為unsupportedUrl、unavailable、botCheck、remuxFailed、sslFailed、dnsFailed、connectFailed、http403、http404、httpError，有ERROR但不屬前述者為dlpFailed，無任何ERROR者為execFailed</p></li></ul></dd>
     
 
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="parseDlpError.mjs.html">parseDlpError.mjs</a>, <a href="parseDlpError.mjs.html#line80">line 80</a>
+        <a href="parseDlpError.mjs.html">parseDlpError.mjs</a>, <a href="parseDlpError.mjs.html#line90">line 90</a>
     </li></ul></dd>
     
 
@@ -1395,7 +1399,7 @@ console.log(parseDlpError(stderr, { nnf: 24, naf: 406 }))
                 </td>
             
 
-            <td class="description last"><p>輸入失敗前已下載fragment數，預設0</p></td>
+            <td class="description last"><p>輸入失敗前已下載fragment數，影音分軌者為各軌之和，預設0</p></td>
         </tr>
 
     
@@ -1435,7 +1439,7 @@ console.log(parseDlpError(stderr, { nnf: 24, naf: 406 }))
                 </td>
             
 
-            <td class="description last"><p>輸入全部須下載fragment數，0代表尚未進入fragment下載階段，預設0</p></td>
+            <td class="description last"><p>輸入全部須下載fragment數，影音分軌者為已開始下載之各軌之和，0代表尚未進入fragment下載階段，預設0</p></td>
         </tr>
 
     
@@ -1864,7 +1868,7 @@ event之tStartMs缺漏或非有效數字時，沿用前一段落之tMs(首段為
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Mon Dec 28 2026 07:41:00 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
+    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Wed Dec 30 2026 02:26:40 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
 </footer>
 
 <script>prettyPrint();</script>

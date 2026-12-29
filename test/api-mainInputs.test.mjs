@@ -4,6 +4,7 @@ import path from 'path'
 import assert from 'assert/strict'
 import getOptReader from 'wsemi/src/getOptReader.mjs'
 import fsCopyFile from 'wsemi/src/fsCopyFile.mjs'
+import fsCopyFileSafe from 'wsemi/src/fsCopyFileSafe.mjs'
 import WDwloadDlp from '../src/WDwloadDlp.mjs'
 import { createFakeRun } from './tools/fakeRun.mjs'
 
@@ -24,6 +25,7 @@ describe(`inputs and rejections of WDwloadDlp`, function() {
     let fdTmp = path.join(fdt, 'tmp')
     let fdRoot = path.join(fdTmp, 'w-dwload-dlp')
     let fdOut = path.join(fdt, 'out')
+    let fdCacheNone = path.join(fdt, 'cache-none') //輸入檢測各案專用之快取夾, 取得yt-dlp.exe者即會建立它
     let tmpBak = {}
     let urlOk = 'https://example.invalid/v'
     let nOut = 0
@@ -40,8 +42,9 @@ describe(`inputs and rejections of WDwloadDlp`, function() {
         return r.err
     }
 
-    //assertNothingStarted, 未取執行檔、未起行程、未建工作夾
+    //assertNothingStarted, 未取執行檔(yt-dlp.exe之快取夾未被建立, 未取ffmpeg.exe)、未起行程、未建工作夾
     let assertNothingStarted = (msg) => {
+        assert.equal(fs.existsSync(fdCacheNone), false, msg)
         assert.deepEqual(ffCalls, [], msg)
         assert.deepEqual(spawnCalls, [], msg)
         assert.equal(fs.existsSync(fdRoot), false, msg)
@@ -89,11 +92,35 @@ describe(`inputs and rejections of WDwloadDlp`, function() {
         assert.equal(fs.existsSync('guard-out.mp4'), false)
         assert.deepEqual(outCalls, ['guard-out.mp4'])
         outCalls.length = 0
+        //WDwloadDlp所用之fsCopyFileSafe(先寫fp同夾之暫存檔)同樣被攔下
+        assert.notEqual(fsCopyFileSafe(fpSrc, 'guard-out.mp4').error, undefined)
+        assert.equal(fs.existsSync('guard-out.mp4'), false)
+        assert.equal(outCalls.length >= 1, true)
+        assert.equal(outCalls.every((v) => path.dirname(path.resolve(v)) === process.cwd()), true, outCalls.join())
+        outCalls.length = 0
         assert.equal(fsCopyFile(fpSrc, path.join(fdOut, 'guard-in.mp4')).error, undefined)
+        assert.equal(fsCopyFileSafe(fpSrc, path.join(fdOut, 'guard-in2.mp4')).error, undefined)
         assert.deepEqual(outCalls, [])
     })
 
     describe(`url and fp`, function() {
+
+        beforeEach(function() {
+            fs.rmSync(fdCacheNone, { recursive: true, force: true })
+            setEnv({ W_BIN_CACHE: fdCacheNone, W_BIN_MIRROR: fr.mirror, W_BIN_OFFLINE: '1' })
+        })
+        after(function() {
+            setEnv({ W_BIN_CACHE: path.join(fdt, 'cache'), W_BIN_MIRROR: fr.mirror, W_BIN_OFFLINE: '1' })
+        })
+
+        it(`should prepare the executables, start yt-dlp and use a work folder for valid inputs, so that the next cases can tell that nothing was started`, async function() {
+            //對照: assertNothingStarted所看之各項, 於輸入有效時確實會發生
+            assert.equal(await WDwloadDlp(urlOk, newFp()), 'ok')
+            assert.equal(fs.existsSync(fdCacheNone), true)
+            assert.equal(ffCalls.length, 1)
+            assert.equal(spawnCalls.length, 1)
+            assert.equal(fs.existsSync(fdRoot), true)
+        })
 
         it(`should reject [invalidUrl] for a non-string or blank url, like dwloadSubtitle does, before preparing anything`, async function() {
             //規格: url為非空白之原始字串(S1), 兩入口之收拒相同
@@ -127,12 +154,54 @@ describe(`inputs and rejections of WDwloadDlp`, function() {
                 ['nul.mp4', 'must be a file path'],
                 [path.join(fdOut, 'a?.mp4'), 'must be a file path'],
                 [path.join(fdOut, 'a.mp4.'), 'must be a file path'],
+                //中段之資料夾名: Windows保留名、結尾之點或空白(複製時必被拒), 不等下載完才失敗
+                [path.join(fdOut, 'nul', 'a.mp4'), 'must not contain a name that is reserved on Windows or ends with a dot or space'],
+                [path.join(fdOut, 'sub', 'COM1', 'a.mp4'), 'must not contain a name that is reserved on Windows or ends with a dot or space'],
+                [path.join(fdOut, 'a.', 'b.mp4'), 'must not contain a name that is reserved on Windows or ends with a dot or space'],
+                [path.join(fdOut, 'a ', 'b.mp4'), 'must not contain a name that is reserved on Windows or ends with a dot or space'],
             ]
             for (let [fp, desc] of cs) {
                 let err = await rejectOf(WDwloadDlp(urlOk, fp))
                 assert.equal(err, `[invalidFp] invalid fp: ${desc}`)
                 assertNothingStarted(String(fp))
             }
+        })
+
+        it(`should accept names that only look like the refused ones, and create the missing folders`, async function() {
+            //規格: 正常之路徑不受影響: 保留名只是開頭相同者、點在開頭或中間者、含空白與中文者、相對路徑
+            let cs = [
+                path.join('nulx', 'con-1.mp4'),
+                path.join('COM10', 'a.mp4'),
+                path.join('.hidden', 'a.b', 'c.d.mp4'),
+                path.join('中文 夾', '影片 1.mp4'),
+            ].map((v) => path.join(fdOut, v))
+            cs.push(path.relative(process.cwd(), path.join(fdOut, 'rel', 'a.mp4')), `${fdOut}/x/../y/a.mp4`)
+            for (let fp of cs) {
+                assert.equal(await WDwloadDlp(urlOk, fp), 'ok', fp)
+                assert.equal(fs.readFileSync(fp, 'utf8'), `FAKE-MP4 ${urlOk}`)
+            }
+            assert.equal(fs.existsSync(path.join(fdOut, 'x')), false)
+        })
+
+        it(`should not read opt nor warn when url or fp is invalid, in both entries`, async function() {
+            //規格: V17: 檢測先於副作用, 無效之呼叫不留副作用(警告每行程只1次, 不得被無效之呼叫用掉)
+            let seq = []
+            let opt = {}
+            for (let k of ['funProg', 'langs', 'debug', 'funLog']) {
+                Object.defineProperty(opt, k, {
+                    enumerable: true,
+                    get() {
+                        seq.push(k)
+                        return k === 'funLog' ? () => seq.push('warned') : (k === 'debug' ? true : 5)
+                    },
+                })
+            }
+            assert.equal(await rejectOf(WDwloadDlp('', newFp(), opt)), '[invalidUrl] url is not an effective string')
+            assert.equal(await rejectOf(WDwloadDlp(urlOk, '', opt)), '[invalidFp] invalid fp: must be a non-empty string')
+            assert.equal(await rejectOf(WDwloadDlp.dwloadSubtitle('', opt)), '[invalidUrl] url is not an effective string')
+            assert.deepEqual(seq, [])
+            assert.equal(await WDwloadDlp(urlOk, newFp(), opt), 'ok') //對照: 有效之呼叫會讀取並警告
+            assert.deepEqual(seq, ['funProg', 'debug', 'funLog', 'warned'])
         })
 
         it(`should check the operating system, then url, then fp`, async function() {
@@ -318,7 +387,7 @@ describe(`inputs and rejections of WDwloadDlp`, function() {
         it(`should name the expected files but no path when yt-dlp ends without the output file`, async function() {
             //規格(R4規則7、V20): [outputNotFound]之次行為固定詞彙, 不含工作夾路徑
             let err = await rejectOf(WDwloadDlp('https://example.invalid/nofile', newFp()))
-            assert.equal(err, '[outputNotFound] yt-dlp finished but the downloaded file can not be found, it may be removed during downloading\nexpected dl.mp4 or dl in the work folder of this call')
+            assert.equal(err, '[outputNotFound] yt-dlp finished but the downloaded file can not be found, it may be removed during downloading\nexpected dl.mp4 in the work folder of this call')
         })
 
         it(`should be the error code, without fp or the message of the system, when the output can not be copied to fp`, async function() {
@@ -332,11 +401,11 @@ describe(`inputs and rejections of WDwloadDlp`, function() {
             assert.equal(ls[0], head)
             assert.match(ls[1], /^operation failed \(code [A-Z]+\)$/)
 
-            //指定錯誤碼之失敗: fp被占用
+            //指定錯誤碼之失敗: 寫入fp之同夾時被占用
             let fp = path.join(fdOut, 'secret-name.mp4')
             let bak = fs.copyFileSync
             fs.copyFileSync = (a, b, ...rest) => {
-                if (b === fp) {
+                if (path.dirname(String(b)) === fdOut) {
                     throw Object.assign(new Error(`EBUSY: resource busy or locked, copyfile '${a}' -> '${b}'`), { code: 'EBUSY', path: a, dest: b })
                 }
                 return bak.call(fs, a, b, ...rest)

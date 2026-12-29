@@ -6,6 +6,7 @@ import { spawnSync } from 'child_process'
 import WDwloadDlp from '../src/WDwloadDlp.mjs'
 import { setupMirror } from './tools/dwMirror.mjs'
 import { startSampleServer, isolateExternal } from './tools/sampleServer.mjs'
+import { isLimited, isLimitedRaw } from './tools/ytLimited.mjs'
 
 
 //功能測試: 實際連YouTube(須外網, 網路不穩或YouTube限制時會紅, 見README〈測試之網路需求〉與rulebook R6), yt-dlp.exe以本機鏡像供檔(同dw_*.test.mjs); 無字幕之樣本(m3u8)由本機HTTP服務供應, 不連jsDelivr
@@ -13,7 +14,7 @@ import { startSampleServer, isolateExternal } from './tools/sampleServer.mjs'
 //
 //外部資料之處理(字幕由上傳者與YouTube提供, 可能變動):
 //1. 預期值不寫死特定軌, 改由oracle(直接以yt-dlp.exe取同一影片之資訊, 不經本套件之挑軌)取得該影片當下有json3之手動/自動字幕軌, 再斷言函數之結果符合規格; 影片已不具備測試前提(例如手動字幕被移除)時, 以[fixture changed upstream]為訊息使該案失敗, 以別於函數之缺陷
-//2. YouTube對字幕下載限流(HTTP 429, 機器翻譯軌尤甚)時標為pending, 此屬外部服務之狀態; 只有首行為[httpError]且含HTTP Error 429者才算, 其餘任何錯誤(含其他http錯誤、網路錯誤、分類錯誤)皆照常失敗
+//2. YouTube對字幕下載限流(HTTP 429, 機器翻譯軌尤甚)或要求登入以確認不是機器人([botCheck])時標為pending, 此屬外部服務之狀態; 判準見tools/ytLimited.mjs, 其餘任何錯誤(含其他http錯誤、網路錯誤、分類錯誤)皆照常失敗
 describe(`dwloadSubtitle (real network)`, function() {
     this.timeout(180000)
 
@@ -60,18 +61,13 @@ describe(`dwloadSubtitle (real network)`, function() {
         fs.rmSync(fdt, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
     })
 
-    //is429, 是否為YouTube限流: 首行為[httpError]且含HTTP Error 429
-    let is429 = (err) => {
-        return typeof err === 'string' && err.split('\n')[0].startsWith('[httpError] ') && err.includes('HTTP Error 429')
-    }
-
-    //real, 呼叫dwloadSubtitle; 限流(is429)時標為pending, 其餘錯誤照常拋出
+    //real, 呼叫dwloadSubtitle; YouTube之限制(isLimited)標為pending, 其餘錯誤照常拋出
     let real = async(ctx, url, opt) => {
         try {
             return await WDwloadDlp.dwloadSubtitle(url, opt)
         }
         catch (err) {
-            if (is429(err)) {
+            if (isLimited(err)) {
                 ctx.skip()
             }
             throw err
@@ -81,9 +77,9 @@ describe(`dwloadSubtitle (real network)`, function() {
     //facts, oracle: 直接以yt-dlp.exe取影片資訊(不經本套件之挑軌), 回傳有json3格式之手動軌與自動軌之語言代碼; 同一網址只取一次
     let facts = async(ctx, url) => {
         if (!factsCache.has(url)) {
-            let r = spawnSync(fpExe, ['--dump-single-json', '--skip-download', '--flat-playlist', '--no-playlist', '--encoding', 'utf-8', '--', url], { encoding: 'utf8', windowsHide: true, maxBuffer: 1 << 28 })
-            if (r.status !== 0 && String(r.stderr).includes('HTTP Error 429')) {
-                ctx.skip() //oracle本身遇限流, 同樣標pending
+            let r = spawnSync(fpExe, ['--ignore-config', '--dump-single-json', '--skip-download', '--flat-playlist', '--no-playlist', '--encoding', 'utf-8', '--', url], { encoding: 'utf8', windowsHide: true, maxBuffer: 1 << 28 })
+            if (r.status !== 0 && isLimitedRaw(r.stderr)) {
+                ctx.skip() //oracle本身遇限制, 同樣標pending
             }
             assert.strict.equal(r.status, 0, `oracle failed (not a defect of dwloadSubtitle): ${String(r.stderr).slice(-300)}`)
             let info = JSON.parse(r.stdout)
@@ -118,17 +114,6 @@ describe(`dwloadSubtitle (real network)`, function() {
         assert.strict.equal(r.timestampedText.split('\n').length, r.segmentsCount)
         assert.strict.equal(workLeft().length, 0) //本次呼叫之工作夾已刪
     }
-
-    it(`should treat only [httpError] with HTTP Error 429 as rate limiting, and nothing else as pending`, function() {
-        //規格: 限流標pending之判準; 其他錯誤不得被吞成pending
-        assert.strict.equal(is429('[httpError] source responded with an http error\nERROR: Unable to download video subtitles for \'zh-Hant\': HTTP Error 429: Too Many Requests'), true)
-        assert.strict.equal(is429('[http403] source refused access (403)\nERROR: HTTP Error 429'), false)
-        assert.strict.equal(is429('[httpError] source responded with an http error\nERROR: HTTP Error 500: Internal Server Error'), false)
-        assert.strict.equal(is429('[dlpFailed] yt-dlp failed\nERROR: HTTP Error 429'), false)
-        assert.strict.equal(is429('[execFailed] 429'), false)
-        assert.strict.equal(is429(new Error('[httpError] HTTP Error 429')), false)
-        assert.strict.equal(is429(undefined), false)
-    })
 
     it(`should download the manual track of a video that has manual tracks`, async function() {
         //規格: 有手動字幕時取手動字幕(不取自動字幕), 語言為影片實有之手動軌, availableTracks為該影片之手動軌; 不產生影片檔
@@ -204,7 +189,7 @@ describe(`dwloadSubtitle (real network)`, function() {
     it(`should reject [invalidUrl] for a channel page without resolving the videos in it`, async function() {
         //規格: 頻道頁(播放清單)reject invalidUrl; --flat-playlist與--playlist-items 1使其不逐一解析影片(逐一解析需時數十秒以上, 此處以上限60秒判定)
         let t0 = Date.now()
-        let err = await WDwloadDlp.dwloadSubtitle('https://www.youtube.com/@YouTube/videos')
+        let err = await real(this, 'https://www.youtube.com/@YouTube/videos')
             .then(() => 'resolved', (e) => e)
         assert.strict.equal(err.split('\n')[0].startsWith('[invalidUrl] '), true, err)
         assert.strict.equal(Date.now() - t0 < 60000, true, `took ${Date.now() - t0}ms`)
@@ -213,7 +198,7 @@ describe(`dwloadSubtitle (real network)`, function() {
 
     it(`should reject [unavailable] for a video that does not exist`, async function() {
         //規格: yt-dlp執行失敗時由parseDlpError分類
-        let err = await WDwloadDlp.dwloadSubtitle('https://www.youtube.com/watch?v=aaaaaaaaaaa')
+        let err = await real(this, 'https://www.youtube.com/watch?v=aaaaaaaaaaa')
             .then(() => 'resolved', (e) => e)
         assert.strict.equal(err.split('\n')[0].startsWith('[unavailable] '), true, err)
         assert.strict.equal(workLeft().length, 0)

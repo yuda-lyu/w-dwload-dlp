@@ -5,6 +5,7 @@ import { createRequire } from 'module'
 import { fileURLToPath } from 'url'
 import { spawnSync } from 'child_process'
 import WFfmpeg from 'w-ffmpeg'
+import fsEnsureBinsBudget from 'wsemi/src/fsEnsureBinsBudget.mjs'
 import * as ffTool from './tools/ffmpegBins.mjs'
 import { summarizeTrace } from './tools/ffmpegTrace.mjs'
 
@@ -52,11 +53,12 @@ describe(`ffmpegBins (the single point of getting ffmpeg.exe in tests, R6)`, fun
         assert.strict.equal(entry.parts.length, FFMPEG_PARTS)
     })
 
-    it(`should give the hook twice the lock limit of fsEnsureBins (worst case of a concurrent first getting), within the timer maximum and far above the global 180 seconds (E5-3, R6)`, function() {
-        //規格: E5-3 首次取得之before時限依fsEnsureBinsBudget求得, 並行時最壞約為兩倍(先等他方、他方失敗才自行取得), 建議取兩倍; 須大於鎖等候上限(逾上限由fsEnsureBins以E_LOCK_TIMEOUT失敗, 而非先被mocha逾時掩蓋)
+    it(`should give the hook the budget that the library gives for a concurrent first getting, not below twice the lock limit, within the timer maximum and far above the global 180 seconds (E5-3, R6)`, function() {
+        //規格: E5-3 首次取得之before時限依fsEnsureBinsBudget之concurrent求得(先等他方、他方失敗才自行取得之最壞), 不自乘倍數; 須大於鎖等候上限(逾上限由fsEnsureBins以E_LOCK_TIMEOUT失敗, 而非先被mocha逾時掩蓋)
         assert.strict.equal(typeof calcFfmpegLockLimitMs, 'function', 'the tool has no calcFfmpegLockLimitMs (the budget is not derived from fsEnsureBinsBudget)')
         assert.strict.equal(FFMPEG_LOCK_LIMIT_MS, calcFfmpegLockLimitMs()) //常數即以預設環境(W_BIN_MIRROR、W_BIN_OFFLINE)呼叫該函數之值
-        assert.strict.equal(FFMPEG_BUDGET_MS, 2 * FFMPEG_LOCK_LIMIT_MS)
+        assert.strict.equal(FFMPEG_BUDGET_MS, fsEnsureBinsBudget('bin/manifest.json', { pkgRoot: dirFf, names: FFMPEG_NAME, concurrent: true })) //函式庫之值, 依本程序之環境變數
+        assert.strict.equal(FFMPEG_BUDGET_MS >= 2 * FFMPEG_LOCK_LIMIT_MS, true)
         assert.strict.equal(FFMPEG_BUDGET_MS > FFMPEG_LOCK_LIMIT_MS, true)
         assert.strict.equal(FFMPEG_BUDGET_MS > 180000 * 5, true)
         assert.strict.equal(FFMPEG_BUDGET_MS <= 2147483647, true)

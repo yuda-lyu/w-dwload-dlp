@@ -26,8 +26,8 @@ describe(`test network guard (R6)`, function() {
         return /^import .* from '\.\/tools\/dwMirror\.mjs'/m.test(c) && /(^|[^.\w])WDwloadDlp\(/m.test(c) && !/createFakeRun|WFfmpeg\.ensureBins\s*=/.test(c)
     })
 
-    it(`should find exactly the two files that run the main function for real (dw_m3u8, dw_mp4), so a new one can not slip in unnoticed`, function() {
-        assert.strict.deepStrictEqual(needFfmpeg(), ['dw_m3u8.test.mjs', 'dw_mp4.test.mjs'])
+    it(`should find exactly the three files that run the main function for real (dw_container, dw_m3u8, dw_mp4), so a new one can not slip in unnoticed`, function() {
+        assert.strict.deepStrictEqual(needFfmpeg(), ['dw_container.test.mjs', 'dw_m3u8.test.mjs', 'dw_mp4.test.mjs'])
     })
 
     it(`should get ffmpeg.exe in the before hook of each such file through ensureFfmpeg with this.timeout(FFMPEG_BUDGET_MS), before the mirror is set and before any case`, function() {
@@ -69,6 +69,14 @@ describe(`test network guard (R6)`, function() {
             assert.strict.equal(c.includes('isolateExternal()'), true, `${v} does not isolate external requests`)
             assert.strict.equal(c.includes('srv.urls.m3u8'), true, `${v} does not use the local url`)
         }
+    })
+
+    it(`should run dw_container offline once ffmpeg.exe is ready, with samples made on the spot`, function() {
+        let c = read(path.join(fdTest, 'dw_container.test.mjs'))
+        for (let k of [`process.env.W_BIN_OFFLINE = '1'`, 'startMediaServer(', 'isolateExternal()']) {
+            assert.strict.equal(c.includes(k), true, k)
+        }
+        assert.strict.equal(/https?:\/\//.test(c), false) //不含任何網址
     })
 
     it(`should leave the YouTube integration tests in place (not skipped by default) and document their need of the external network in README and the rulebook`, function() {

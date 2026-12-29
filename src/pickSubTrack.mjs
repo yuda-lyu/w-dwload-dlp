@@ -38,7 +38,7 @@ function listTracks(dict, kind) {
 }
 
 
-//findByLangs, 依langs之順序找字幕軌, 同一語言先比完全相同, 再比語言前綴(例如zh可中zh-Hans, zh-TW可中zh), 大小寫不分
+//findByLangs, 依langs之順序逐一語言找字幕軌, 同一語言先比完全相同, 再比語言前綴(例如zh可中zh-Hans, zh-TW可中zh), 皆不符才換下一個語言, 大小寫不分; 故前面語言之前綴相符優先於後面語言之完全相同(規則R4)
 function findByLangs(tracks, langs) {
     for (let lang of langs) {
         if (!isString(lang) || lang === '') {

@@ -31,7 +31,7 @@ function summary(s) {
     let m = ls[0].match(/^\[(\w+)\] (.*)$/)
     return {
         code: m ? m[1] : '',
-        hasHint: m ? m[2].trim().length > 0 : false,
+        hasHint: m ? /^\S+ \S+ \S/.test(m[2]) : false, //須為3個詞以上之說明, 單一之undefined不算
         lines: ls.slice(1),
     }
 }
@@ -65,6 +65,27 @@ describe('parseDlpError', function() {
         }
         let rr = summary(parseDlpError(S.unavailable))
         assert.strict.deepEqual(rr, r)
+    })
+
+    it('botCheck when the site asks to sign in to confirm not being a bot, with either form of the apostrophe', function() {
+        //與429同為外部服務之限制, 獨立分類供調用方判斷是否稍後再試
+        for (let q of ['\'', '\u2019']) {
+            let line = `ERROR: [youtube] aaaaaaaaaaa: Sign in to confirm you${q}re not a bot. Use --cookies-from-browser or --cookies for the authentication.`
+            let rr = summary(parseDlpError(`${line}\n`))
+            assert.strict.deepEqual([rr.code, rr.hasHint, rr.lines], ['botCheck', true, [line]])
+        }
+    })
+
+    it('dlpFailed, not botCheck, when the site asks to sign in for another reason', function() {
+        let line = 'ERROR: [youtube] aaaaaaaaaaa: Sign in to confirm your age. This video may be inappropriate for some users.'
+        let rr = summary(parseDlpError(`${line}\n`))
+        assert.strict.deepEqual([rr.code, rr.lines], ['dlpFailed', [line]])
+    })
+
+    it('remuxFailed when the media can not be put into an mp4 container', function() {
+        //樣本為yt-dlp 2026.12.12對vp8之webm加--remux-video mp4之stderr原文
+        let rr = summary(parseDlpError('ERROR: Postprocessing: Conversion failed!\n'))
+        assert.strict.deepEqual([rr.code, rr.hasHint, rr.lines], ['remuxFailed', true, ['ERROR: Postprocessing: Conversion failed!']])
     })
 
     it('sslFailed when extracting', function() {

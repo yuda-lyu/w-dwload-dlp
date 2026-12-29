@@ -122,11 +122,13 @@ describe(`bin/manifest.json`, function() {
     it(`should document the external executable in the README (O5)`, function() {
         let c = fs.readFileSync('README.md', 'utf8')
         assert.strict.equal(c.includes('## 外部執行檔'), true)
-        let sec = c.slice(c.indexOf('## 外部執行檔'))
-        for (let k of ['W_BIN_CACHE', 'W_BIN_MIRROR', 'W_BIN_OFFLINE', 'yt-dlp.exe', 'ffmpeg.exe', 'ensureBins', 'bin/manifest.json', 'Breaking changes']) {
-            assert.strict.equal(c.includes(k), true, `README lacks ${k}`)
+        let iSec = c.indexOf('\n## 外部執行檔') + 1
+        let iEnd = c.indexOf('\n## ', iSec)
+        assert.strict.equal(iSec > 0 && iEnd > iSec, true)
+        let sec = c.slice(iSec, iEnd) //只看本節, 他節(下載影音、破壞性變更等)之同詞不算
+        for (let k of ['W_BIN_CACHE', 'W_BIN_MIRROR', 'W_BIN_OFFLINE', 'yt-dlp.exe', 'ffmpeg.exe', 'ensureBins', 'bin/manifest.json', 'Breaking changes', '--ignore-config']) {
+            assert.strict.equal(sec.includes(k), true, `README section lacks ${k}`)
         }
-        assert.strict.equal(sec.includes('W_BIN_MIRROR'), true)
         //O5(2026-11-18): 離線缺檔時之放置位置自err.missing[](cachePath、mirrorPath)讀取, 並附最小範例(讀E_OFFLINE_MISSING之err.missing)
         for (let k of ['err.missing', 'cachePath', 'mirrorPath', `err.code === 'E_OFFLINE_MISSING'`, 'console.log(err.missing)']) {
             assert.strict.equal(sec.includes(k), true, `README section lacks ${k}`)

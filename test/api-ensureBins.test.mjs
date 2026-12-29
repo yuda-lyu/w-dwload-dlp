@@ -636,7 +636,7 @@ describe(`entries without an injectable fetch`, function() {
         assert.strict.deepStrictEqual(ffCalls[0].names, 'ffmpeg.exe')
 
         //資料交換檔不寫執行檔所在夾: 下載落在作業系統暫存夾, 執行檔所在夾只有執行檔本身
-        let fpO = path.resolve(c.args[c.args.indexOf('-o') + 1])
+        let fpO = path.join(c.dirWork, c.args[c.args.indexOf('-o') + 1])
         assert.strict.equal(fpO.toLowerCase().startsWith(path.resolve(os.tmpdir()).toLowerCase() + path.sep), true, fpO)
         assert.strict.equal(fpO.toLowerCase().startsWith(path.resolve(cache).toLowerCase() + path.sep), false, fpO)
         assert.strict.deepStrictEqual(fs.readdirSync(path.dirname(fpExp)), [name])

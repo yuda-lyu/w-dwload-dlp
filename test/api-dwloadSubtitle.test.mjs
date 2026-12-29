@@ -31,10 +31,9 @@ describe(`dwloadSubtitle`, function() {
     //workLeft, 工作夾根目錄下殘留之項目
     let workLeft = () => (fs.existsSync(fdRoot) ? fs.readdirSync(fdRoot).sort() : [])
 
-    //workOfCall, 第i次啟動yt-dlp時之輸出資料夾(-o之上層), 即該次呼叫之工作夾
+    //workOfCall, 第i次啟動yt-dlp時之工作目錄, 即該次呼叫之工作夾
     let workOfCall = (i) => {
-        let a = spawnCalls[i].args
-        return path.dirname(path.resolve(a[a.indexOf('-o') + 1]))
+        return spawnCalls[i].dirWork
     }
 
     //rejectOf, 取reject之值, 未reject即失敗
@@ -142,7 +141,7 @@ describe(`dwloadSubtitle`, function() {
         assert.strict.equal(a2[a2.indexOf('--sub-format') + 1], 'json3')
         assert.strict.equal(a2.includes(url), false) //第2次不重新解析影片
         assert.strict.equal(workOfCall(0), workOfCall(1)) //同一呼叫之兩次共用同一工作夾
-        assert.strict.equal(path.resolve(a2[a2.indexOf('--load-info-json') + 1]), path.join(workOfCall(0), 'dl.info.json'))
+        assert.strict.equal(a2[a2.indexOf('--load-info-json') + 1], 'dl.info.json') //相對於工作夾(yt-dlp之工作目錄)
         assert.strict.equal(path.dirname(workOfCall(0)).toLowerCase(), fdRoot.toLowerCase())
         assert.strict.equal(reWork.test(path.basename(workOfCall(0))), true)
     })
@@ -439,7 +438,7 @@ describe(`dwloadSubtitle`, function() {
     }
 
     it(`should remove the work folder of the call on success and on every failure`, async function() {
-        //規格: 同WDwloadDlp(rulebook R3), 結束時(成功或失敗)刪除工作夾; 各模式皆確認工作夾曾被使用過(由-o取得)且已不存在
+        //規格: 同WDwloadDlp(rulebook R3), 結束時(成功或失敗)刪除工作夾; 各模式皆確認工作夾曾被使用過(由yt-dlp之工作目錄取得)且已不存在
         let modes = ['subManual', 'subNone', 'subVttOnly', 'subLiveChatOnly', 'subPlaylist', 'subMultiVideo', 'subInfoFail', 'subInfoNofile', 'subInfoBad', 'subInfoNull', 'subDlFail', 'subDlNofile', 'subDlVtt', 'subDlBad', 'subDlEmpty']
         for (let mode of modes) {
             fr.reset()
@@ -455,7 +454,7 @@ describe(`dwloadSubtitle`, function() {
         let [r1, r2] = await Promise.all([dwl('subManual'), dwl('subAuto')])
         assert.strict.equal(r1.language, 'zh-Hans')
         assert.strict.equal(r2.language, 'zh-Hant')
-        let works = spawnCalls.map((c) => path.dirname(c.args[c.args.indexOf('-o') + 1]))
+        let works = spawnCalls.map((c) => c.dirWork)
         assert.strict.equal(new Set(works).size, 2)
         for (let w of works) {
             assert.strict.equal(path.dirname(w).toLowerCase(), fdRoot.toLowerCase())

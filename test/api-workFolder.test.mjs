@@ -70,14 +70,15 @@ describe(`work folder of each call`, function() {
         delete process.env.FAKE_DLP_GATE
     })
 
-    //workOf, 該次呼叫啟動yt-dlp時之輸出資料夾(-o之上層), 即該次呼叫之工作夾
+    //workOf, 該次呼叫啟動yt-dlp時之工作目錄, 即該次呼叫之工作夾
     let workOf = (url) => {
         let c = spawnCalls.find((v) => {
             let i = v.args.indexOf('--') //url在--之後(規則R5)
             return i >= 0 && v.args[i + 1] === url
         })
         assert.strict.notEqual(c, undefined, `yt-dlp was not started for ${url}`)
-        return path.dirname(path.resolve(c.args[c.args.indexOf('-o') + 1]))
+        assert.strict.equal(path.isAbsolute(c.dirWork), true, c.dirWork)
+        return c.dirWork
     }
 
     let listRoot = () => {
@@ -392,10 +393,12 @@ describe(`work folder of each call`, function() {
         assert.strict.equal(got.err.startsWith(`[${code}] `), true, got.err)
     }
 
+    //nList, 該次呼叫於刪除之前列舉工作夾(找結果檔)之次數, 此等列舉不攔
     let outcomes = [
         {
             title: 'the success of WDwloadDlp',
             url: urlOf('v'),
+            nList: 1,
             run: (url) => WDwloadDlp(url, path.join(fdOut, 'k.mp4')),
             check: resolvedWith((r) => {
                 assert.strict.equal(r, 'ok')
@@ -403,7 +406,7 @@ describe(`work folder of each call`, function() {
             }),
         },
         { title: 'the rejection of WDwloadDlp when yt-dlp fails', url: urlOf('fail'), run: (url) => WDwloadDlp(url, path.join(fdOut, 'k.mp4')), check: rejectedWith('dlpFailed') },
-        { title: 'the rejection of WDwloadDlp when the output can not be copied to fp', url: urlOf('v'), run: (url) => WDwloadDlp(url, mkBlockedFp()), check: rejectedWith('copyFailed') },
+        { title: 'the rejection of WDwloadDlp when the output can not be copied to fp', url: urlOf('v'), nList: 1, run: (url) => WDwloadDlp(url, mkBlockedFp()), check: rejectedWith('copyFailed') },
         {
             title: 'the success of dwloadSubtitle',
             url: urlOf('subManual'),
@@ -424,9 +427,14 @@ describe(`work folder of each call`, function() {
                 }
                 let bak = fs[f.method]
                 let tried = []
+                let nPass = f.method === 'readdirSync' ? (c.nList || 0) : 0
                 fs[f.method] = (p, ...rest) => {
                     let r = path.resolve(String(p))
                     if (r.toLowerCase().startsWith(path.resolve(fdRoot).toLowerCase() + path.sep)) {
+                        if (nPass > 0) {
+                            nPass -= 1
+                            return bak(p, ...rest)
+                        }
                         tried.push(r)
                         throw f.thrown()
                     }

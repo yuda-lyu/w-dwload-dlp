@@ -20,9 +20,6 @@ let FFMPEG_NAME = 'ffmpeg.exe'
 //FFMPEG_PARTS, w-ffmpeg之bin/manifest.json中ffmpeg.exe之分片數(下載單位數), 供事件彙總(ffmpegTrace)判定空快取驗收須見到之下載次數; 預算不依賴它(由fsEnsureBinsBudget讀清單求得); 與清單之對照見unit-ffmpegBins.test.mjs
 let FFMPEG_PARTS = 5
 
-//FFMPEG_BUDGET_FACTOR, 首次取得之before時限對鎖等候上限之倍數: 並行時等候者最壞要先等他方(上限即鎖等候上限), 他方失敗才自行取得, 最壞約為兩倍(規格E5-3建議取兩倍)
-let FFMPEG_BUDGET_FACTOR = 2
-
 //pkgRootFfmpeg, w-ffmpeg之套件根(其bin/manifest.json即取得所依之清單)
 let require = createRequire(import.meta.url)
 let pkgRootFfmpeg = path.dirname(require.resolve('w-ffmpeg/package.json'))
@@ -34,7 +31,7 @@ let TRACE_KEYS = ['type', 'name', 'file', 'phase', 'hit', 'why', 'ok', 'code', '
 /**
  * calcFfmpegLockLimitMs, 依w-ffmpeg之清單求取得ffmpeg.exe之鎖等候上限(毫秒), 即wsemi之fsEnsureBinsBudget(與fsEnsureBins之鎖之上限同一算式), 不連網、不建資料夾、不讀快取
  *
- * @param {Object} [opt={}] 設定物件, 交fsEnsureBinsBudget(mirror、offline、env、totalMs等); 未給時讀環境變數W_BIN_MIRROR、W_BIN_OFFLINE(使用鏡像者每個來源另加1次); pkgRoot與names固定為w-ffmpeg之套件根與ffmpeg.exe
+ * @param {Object} [opt={}] 設定物件, 交fsEnsureBinsBudget(mirror、offline、env、totalMs等; concurrent為true者回傳並行取得時之最壞預算, 而非鎖等候上限); 未給時讀環境變數W_BIN_MIRROR、W_BIN_OFFLINE(使用鏡像者每個來源另加1次); pkgRoot與names固定為w-ffmpeg之套件根與ffmpeg.exe
  * @returns {Number} 回傳鎖等候上限毫秒數
  */
 function calcFfmpegLockLimitMs(opt = {}) {
@@ -44,9 +41,9 @@ function calcFfmpegLockLimitMs(opt = {}) {
 //FFMPEG_LOCK_LIMIT_MS, 取得之鎖等候上限(依本程序之環境變數); 逾此等候者得E_LOCK_TIMEOUT
 let FFMPEG_LOCK_LIMIT_MS = calcFfmpegLockLimitMs()
 
-//FFMPEG_BUDGET_MS, 取得之before之時限(this.timeout): 鎖等候上限之FFMPEG_BUDGET_FACTOR倍, 使並行時之最壞情形(先等他方、他方失敗才自行取得)仍由fsEnsureBins以帶code之錯誤失敗, 而非先被mocha以逾時掩蓋
+//FFMPEG_BUDGET_MS, 取得之before之時限(this.timeout): 並行取得時之最壞預算(fsEnsureBinsBudget之concurrent, 不自乘倍數), 使並行時之最壞情形(先等他方、他方失敗才自行取得)仍由fsEnsureBins以帶code之錯誤失敗, 而非先被mocha以逾時掩蓋
 //限制: ①等候上限於每換一個持有者時重新起算, 連續換手之最壞情形仍可逾本預算; ②預算依本程序載入時之環境變數(W_BIN_MIRROR、W_BIN_OFFLINE)求得, 其後才改環境變數者不反映
-let FFMPEG_BUDGET_MS = FFMPEG_LOCK_LIMIT_MS * FFMPEG_BUDGET_FACTOR
+let FFMPEG_BUDGET_MS = calcFfmpegLockLimitMs({ concurrent: true })
 
 
 /**
@@ -102,4 +99,4 @@ let provider = createFfmpegProvider()
 let ensureFfmpeg = provider.get
 
 
-export { ensureFfmpeg, createFfmpegProvider, calcFfmpegLockLimitMs, FFMPEG_NAME, FFMPEG_PARTS, FFMPEG_BUDGET_FACTOR, FFMPEG_LOCK_LIMIT_MS, FFMPEG_BUDGET_MS }
+export { ensureFfmpeg, createFfmpegProvider, calcFfmpegLockLimitMs, FFMPEG_NAME, FFMPEG_PARTS, FFMPEG_LOCK_LIMIT_MS, FFMPEG_BUDGET_MS }

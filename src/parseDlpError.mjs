@@ -22,6 +22,16 @@ let rules = [
         hint: 'video does not exist, has been removed, or is not accessible',
     },
     {
+        code: 'botCheck',
+        re: /Sign in to confirm you['\u2019]re not a bot/, //yt-dlp之原文為U+2019, 亦收直式引號
+        hint: 'source asks for a sign-in to confirm that the request is not from a bot, usually after too many requests from this network, retry later or from another network',
+    },
+    {
+        code: 'remuxFailed',
+        re: /ERROR: Postprocessing: /, //下載完成後由ffmpeg換容器、合併、修正之失敗, 其後為ffmpeg之末列而無固定文字
+        hint: 'the downloaded media can not be put into an mp4 container (only the container is changed, the media is not re-encoded)',
+    },
+    {
         code: 'sslFailed',
         re: /CERTIFICATE_VERIFY_FAILED/,
         hint: 'ssl certificate verification failed, if the certificate comes from a network-level block page (e.g. DNS filtering) the domain is blocked, otherwise the source host has an invalid certificate',
@@ -59,13 +69,13 @@ let rules = [
  *
  * 回傳字串首行固定為`[代碼] 說明與處置`，供調用方判斷錯誤類型，次行起依序為下載進度(有fragment資訊時)、yt-dlp之ERROR原文、WARNING原文(去重後最多3行)
  *
- * 代碼可為unsupportedUrl、unavailable、sslFailed、dnsFailed、connectFailed、http403、http404、httpError，有ERROR但不屬前述者為dlpFailed，無任何ERROR者為execFailed
+ * 代碼可為unsupportedUrl、unavailable、botCheck、remuxFailed、sslFailed、dnsFailed、connectFailed、http403、http404、httpError，有ERROR但不屬前述者為dlpFailed，無任何ERROR者為execFailed
  *
  * @param {String} stderr 輸入yt-dlp之stderr字串，其ERROR與WARNING皆輸出於此
  * @param {Object} [opt={}] 輸入設定物件，預設{}
  * @param {String} [opt.raw=''] 輸入execProcess之reject字串，供stderr無ERROR時備援，預設''
- * @param {Integer} [opt.nnf=0] 輸入失敗前已下載fragment數，預設0
- * @param {Integer} [opt.naf=0] 輸入全部須下載fragment數，0代表尚未進入fragment下載階段，預設0
+ * @param {Integer} [opt.nnf=0] 輸入失敗前已下載fragment數，影音分軌者為各軌之和，預設0
+ * @param {Integer} [opt.naf=0] 輸入全部須下載fragment數，影音分軌者為已開始下載之各軌之和，0代表尚未進入fragment下載階段，預設0
  * @returns {String} 回傳錯誤訊息字串
  * @example
  * import parseDlpError from './src/parseDlpError.mjs'

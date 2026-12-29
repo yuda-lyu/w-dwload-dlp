@@ -1,7 +1,7 @@
 //假yt-dlp之字幕行為: 供test/api-dwloadSubtitle.test.mjs取代真正之yt-dlp.exe, 由fakeDlp.mjs轉呼叫
 //第1次(--write-info-json): 依url(--之後)路徑末段之模式寫`<-o>.info.json`, 字幕軌結構取自yt-dlp 2026.10.26之實測輸出(各軌第1筆可能為無name之vtt、手動字幕可含live_chat、自動字幕含-orig原文軌與機器翻譯軌)
 //第2次(--load-info-json): 依資訊檔內之_fakeMode與--sub-langs寫`<-o>.<語言>.json3`; 同真正之yt-dlp, 只有資訊檔之字幕字典(--write-subs為subtitles、--write-auto-subs為automatic_captions)內有該語言之json3格式時才寫檔, 否則離開碼0而不寫檔(實測: 無json3者改下載vtt, 其餘不寫)
-//模式: 見modes與下方判斷; 假資料之影片資訊皆為虛構之測試用值, 不對應真實影片
+//模式: 見modes與下方判斷, 環境變數FAKE_DLP_SUB_MODE有值時以其為模式(供README範例等網址不可改者); 假資料之影片資訊皆為虛構之測試用值, 不對應真實影片
 import fs from 'fs'
 import path from 'path'
 
@@ -105,7 +105,7 @@ function runFakeSub(args) {
             process.exit(2)
         }
         let url = args[iSep + 1]
-        let mode = url.split('/').pop()
+        let mode = process.env.FAKE_DLP_SUB_MODE || url.split('/').pop()
         fs.writeFileSync(`${fpBase}.temp`, 'FAKE-TEMP') //刻意留下以驗證呼叫結束時整個工作夾被刪
         if (mode === 'subInfoFail') {
             console.error('WARNING: [fake] a warning before the error')
