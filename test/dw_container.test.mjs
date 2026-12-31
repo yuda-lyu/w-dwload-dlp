@@ -6,7 +6,7 @@ import WDwloadDlp from '../src/WDwloadDlp.mjs'
 import { setupMirror } from './tools/dwMirror.mjs'
 import { ensureFfmpeg, FFMPEG_BUDGET_MS } from './tools/ffmpegBins.mjs'
 import { isolateExternal } from './tools/sampleServer.mjs'
-import { startMediaServer, tracksOf } from './tools/mediaServer.mjs'
+import { startMediaServer, tracksOf, sizeOf } from './tools/mediaServer.mjs'
 import { pointTmp, listWork } from './tools/tmpEnv.mjs'
 
 
@@ -14,6 +14,7 @@ import { pointTmp, listWork } from './tools/tmpEnv.mjs'
 //1. 結果檔一律為mp4: 只換容器不重新編碼, 已為mp4者位元不變, 無法換者[remuxFailed]
 //2. 兩入口皆不讀使用者之yt-dlp設定檔
 //3. 暫存夾路徑含yt-dlp輸出範本之語法(%與$)時照常
+//4. opt.maxRes取不逾該值之最高畫質(短邊), 皆逾者取最低者; 未給或非正整數者為最高畫質(R12)
 //樣本由ffmpeg.exe當場產生, 由只聽127.0.0.1之服務供應; 備妥ffmpeg.exe之後全程離線(W_BIN_OFFLINE), yt-dlp.exe之對外請求經不通之代理
 describe(`containers, user settings and folder names with the real yt-dlp`, function() {
     this.timeout(180000)
@@ -130,6 +131,32 @@ describe(`containers, user settings and folder names with the real yt-dlp`, func
             for (let i = 1; i < calls.length; i++) {
                 assert.equal(calls[i][0] >= calls[i - 1][0] && calls[i][1] >= calls[i - 1][1] && calls[i][2] >= calls[i - 1][2], true, JSON.stringify(calls))
             }
+        })
+
+    })
+
+    describe(`highest resolution to download`, function() {
+
+        for (let [title, p, opt, size] of [
+            ['the highest one without maxRes', '/hls/res.m3u8', undefined, '480x270'],
+            ['the highest one when maxRes is not a positive integer', '/hls/res.m3u8', { maxRes: 0 }, '480x270'],
+            ['the highest one when all are below maxRes', '/hls/res.m3u8', { maxRes: 1080 }, '480x270'],
+            ['the one equal to maxRes', '/hls/res.m3u8', { maxRes: 180 }, '320x180'],
+            ['the highest one below maxRes', '/hls/res.m3u8', { maxRes: 269 }, '320x180'],
+            ['the lowest one when all are above maxRes', '/hls/res.m3u8', { maxRes: 50 }, '128x96'],
+            ['the one whose width is within maxRes for a portrait video', '/hls/resv.m3u8', { maxRes: 200 }, '180x320'],
+        ]) {
+            it(`should take ${title}`, async function() {
+                let fp = path.join(fdOut, 'a.mp4')
+                assert.equal(await dwl(p, fp, opt), 'ok')
+                assert.equal(await sizeOf(fpFfmpeg, fp), size)
+            })
+        }
+
+        it(`should not fail for a source that does not tell its resolution`, async function() {
+            let fp = path.join(fdOut, 'a.mp4')
+            assert.equal(await dwl('/mp4.mp4', fp, { maxRes: 50 }), 'ok')
+            assert.equal(fs.readFileSync(fp).equals(srv.read('/mp4.mp4')), true)
         })
 
     })

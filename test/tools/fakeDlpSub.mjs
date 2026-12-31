@@ -38,6 +38,7 @@ let modes = {
     subInfoBom: { subtitles: okTracks },
     subDlBom: { subtitles: okTracks },
     subDlFail: { subtitles: okTracks },
+    subDlExit: { subtitles: okTracks },
     subDlNofile: { subtitles: okTracks },
     subDlVtt: { subtitles: okTracks },
     subDlBad: { subtitles: okTracks },
@@ -112,6 +113,10 @@ function runFakeSub(args) {
             console.error('ERROR: [youtube] fake: This video is unavailable')
             process.exit(1)
         }
+        if (mode === 'subInfoExit') { //無ERROR而以非0離開
+            console.log('line 1\nline 2')
+            process.exit(3)
+        }
         if (mode === 'subInfoNofile') {
             return
         }
@@ -142,6 +147,10 @@ function runFakeSub(args) {
     if (mode === 'subDlFail') {
         console.error('ERROR: Unable to download video subtitles for \'zh-Hans\': HTTP Error 429: Too Many Requests')
         process.exit(1)
+    }
+    if (mode === 'subDlExit') { //無ERROR而以非0離開
+        console.log('line 1\nline 2')
+        process.exit(3)
     }
     if (mode === 'subDlNofile' || !fmts.some((f) => f.ext === 'json3')) {
         return

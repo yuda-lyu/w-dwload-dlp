@@ -187,7 +187,7 @@ describe(`inputs and rejections of WDwloadDlp`, function() {
             //規格: V17: 檢測先於副作用, 無效之呼叫不留副作用(警告每行程只1次, 不得被無效之呼叫用掉)
             let seq = []
             let opt = {}
-            for (let k of ['funProg', 'langs', 'debug', 'funLog']) {
+            for (let k of ['funProg', 'maxRes', 'langs', 'debug', 'funLog']) {
                 Object.defineProperty(opt, k, {
                     enumerable: true,
                     get() {
@@ -201,7 +201,7 @@ describe(`inputs and rejections of WDwloadDlp`, function() {
             assert.equal(await rejectOf(WDwloadDlp.dwloadSubtitle('', opt)), '[invalidUrl] url is not an effective string')
             assert.deepEqual(seq, [])
             assert.equal(await WDwloadDlp(urlOk, newFp(), opt), 'ok') //對照: 有效之呼叫會讀取並警告
-            assert.deepEqual(seq, ['funProg', 'debug', 'funLog', 'warned'])
+            assert.deepEqual(seq, ['funProg', 'maxRes', 'debug', 'funLog', 'warned'])
         })
 
         it(`should check the operating system, then url, then fp`, async function() {
@@ -328,8 +328,8 @@ describe(`inputs and rejections of WDwloadDlp`, function() {
             //規格: V11: 每個鍵只讀一次(快照), 業務鍵先於debug與funLog
             let seq = []
             let opt = {}
-            let vals = { funProg: f, debug: true, funLog: () => {} }
-            for (let k of ['funLog', 'debug', 'funProg']) {
+            let vals = { funProg: f, maxRes: 720, debug: true, funLog: () => {} }
+            for (let k of ['funLog', 'debug', 'maxRes', 'funProg']) {
                 Object.defineProperty(opt, k, {
                     enumerable: true,
                     get() {
@@ -339,8 +339,54 @@ describe(`inputs and rejections of WDwloadDlp`, function() {
                 })
             }
             assert.equal(await WDwloadDlp(urlOk, newFp(), opt), 'ok')
-            assert.deepEqual(seq, ['funProg', 'debug', 'funLog'])
+            assert.deepEqual(seq, ['funProg', 'maxRes', 'debug', 'funLog'])
             assert.equal(calls.length >= 2, true)
+        })
+
+    })
+
+    describe(`opt.maxRes`, function() {
+
+        //sortOf, 本次執行yt-dlp之-S(須在--之前), 未給者為null
+        let sortOf = () => {
+            let a = fr.spawnCalls[fr.spawnCalls.length - 1].args
+            let i = a.indexOf('-S')
+            assert.equal(i < a.indexOf('--'), true)
+            return i < 0 ? null : a[i + 1]
+        }
+
+        it(`should limit the resolution only when maxRes is a positive integer, and treat the rest as not given without a warning`, async function() {
+            //規格: R12規則1、V4、K3
+            let warnBak = console.warn
+            let warns = []
+            console.warn = (...args) => warns.push(args)
+            try {
+                for (let [v, sort] of [
+                    [720, 'res:720'], [1, 'res:1'], ['720', 'res:720'],
+                    [undefined, null], [null, null], [0, null], [-720, null], [720.5, null], [NaN, null], [Infinity, null], ['Infinity', null], [2 ** 53, null], ['', null], ['720p', null], [true, null], [[720], null], [{}, null],
+                ]) {
+                    assert.equal(await WDwloadDlp(urlOk, newFp(), { maxRes: v }), 'ok')
+                    assert.equal(sortOf(), sort, String(v))
+                }
+            }
+            finally {
+                console.warn = warnBak
+            }
+            assert.deepEqual(warns, [])
+        })
+
+        it(`should warn once with a fixed message when debug is true and maxRes is unexpected`, async function() {
+            //規格: K3、K9
+            let logs = []
+            let funLog = (msg, info) => logs.push([msg, info])
+            await WDwloadDlp(urlOk, newFp(), { maxRes: 720, debug: true, funLog })
+            assert.deepEqual(logs, [])
+            await WDwloadDlp(urlOk, newFp(), { maxRes: '987p', debug: true, funLog })
+            await WDwloadDlp(urlOk, newFp(), { maxRes: '987p', debug: true, funLog })
+            assert.deepEqual(logs, [[
+                '[w-dwload-dlp WDwloadDlp] invalid opt.maxRes: must be a positive integer, using default none',
+                { fn: 'w-dwload-dlp WDwloadDlp', reason: 'invalid', key: 'maxRes' },
+            ]])
         })
 
     })

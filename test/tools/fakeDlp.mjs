@@ -3,7 +3,7 @@
 //模式(由url路徑末段決定): fail→留下.part與中介檔,於stderr輸出ERROR並以離開碼1結束; nofile→刪除.part且不寫輸出檔,離開碼0(模擬下載中被他人刪檔); image→輸出檔為.jpg而離開碼0(模擬yt-dlp對圖片不換容器); both→.jpg與.mp4皆有; 其餘→正常
 //腳本: 環境變數FAKE_DLP_SCRIPT為JSON檔路徑時,依其{ out, err, code }輸出stdout、stderr與離開碼(code為0時照寫假影片檔),供測試給定任意之yt-dlp輸出
 //閘門: 環境變數FAKE_DLP_GATE有值時,寫完.part後建立`${FAKE_DLP_GATE}-<末段>.started`,待`${FAKE_DLP_GATE}-<末段>`出現才繼續(供測試令併行之呼叫確定同時在跑)
-//字幕: 引數含--write-info-json或--load-info-json者為dwloadSubtitle之呼叫, 交test/tools/fakeDlpSub.mjs處理
+//字幕: 引數含--write-info-json或--load-info-json者為dwloadSubtitle之呼叫, 閘門之末段依序為sub1、sub2, 其後交test/tools/fakeDlpSub.mjs處理
 //用法: node test/tools/fakeDlp.mjs -o <輸出檔名範本> ... -- <url>
 //url須在--之後(規則R5: url以-開頭時不得被yt-dlp當成選項), 沒有--者視為呼叫端有選項注入之缺陷, 以離開碼2結束
 import fs from 'fs'
@@ -11,8 +11,27 @@ import path from 'path'
 import runFakeSub from './fakeDlpSub.mjs'
 
 
+//waitGate, 有閘門時建立`<閘門>-<末段>.started`(內容為本行程之pid)並等待`<閘門>-<末段>`出現
+async function waitGate(name) {
+    if (!process.env.FAKE_DLP_GATE) {
+        return
+    }
+    let fpGate = `${process.env.FAKE_DLP_GATE}-${name}`
+    fs.writeFileSync(`${fpGate}.started`, String(process.pid))
+    let tEnd = Date.now() + 60000
+    while (!fs.existsSync(fpGate)) {
+        if (Date.now() > tEnd) {
+            console.error('ERROR: fake yt-dlp waited for the gate too long')
+            process.exit(3)
+        }
+        await new Promise((resolve) => setTimeout(resolve, 20))
+    }
+}
+
+
 let args = process.argv.slice(2)
 if (args.includes('--write-info-json') || args.includes('--load-info-json')) {
+    await waitGate(args.includes('--write-info-json') ? 'sub1' : 'sub2')
     runFakeSub(args)
     process.exit(0)
 }
@@ -32,19 +51,7 @@ fs.mkdirSync(path.dirname(fpOut), { recursive: true })
 fs.writeFileSync(`${fpOut}.part`, 'FAKE-PART')
 
 //閘門
-let gate = process.env.FAKE_DLP_GATE
-if (gate) {
-    let fpGate = `${gate}-${mode}`
-    fs.writeFileSync(`${fpGate}.started`, String(process.pid))
-    let tEnd = Date.now() + 60000
-    while (!fs.existsSync(fpGate)) {
-        if (Date.now() > tEnd) {
-            console.error('ERROR: fake yt-dlp waited for the gate too long')
-            process.exit(3)
-        }
-        await new Promise((resolve) => setTimeout(resolve, 20))
-    }
-}
+await waitGate(mode)
 
 //中介檔, yt-dlp正常會自行刪除, 此處刻意留下以驗證呼叫結束時是整個工作夾被刪, 而非只刪輸出檔
 fs.writeFileSync(`${fpBase}.f137.mp4`, 'FAKE-STREAM')

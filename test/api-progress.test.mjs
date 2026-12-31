@@ -10,6 +10,7 @@ import { pointTmp, listWork } from './tools/tmpEnv.mjs'
 //規格(sgud/rule/rulebook.md R9): 進度回報funProg(prog, nn, na)
 //1. funProg不影響下載: 拋錯與回傳之Promise被拒皆接住, 每次下載只以console.log印第1次(固定訊息, 附遮蔽後之原錯誤), 其後照常呼叫, 檔案已就位者一律resolve
 //2. 影音分軌者nn、na為已開始下載之各軌之和, prog不倒退, 完成時為全部軌之總數; 失敗訊息之progress行亦為各軌之和
+//   軌以輸出檔名分辨: 每軌開始時依序印出總片段數與輸出檔名, 同一軌重來時兩列再印一次而檔名相同, 不同軌者檔名不同(yt-dlp 2026.12.12對本機HLS伺服器實測; 同一軌重來者以同一網址給兩次並強制覆寫取得)
 //3. yt-dlp之輸出以整列解析, 不論在何處被切開, 結果與一次送出者相同
 //以假yt-dlp輸出指定之內容(FAKE_DLP_SCRIPT), 不連外網; 各列之寫法取自yt-dlp 2026.12.12對本機HLS伺服器之實測輸出
 describe(`progress of WDwloadDlp`, function() {
@@ -214,6 +215,25 @@ describe(`progress of WDwloadDlp`, function() {
             assert.deepEqual(brief((await run(text([head('0'), ...track('', 4, { total: false })]))).calls), exp)
         })
 
+        it(`should not report more fragments than the total when the initialization fragment is numbered but not counted`, async function() {
+            //分段mp4: yt-dlp報總數3而序號至4(實測YouTube之影軌報37而序號至38), nn與百分比皆以總數為上限
+            let extra = (fmt) => [...track(fmt, 3).slice(0, -1), '[download]  99.0% of ~   1.00MiB at    1.00MiB/s ETA 00:00 (frag 4/3)', '[download] 100% of    1.00MiB in 00:00:01 at 1.00MiB/s']
+            let r = await run(text([head('0'), ...extra('')]))
+            assert.deepEqual(brief(r.calls), [[33, 1, 3], [66, 2, 3], [99, 3, 3], [100, 3, 3]])
+            r = await run(text([head('100+140'), ...extra('100'), ...direct('140', [50])]))
+            assert.deepEqual(brief(r.calls), [[16.5, 1, 3], [33, 2, 3], [49.5, 3, 3], [74.25, 3, 3], [99, 3, 3], [100, 3, 3]])
+            //失敗訊息之進度同一來源
+            r = await run(text([head('100+140'), ...extra('100')]), { err: 'ERROR: unable to download video data: HTTP Error 403: Forbidden\n', code: 1 })
+            assert.equal(r.value.split('\n')[1], 'progress: 3/3 fragments downloaded before failure')
+        })
+
+        it(`should not put the query values of the url in the error of a failure`, async function() {
+            let url = 'https://example.invalid/v?sig=Zx81qLm-9sKq4'
+            let r = await run(text([head('0')]), { url, err: `ERROR: Unsupported URL: ${url}\nERROR: [site] Zx81qLm-9sKq4: failed\n`, code: 1 })
+            assert.equal(r.ok, false)
+            assert.deepEqual(r.value.split('\n').slice(1), ['ERROR: Unsupported URL: https://example.invalid/v', 'ERROR: [site] ***: failed'])
+        })
+
         it(`should keep the report without fragments as it is: percentage of 100`, async function() {
             let r = await run(text([head('137+140'), ...direct('137', [10, 50]), ...direct('140', [40])]))
             assert.deepEqual(brief(r.calls), [[4.95, 5, 100], [24.75, 25, 100], [49.5, 50, 100], [69.3, 69, 100], [99, 99, 100], [100, 100, 100]])
@@ -285,8 +305,121 @@ describe(`progress of WDwloadDlp`, function() {
         it(`should not count more tracks than there are formats when a total is printed twice`, async function() {
             let r = await run(text([head('0'), '[hlsnative] Total fragments: 4', ...track('', 4)]))
             assert.deepEqual(brief(r.calls), [[24.75, 1, 4], [49.5, 2, 4], [74.25, 3, 4], [99, 4, 4], [100, 4, 4]])
-            r = await run(text([head('100+aud-en'), '[hlsnative] Total fragments: 4', ...track('100', 4), ...track('aud-en', 4, { total: false })]))
+            //第1軌之總數印兩次, 不得佔掉第2軌之位置: 兩軌之段數相異才驗得出
+            r = await run(text([head('100+aud-en'), '[hlsnative] Total fragments: 4', ...track('100', 4), ...track('aud-en', 3)]))
+            assert.deepEqual(brief(r.calls), [
+                [12.38, 1, 4], [24.75, 2, 4], [37.13, 3, 4], [49.5, 4, 4],
+                [66, 5, 7], [82.5, 6, 7], [99, 7, 7],
+                [100, 7, 7],
+            ])
+        })
+
+        //noBack, prog不倒退, 且nn不逾na
+        let noBack = (calls) => {
+            for (let i = 0; i < calls.length; i++) {
+                assert.equal(i === 0 || calls[i][0] >= calls[i - 1][0], true, JSON.stringify(calls))
+                assert.equal(calls[i][1] <= calls[i][2], true, JSON.stringify(calls))
+            }
+        }
+
+        it(`should count a track once when it starts over: its total and file name are printed again before or after its progress rows`, async function() {
+            for (let [a, b] of [[4, 3], [3, 4], [4, 4], [1, 5]]) {
+                let sum = a + b
+                let cs = {
+                    'first track, before any row': [...track('100', a, { rowsTo: 0 }).slice(0, 3), ...track('100', a), ...track('aud-en', b)],
+                    'first track, after some rows': [...track('100', a, { rowsTo: Math.max(a - 1, 0) }), ...track('100', a), ...track('aud-en', b)],
+                    'first track, after all rows': [...track('100', a), ...track('100', a), ...track('aud-en', b)],
+                    'second track, before any row': [...track('100', a), ...track('aud-en', b, { rowsTo: 0 }).slice(0, 3), ...track('aud-en', b)],
+                    'second track, after some rows': [...track('100', a), ...track('aud-en', b, { rowsTo: Math.max(b - 1, 0) }), ...track('aud-en', b)],
+                    'both tracks again, in the same order': [...track('100', a), ...track('aud-en', b), ...track('100', a), ...track('aud-en', b)],
+                    'the total only in the rows the second time': [...track('100', a), ...track('100', a, { total: false }), ...track('aud-en', b, { total: false })],
+                }
+                for (let [k, ls] of Object.entries(cs)) {
+                    let r = await run(text([head('100+aud-en'), ...ls]))
+                    assert.equal(r.value, 'ok')
+                    assert.deepEqual(brief(r.calls).at(-1), [100, sum, sum], `${a}+${b} ${k}`)
+                    noBack(r.calls)
+                }
+            }
+        })
+
+        it(`should take the new total when a track starts over with another one, never below what has been downloaded`, async function() {
+            let r = await run(text([head('100+aud-en'), ...track('100', 6, { rowsTo: 2 }), ...track('100', 4), ...track('aud-en', 3)]))
+            assert.deepEqual(brief(r.calls).at(-1), [100, 7, 7])
+            noBack(r.calls)
+            r = await run(text([head('100+aud-en'), ...track('100', 6, { rowsTo: 5 }), ...track('100', 4), ...track('aud-en', 3)]))
             assert.deepEqual(brief(r.calls).at(-1), [100, 8, 8])
+            noBack(r.calls)
+        })
+
+        it(`should count a single track once when it starts over, also in the progress line of a failure`, async function() {
+            let r = await run(text([head('0'), ...track('', 4, { rowsTo: 2 }), ...track('', 4)]))
+            assert.deepEqual(brief(r.calls), [[24.75, 1, 4], [49.5, 2, 4], [74.25, 3, 4], [99, 4, 4], [100, 4, 4]])
+            let err = 'ERROR: unable to download video data: HTTP Error 404: Not Found\n'
+            r = await run(text([head('0'), ...track('', 4, { rowsTo: 2 }), ...track('', 4, { rowsTo: 0 })]), { err, code: 1 })
+            assert.equal(r.value.split('\n')[1], 'progress: 2/4 fragments downloaded before failure')
+            //重印之總數出現後, 檔名列尚未出現即失敗: 不重複計入
+            r = await run(text([head('100+aud-en'), ...track('100', 4, { rowsTo: 2 }), '[hlsnative] Total fragments: 4']), { err, code: 1 })
+            assert.equal(r.value.split('\n')[1], 'progress: 2/4 fragments downloaded before failure')
+        })
+
+        it(`should count the total of the next track before its file name is printed, unless there are no more formats, in the progress line of a failure`, async function() {
+            let err = 'ERROR: unable to download video data: HTTP Error 404: Not Found\n'
+            for (let [fmts, first, line] of [
+                ['100+aud-en', [], '0/3'],
+                ['100+aud-en', track('100', 4), '4/7'],
+                ['0', track('', 4), '4/4'],
+            ]) {
+                let r = await run(text([head(fmts), ...first, '[hlsnative] Total fragments: 3']), { err, code: 1 })
+                assert.equal(r.value.split('\n')[1], `progress: ${line} fragments downloaded before failure`)
+            }
+        })
+
+        it(`should know the total of a track once its file name is printed, before any row, in the progress line of a failure`, async function() {
+            let err = 'ERROR: unable to download video data: HTTP Error 404: Not Found\n'
+            for (let [fmts, ls, line] of [
+                ['0', ['[hlsnative] Total fragments: 1', '[download] Destination: dl.mp4'], '0/1'],
+                ['100+aud-en', [...track('100', 4, { rowsTo: 2 }), '[hlsnative] Total fragments: 5', '[download] Destination: dl.f100.mp4'], '2/5'], //同一軌重來而總數不同
+                ['0', [...track('', 4), ...track('extra', 6, { rowsTo: 5 })], '4/4'], //檔名多於格式數(yt-dlp實際不會如此輸出): 其進度列仍歸最後1軌, 以該軌之總數為上限
+            ]) {
+                let r = await run(text([head(fmts), ...ls]), { err, code: 1 })
+                assert.equal(r.value.split('\n')[1], `progress: ${line} fragments downloaded before failure`)
+            }
+        })
+
+        it(`should not let a file without fragments take the place of a track`, async function() {
+            //沒有片段資訊之檔不佔軌數, 其後有片段資訊者之總數照常取得
+            let err = 'ERROR: unable to download video data: HTTP Error 404: Not Found\n'
+            for (let [fmts, ls] of [
+                ['0', ['[download] Destination: dl.txt', '[hlsnative] Total fragments: 5', '[download] Destination: dl.mp4']],
+                ['100+aud-en', ['[download] Destination: dl.f100.mp4', '[download] Destination: dl.txt', '[hlsnative] Total fragments: 5', '[download] Destination: dl.faud-en.mp4']],
+            ]) {
+                let r = await run(text([head(fmts), ...ls]), { err, code: 1 })
+                assert.equal(r.value.split('\n')[1], `progress: 0/5 fragments downloaded before failure`)
+            }
+        })
+
+        it(`should add up three tracks, and count each once when they start over`, async function() {
+            let h = head('100+aud-en+aud-fr')
+            let r = await run(text([h, ...track('100', 4), ...track('aud-en', 3), ...track('aud-fr', 2)]))
+            assert.deepEqual(brief(r.calls), [
+                [8.25, 1, 4], [16.5, 2, 4], [24.75, 3, 4], [33, 4, 4],
+                [44, 5, 7], [55, 6, 7], [66, 7, 7],
+                [82.5, 8, 9], [99, 9, 9],
+                [100, 9, 9],
+            ])
+            r = await run(text([h, ...track('100', 4), ...track('100', 4), ...track('aud-en', 3, { rowsTo: 1 }), ...track('aud-en', 3), ...track('aud-fr', 2), ...track('aud-fr', 2)]))
+            assert.deepEqual(brief(r.calls).at(-1), [100, 9, 9])
+            noBack(r.calls)
+        })
+
+        it(`should not go beyond the number of formats when more files than that are reported`, async function() {
+            //格式清單只有1項而出現第2個檔名: 不另計1軌, 其總數不取
+            for (let n of [3, 6]) {
+                let r = await run(text([head('0'), ...track('', 4), ...track('extra', n)]))
+                assert.deepEqual(brief(r.calls).at(-1), [100, 4, 4])
+                noBack(r.calls)
+            }
         })
 
         it(`should keep the report of a single track as it is when its fragments appear only halfway`, async function() {

@@ -7,6 +7,12 @@ import sep from 'wsemi/src/sep.mjs'
 import isestr from 'wsemi/src/isestr.mjs'
 import isnum from 'wsemi/src/isnum.mjs'
 import cint from 'wsemi/src/cint.mjs'
+import getDiagSecrets from 'wsemi/src/getDiagSecrets.mjs'
+import maskDiagText from 'wsemi/src/maskDiagText.mjs'
+
+
+//URL_DLP, yt-dlp之說明頁與回報頁
+const URL_DLP = 'https://github.com/yt-dlp/yt-dlp/'
 
 
 //rules, 依yt-dlp之ERROR內容分類, 由具體至泛化排列, 先命中者為準, 各樣式皆取自實測之yt-dlp輸出
@@ -64,15 +70,39 @@ let rules = [
 ]
 
 
+//maskUrl, 遮蔽yt-dlp原文所帶之網址: 查詢值、帳密常為權杖或簽章, 而錯誤訊息多會寫入記錄或顯示於畫面(規則R13)
+//文字內之http(s)網址一律去除?或#起之部分(含由播放清單、轉址而得者), 保留來源與路徑供辨認; yt-dlp自己之說明頁不含權杖, 原樣保留
+//url之查詢值與帳密單獨出現者(例如[youtube]之後之影片id)以***取代
+function maskUrl(s, url) {
+    s = s.replace(/https?:\/\/[^\s"'<>]+/gi, (u) => u.startsWith(URL_DLP) ? u : u.split(/[?#]/)[0])
+    return maskDiagText(s, getUrlSecrets(url))
+}
+
+
+//getUrlSecrets, url之查詢值(4字元以上)與帳密及其各種編碼形式
+//getDiagSecrets把沒有帳密之網址之主機與整串皆列為秘密, 照給則訊息看不出是哪個主機, 故查詢參數改接於固定之短主機後才給; 有帳密者另給原網址(其主機不列)
+function getUrlSecrets(url) {
+    let i = url.indexOf('?')
+    let urls = [
+        ...(i >= 0 ? [`https://x/${url.slice(i)}`] : []),
+        ...(/^[^/?#]*\/\/[^/?#]*@/.test(url) ? [url] : []),
+    ]
+    return getDiagSecrets({ urls }, { queryValues: 'all' }).reject
+}
+
+
 /**
  * 由yt-dlp之stderr提取錯誤並分類，組成調用方易讀之錯誤訊息
  *
  * 回傳字串首行固定為`[代碼] 說明與處置`，供調用方判斷錯誤類型，次行起依序為下載進度(有fragment資訊時)、yt-dlp之ERROR原文、WARNING原文(去重後最多3行)
  *
+ * 原文所帶網址之查詢值與帳密皆已遮蔽，見opt.url
+ *
  * 代碼可為unsupportedUrl、unavailable、botCheck、remuxFailed、sslFailed、dnsFailed、connectFailed、http403、http404、httpError，有ERROR但不屬前述者為dlpFailed，無任何ERROR者為execFailed
  *
  * @param {String} stderr 輸入yt-dlp之stderr字串，其ERROR與WARNING皆輸出於此
  * @param {Object} [opt={}] 輸入設定物件，預設{}
+ * @param {String} [opt.url=''] 輸入本次下載之網址字串，其查詢值(4字元以上)與帳密於訊息內以***取代，未給者只去除訊息內各網址之查詢參數與#片段並遮蔽帳密，預設''
  * @param {String} [opt.raw=''] 輸入execProcess之reject字串，供stderr無ERROR時備援，預設''
  * @param {Integer} [opt.nnf=0] 輸入失敗前已下載fragment數，影音分軌者為各軌之和，預設0
  * @param {Integer} [opt.naf=0] 輸入全部須下載fragment數，影音分軌者為已開始下載之各軌之和，0代表尚未進入fragment下載階段，預設0
@@ -88,6 +118,12 @@ let rules = [
  *
  */
 function parseDlpError(stderr, opt = {}) {
+
+    //url
+    let url = get(opt, 'url', '')
+    if (!isestr(url)) {
+        url = ''
+    }
 
     //raw
     let raw = get(opt, 'raw', '')
@@ -157,8 +193,8 @@ function parseDlpError(stderr, opt = {}) {
         ms.push(`progress: ${nnf}/${naf} fragments downloaded before failure`)
     }
 
-    //errors, warnings
-    ms = [...ms, ...errors, ...warnings]
+    //origs, yt-dlp之原文: errors, warnings
+    let origs = [...errors, ...warnings]
 
     //raw, 無ERROR時以execProcess之reject字串首行(離開碼或逾時)與末3行非空列備援
     if (errors.length === 0 && raw !== '') {
@@ -168,10 +204,11 @@ function parseDlpError(stderr, opt = {}) {
             return l !== ''
         })
         let rsTail = takeRight(rs.slice(1), 3)
-        ms = [...ms, ...rs.slice(0, 1), ...rsTail]
+        origs = [...origs, ...rs.slice(0, 1), ...rsTail]
     }
 
-    return ms.join('\n')
+    //maskUrl, 只遮原文, 首行與進度為本套件之固定詞彙; 分類已於遮蔽前完成
+    return [...ms, ...origs.map((l) => maskUrl(l, url))].join('\n')
 }
 
 

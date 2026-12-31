@@ -171,6 +171,73 @@ describe('parseDlpError', function() {
         assert.strict.deepEqual(rr.lines, [S.format.trim(), W[1], W[2], W[3]])
     })
 
+    //sgud/rule/rulebook_download.md R13: 原文所帶網址之查詢值與帳密不得出現於訊息, 來源與路徑保留
+    describe('masks the credentials of urls in the original text', function() {
+        let SEC = 'Zx81qLm-9sKq4'
+        let U = 'https://h.example/v/a.m3u8'
+
+        for (let q of [`token=${SEC}`, `sig=${SEC}`, `Expires=1767200000&X-Amz-Signature=${SEC}`, `a=1#t=${SEC}`, `#access_token=${SEC}`]) {
+            it(`whole url with ${q.split('=').slice(0, -1).join('=')}`, function() {
+                let url = `${U}${q.startsWith('#') ? '' : '?'}${q}`
+                let rr = summary(parseDlpError(`WARNING: [generic] retry ${url}\nERROR: Unsupported URL: ${url}\n`, { url }))
+                assert.strict.deepEqual([rr.code, rr.lines], ['unsupportedUrl', [`ERROR: Unsupported URL: ${U}`, `WARNING: [generic] retry ${U}`]])
+            })
+        }
+
+        it('url without a query is kept, so that it can be recognized', function() {
+            assert.strict.deepEqual(summary(parseDlpError(`ERROR: Unsupported URL: ${U}\n`, { url: U })).lines, [`ERROR: Unsupported URL: ${U}`])
+        })
+
+        it('the host is kept also apart from the url', function() {
+            let url = `https://h.example:8443/a?sig=${SEC}`
+            let s = `ERROR: [generic] a: Unable to download webpage: HTTPSConnection(host='h.example', port=8443): Failed to resolve 'h.example' (url: /a?sig=${SEC})`
+            assert.strict.deepEqual(summary(parseDlpError(s, { url })).lines, [s.replace(SEC, '***')])
+        })
+
+        it('query value apart from the url, also in its encoded form', function() {
+            let url = `https://h.example/w?v=${SEC}&k=a%2Fb%2Bcd`
+            let rr = summary(parseDlpError(`ERROR: [site] ${SEC}: This video is unavailable (/w?v=${SEC}&k=a%2Fb%2Bcd, key a/b+cd)\n`, { url }))
+            assert.strict.deepEqual([rr.code, rr.lines], ['unavailable', ['ERROR: [site] ***: This video is unavailable (/w?v=***&k=***, key ***)']])
+        })
+
+        it('user and password in the url, with or without opt.url', function() {
+            let url = `https://me:${SEC}@h.example/a`
+            for (let opt of [{ url }, {}]) {
+                let s = parseDlpError(`ERROR: Unsupported URL: ${url}\n`, opt)
+                assert.strict.equal(s.includes(SEC), false, s)
+                assert.strict.equal(s.split('\n')[1].startsWith('ERROR: Unsupported URL: '), true)
+            }
+            //密碼單獨出現者, 給了url才認得
+            assert.strict.deepEqual(summary(parseDlpError(`ERROR: h.example refused ${SEC}\n`, { url })).lines, ['ERROR: h.example refused ***'])
+        })
+
+        it('another url in the text, e.g. from a redirect or a playlist', function() {
+            let s = `ERROR: unable to open 'https://cdn.example/s/1.ts?sig=${SEC}&next=https://b.example/?k=${SEC}' for reading\n`
+            assert.strict.deepEqual(summary(parseDlpError(s, { url: U })).lines, [`ERROR: unable to open 'https://cdn.example/s/1.ts' for reading`])
+        })
+
+        it('fallback lines of raw', function() {
+            let url = `${U}?sig=${SEC}`
+            let rr = summary(parseDlpError('', { url, raw: `code[1]:\nTraceback\nfailed for ${url}\nvalue ${SEC}` }))
+            assert.strict.deepEqual(rr.lines, ['code[1]:', 'Traceback', `failed for ${U}`, 'value ***'])
+        })
+
+        it('the first line and the progress line are never masked, and the type is judged before masking', function() {
+            //查詢值恰為說明或原文所用之詞者, 只有原文受影響
+            let url = `${U}?q=Unsupported&r=yt-dlp&s=before`
+            let s = parseDlpError(`ERROR: Unsupported URL: ${url}\n`, { url, nnf: 1, naf: 2 }).split('\n')
+            assert.strict.deepEqual(s.slice(1), ['progress: 1/2 fragments downloaded before failure', `ERROR: *** URL: ${U}`])
+            assert.strict.equal(s[0], parseDlpError(`ERROR: Unsupported URL: ${U}\n`).split('\n')[0])
+        })
+
+        it('the samples stay as they are when nothing is to be masked', function() {
+            for (let k of Object.keys(S)) {
+                let exp = S[k].trim().split('\n').sort()
+                assert.strict.deepEqual(summary(parseDlpError(S[k], { url: U })).lines.sort(), exp, k)
+            }
+        })
+    })
+
     it('handles windows line endings', function() {
         let rr = summary(parseDlpError(S.http404.replace('\n', '\r\n')))
         assert.strict.deepEqual([rr.code, rr.lines], ['http404', [S.http404.trim()]])

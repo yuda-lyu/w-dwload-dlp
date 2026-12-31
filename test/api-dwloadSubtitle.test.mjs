@@ -353,6 +353,34 @@ describe(`dwloadSubtitle`, function() {
         assert.strict.equal(spawnCalls.length, 2) //不重試
     })
 
+    it(`should mask the query values of the url in the failures of yt-dlp in both runs`, async function() {
+        //規格(rulebook_download.md R13): url之查詢值單獨出現於yt-dlp原文者以***取代
+        for (let [mode, q, line, n] of [
+            ['subInfoFail', 'v=fake', 'ERROR: [youtube] ***: This video is unavailable', 1],
+            ['subDlFail', 'hl=zh-Hans', 'ERROR: Unable to download video subtitles for \'***\': HTTP Error 429: Too Many Requests', 2],
+        ]) {
+            fr.reset()
+            process.env.FAKE_DLP_SUB_MODE = mode
+            try {
+                let err = await rejectOf(WDwloadDlp.dwloadSubtitle(`https://fake.invalid/watch?${q}`))
+                assert.strict.equal(err.split('\n')[1], line, mode)
+                assert.strict.equal(spawnCalls.length, n, mode)
+            }
+            finally {
+                delete process.env.FAKE_DLP_SUB_MODE
+            }
+        }
+    })
+
+    it(`should tell the exit code and the last lines of the output when yt-dlp fails without an ERROR, in both runs`, async function() {
+        //規格: 無ERROR者以離開碼與輸出之末3行說明, 同WDwloadDlp
+        for (let mode of ['subInfoExit', 'subDlExit']) {
+            let err = await rejectOf(dwl(mode))
+            assert.strict.deepEqual(err.split('\n'), ['[execFailed] yt-dlp exited abnormally without error message', 'code[3]:', 'line 1', 'line 2'], mode)
+        }
+        assert.strict.equal(spawnCalls.length, 3) //第1次即失敗者1, 第2次才失敗者2
+    })
+
     it(`should reject [outputNotFound] when an expected output file is missing, including when yt-dlp silently falls back to another format`, async function() {
         //規格: yt-dlp離開碼0但無預期輸出檔reject outputNotFound; yt-dlp遇無json3者不報錯而改下載其他格式(實測), 不得當成功
         for (let mode of ['subInfoNofile', 'subDlNofile', 'subDlVtt']) {

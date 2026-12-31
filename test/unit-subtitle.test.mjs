@@ -43,6 +43,17 @@ describe(`subtitle: pickSubTrack`, function() {
         assert.strict.equal(pickSubTrack({ subtitles: { 'en': fmts('e'), 'ZH-hans': fmts('b') } }, ['zh']).track.languageCode, 'ZH-hans')
     })
 
+    it(`should finish one language, prefix included, before trying the next one: the prefix match of an earlier language wins over the exact match of a later one`, function() {
+        //規格: 逐一語言比對, 每個語言先比完全相同再比前綴, 皆不符才換下一個語言; 故同時有zh與zh-Hant時預設取zh(第1個語言zh-TW之前綴相符), 要zh-Hant者須把它放在前面
+        //清單第1筆另放en, 使皆不符之退路不會碰巧答對; 兩種先後之清單皆驗
+        for (let dict of [{ 'en': fmts('e'), 'zh': fmts('a'), 'zh-Hant': fmts('b') }, { 'en': fmts('e'), 'zh-Hant': fmts('b'), 'zh': fmts('a') }]) {
+            for (let info of [{ subtitles: dict }, { automatic_captions: dict }]) {
+                assert.strict.equal(pickSubTrack(info, langsDef).track.languageCode, 'zh')
+                assert.strict.equal(pickSubTrack(info, ['zh-Hant', 'zh-TW', 'zh', 'en']).track.languageCode, 'zh-Hant')
+            }
+        }
+    })
+
     it(`should not let a longer code stand for a shorter one, nor match without a hyphen boundary`, function() {
         //規格: 語言前綴須以連字號為界(zh不可中zho、en不可中end)
         let dict = { 'ja': fmts('j'), 'zho': fmts('a'), 'end': fmts('b') }

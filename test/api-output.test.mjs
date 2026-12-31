@@ -8,7 +8,7 @@ import { pointTmp, listWork } from './tools/tmpEnv.mjs'
 
 //規格(sgud/rule/rulebook.md R3、R8、R10): 結果檔之就位與yt-dlp之執行方式
 //1. 就位為原子取代: 失敗時既有之fp不變、不留暫存檔; fp為符號連結者寫入其指向之檔案而連結不變, 懸空連結不建立其目標
-//2. 同一行程內有較晚開始之同目標調用者, 較早之調用不寫入並以[superseded] reject; 不同目標互不影響
+//2. 同一行程內有較晚開始之同目標調用者, 較早之調用不寫入並以[superseded] reject; 不同目標互不影響; 就位之位置與先後之判定皆以調用當時之實際位置為準
 //3. 工作夾以子行程之工作目錄指定, 引數內不出現工作夾路徑; 兩入口皆不讀使用者之設定檔
 //以假yt-dlp真的起子行程, 不連外網; 真yt-dlp之對應案見dw_container.test.mjs
 describe(`output file and work folder of WDwloadDlp`, function() {
@@ -203,6 +203,93 @@ describe(`output file and work folder of WDwloadDlp`, function() {
             assert.equal(fs.existsSync(fpReal), false)
         })
 
+        it(`should reject [copyFailed] and not create the target again when the file that the symbolic link points to is deleted during the download`, async function() {
+            let fp = path.join(fdOut, 'link.mp4')
+            let fpReal = path.join(fdOut, 'real.mp4')
+            fs.writeFileSync(fpReal, 'OLD')
+            process.env.FAKE_DLP_GATE = fpGate
+            await withLink(fp, fpReal, async(stillLink) => {
+                let p = dwl('a', fp)
+                await waitStarted(['a'])
+                fs.rmSync(fpReal)
+                release('a')
+                assert.equal(await p, '[copyFailed] can not copy the downloaded file to fp, check whether the folder exists and is writable\noperation failed (code EINVAL)')
+                assert.equal(stillLink(), true)
+            })
+            assert.equal(fs.existsSync(fpReal), false)
+        })
+
+        it(`should not write through a link that takes the place of fp during the download`, async function() {
+            let fp = path.join(fdOut, 'v.mp4')
+            let fdOther = path.join(fdOut, 'other')
+            fs.mkdirSync(fdOther)
+            process.env.FAKE_DLP_GATE = fpGate
+            let p = dwl('a', fp)
+            await waitStarted(['a'])
+            fs.symlinkSync(fdOther, fp, 'junction')
+            release('a')
+            assert.equal(codeOf(await p), 'copyFailed')
+            assert.equal(fs.lstatSync(fp).isSymbolicLink(), true)
+            assert.deepEqual(fs.readdirSync(fdOther), [])
+        })
+
+        it(`should not write to the file that such a link points to either, since that is not the place of the call`, async function() {
+            let fp = path.join(fdOut, 'link.mp4')
+            let fpReal = path.join(fdOut, 'real.mp4')
+            fs.writeFileSync(fpReal, 'OTHER')
+            process.env.FAKE_DLP_GATE = fpGate
+            let p = dwl('a', fp)
+            await waitStarted(['a'])
+            await withLink(fp, fpReal, async(stillLink) => {
+                release('a')
+                assert.equal(codeOf(await p), 'copyFailed')
+                assert.equal(stillLink(), true)
+            })
+            assert.equal(fs.readFileSync(fpReal, 'utf8'), 'OTHER')
+        })
+
+        it(`should name the file as fp does when the existing file differs in letter case`, async function() {
+            fs.writeFileSync(path.join(fdOut, 'V.MP4'), 'OLD')
+            assert.equal(await dwl('v', path.join(fdOut, 'v.mp4')), 'ok')
+            assert.deepEqual(fs.readdirSync(fdOut), ['v.mp4'])
+        })
+
+        it(`should tell that a temporary file is left beside fp when it can not be deleted after a failed copy, with the error code but no name or path`, async function() {
+            //改名與刪除皆遇占用: 同夾之暫存檔留下
+            let fp = path.join(fdOut, 'v.mp4')
+            fs.writeFileSync(fp, 'OLD')
+            let bak = { renameSync: fs.renameSync, unlinkSync: fs.unlinkSync, rmSync: fs.rmSync }
+            let isTemp = (p) => path.dirname(String(p)) === fdOut && String(p).endsWith('.tmp')
+            let busy = (fun, code) => {
+                return (p, ...rest) => {
+                    if (isTemp(p)) {
+                        throw Object.assign(new Error(`${code}: fake '${p}'`), { code, path: p })
+                    }
+                    return fun.call(fs, p, ...rest)
+                }
+            }
+            fs.renameSync = busy(bak.renameSync, 'EBUSY')
+            fs.unlinkSync = busy(bak.unlinkSync, 'EACCES')
+            fs.rmSync = busy(bak.rmSync, 'EACCES')
+            let err = ''
+            try {
+                err = await dwl('v', fp)
+            }
+            finally {
+                Object.assign(fs, bak)
+            }
+            assert.deepEqual(err.split('\n'), [
+                '[copyFailed] can not copy the downloaded file to fp, check whether the folder exists and is writable',
+                'operation failed (code EBUSY)',
+                'a temporary file is left in the folder of fp because it can not be deleted: operation failed (code EACCES)',
+            ])
+            assert.equal(fs.readFileSync(fp, 'utf8'), 'OLD')
+            //README所載之檔名樣式: <fp檔名>.<行程識別碼>-<時間>-<亂數>.tmp
+            let left = fs.readdirSync(fdOut).filter((v) => v !== 'v.mp4')
+            assert.equal(left.length, 1)
+            assert.match(left[0], new RegExp(`^v\\.mp4\\.${process.pid}-[0-9a-z]+-[0-9a-z]+\\.tmp$`))
+        })
+
         it(`should write into the real folder when the folder of fp is a junction`, async function() {
             fs.mkdirSync(path.join(fdOut, 'real'))
             fs.symlinkSync(path.join(fdOut, 'real'), path.join(fdOut, 'j'), 'junction')
@@ -247,6 +334,28 @@ describe(`output file and work folder of WDwloadDlp`, function() {
             release('b')
             assert.equal(await pB, 'ok')
             assert.equal(fs.readFileSync(fp, 'utf8'), textOf('b'))
+        })
+
+        it(`should not let an earlier call overwrite a newer result when the junction in fp is pointed to another folder between them`, async function() {
+            //較早之調用寫入其開始時之位置, 較晚之調用寫入改指後之位置
+            let [v1, v2, cur] = ['v1', 'v2', 'cur'].map((v) => path.join(fdOut, v))
+            fs.mkdirSync(v1)
+            fs.mkdirSync(v2)
+            fs.symlinkSync(v1, cur, 'junction')
+            let fp = path.join(cur, 'v.mp4')
+            let pA = dwl('a', fp)
+            await waitStarted(['a'])
+            fs.rmdirSync(cur) //只移除連結
+            fs.symlinkSync(v2, cur, 'junction')
+            let pB = dwl('b', fp)
+            await waitStarted(['b'])
+            release('b')
+            assert.equal(await pB, 'ok')
+            release('a')
+            assert.equal(await pA, 'ok')
+            assert.equal(fs.readFileSync(fp, 'utf8'), textOf('b'))
+            assert.equal(fs.readFileSync(path.join(v2, 'v.mp4'), 'utf8'), textOf('b'))
+            assert.equal(fs.readFileSync(path.join(v1, 'v.mp4'), 'utf8'), textOf('a'))
         })
 
         it(`should see the same place in other spellings: letter case, relative path, and a path through a junction`, async function() {
@@ -409,6 +518,77 @@ describe(`output file and work folder of WDwloadDlp`, function() {
                 assert.match(err, /^\[workFolderFailed\] can not create the work folder under the temporary folder of the system, check whether the folder that TEMP names exists and is writable\noperation failed \(code [A-Z]+\)$/)
             }
             assert.deepEqual(spawnCalls, [])
+        })
+
+        it(`should not delete the folder that has the name of the work folder when creating the work folder has failed, since it is not of this call`, async function() {
+            //替身: 建立失敗, 而該位置已有他方之資料夾
+            await WDwloadDlp.ensureBins()
+            let fdRoot = path.join(fdTmp, 'w-dwload-dlp')
+            let bak = fs.mkdirSync
+            let made = []
+            fs.mkdirSync = (p, ...rest) => {
+                let r = bak.call(fs, p, ...rest)
+                if (path.dirname(String(p)).toLowerCase() === fdRoot.toLowerCase()) {
+                    made.push(String(p))
+                    fs.writeFileSync(path.join(String(p), 'other.txt'), 'OTHER')
+                    throw Object.assign(new Error('EACCES: fake'), { code: 'EACCES' })
+                }
+                return r
+            }
+            let errs = []
+            try {
+                errs.push(await dwl('v', path.join(fdOut, 'v.mp4')))
+                errs.push(await WDwloadDlp.dwloadSubtitle(urlOf('subManual')).catch((err) => err))
+            }
+            finally {
+                fs.mkdirSync = bak
+            }
+            assert.equal(made.length, 2)
+            for (let i = 0; i < 2; i++) {
+                assert.equal(errs[i], '[workFolderFailed] can not create the work folder under the temporary folder of the system, check whether the folder that TEMP names exists and is writable\noperation failed (code EACCES)')
+                assert.equal(fs.readFileSync(path.join(made[i], 'other.txt'), 'utf8'), 'OTHER')
+                fs.rmSync(made[i], { recursive: true })
+            }
+            assert.deepEqual(spawnCalls, [])
+        })
+
+        it(`should reject [workFolderFailed] before creating anything when TEMP is longer than 223 characters, and work at 223, in both entries`, async function() {
+            //工作夾較TEMP長35字元, 其長度逾258字元者不能作為行程之工作目錄
+            await WDwloadDlp.ensureBins()
+            let longDir = (len) => {
+                let d = fdTmp
+                while (len - d.length > 1) {
+                    let rest = len - d.length - 1
+                    d = path.join(d, 'x'.repeat(rest > 100 ? Math.min(100, rest - 2) : rest))
+                }
+                assert.equal(d.length, len)
+                return d
+            }
+            for (let len of [223, 224]) {
+                spawnCalls.length = 0
+                let fd = longDir(len)
+                let fp = path.join(fdOut, `v${len}.mp4`)
+                let undo = pointTmp(fd)
+                let rs = []
+                try {
+                    rs.push(await dwl('v', fp))
+                    rs.push(await WDwloadDlp.dwloadSubtitle(urlOf('subManual')).then((r) => r.language, (err) => err))
+                }
+                finally {
+                    undo()
+                }
+                if (len === 223) {
+                    assert.deepEqual(rs, ['ok', 'zh-Hans'])
+                    assert.equal(spawnCalls.length, 3)
+                    assert.equal(spawnCalls[0].dirWork.length, 258)
+                    continue
+                }
+                let msg = '[workFolderFailed] the path of the temporary folder of the system (TEMP) is too long, set TEMP to a shorter path\nTEMP must not be longer than 223 characters'
+                assert.deepEqual(rs, [msg, msg])
+                assert.deepEqual(spawnCalls, [])
+                assert.deepEqual(fs.readdirSync(fd), [])
+                assert.equal(fs.existsSync(fp), false)
+            }
         })
 
         it(`should reject [remuxFailed], and not store the file as mp4, when yt-dlp ends normally with a file that is not mp4`, async function() {

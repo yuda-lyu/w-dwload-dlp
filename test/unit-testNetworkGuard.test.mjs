@@ -26,8 +26,8 @@ describe(`test network guard (R6)`, function() {
         return /^import .* from '\.\/tools\/dwMirror\.mjs'/m.test(c) && /(^|[^.\w])WDwloadDlp\(/m.test(c) && !/createFakeRun|WFfmpeg\.ensureBins\s*=/.test(c)
     })
 
-    it(`should find exactly the three files that run the main function for real (dw_container, dw_m3u8, dw_mp4), so a new one can not slip in unnoticed`, function() {
-        assert.strict.deepStrictEqual(needFfmpeg(), ['dw_container.test.mjs', 'dw_m3u8.test.mjs', 'dw_mp4.test.mjs'])
+    it(`should find exactly the four files that run the main function for real (dw_container, dw_m3u8, dw_mp4, dw_signal), so a new one can not slip in unnoticed`, function() {
+        assert.strict.deepStrictEqual(needFfmpeg(), ['dw_container.test.mjs', 'dw_m3u8.test.mjs', 'dw_mp4.test.mjs', 'dw_signal.test.mjs'])
     })
 
     it(`should get ffmpeg.exe in the before hook of each such file through ensureFfmpeg with this.timeout(FFMPEG_BUDGET_MS), before the mirror is set and before any case`, function() {

@@ -84,6 +84,22 @@ describe(`README`, function() {
             assert.deepEqual(r.end, { net: [], out: [], spawns: 2 })
         })
 
+        it(`should run the example of a time limit as it is: it ends normally within the limit, and tells the limit from other failures when the time is up`, function() {
+            let code = blocksOf(secOf('## 取消與限時')).find((v) => v.includes('AbortSignal.timeout('))
+            let r = run('limit', `${imp}\n${code}`)
+            assert.equal(r.err, '')
+            assert.equal(r.code, 0)
+            assert.deepEqual(r.out, [])
+            assert.deepEqual(r.end, { net: [], out: [], spawns: 1 })
+            //把時限改為已到: 走取消之分支
+            let over = code.replace(/AbortSignal\.timeout\([^)]*\)/, 'AbortSignal.abort()')
+            assert.notEqual(over, code)
+            r = run('limitOver', `${imp}\n${over}`)
+            assert.equal(r.code, 0)
+            assert.deepEqual(r.out, ['time is up'])
+            assert.deepEqual(r.end, { net: [], out: [], spawns: 0 })
+        })
+
         it(`should run the example of reading what is missing offline, and print where to put the file`, function() {
             let code = blocksOf(secOf('## 外部執行檔')).find((v) => v.includes('err.missing'))
             let r = run('missing', `${imp}\n${code}`, { README_MISSING: '1' })
@@ -108,7 +124,7 @@ describe(`README`, function() {
 
         it(`should be found in the source`, function() {
             assert.equal(codesParse.length >= 12, true, codesParse.join())
-            assert.deepEqual(common.sort(), ['exeNotReady', 'workFolderFailed'])
+            assert.deepEqual(common.sort(), ['exeNotReady', 'invalidSignal', 'workFolderFailed'])
         })
 
         it(`should list every code of WDwloadDlp in its table, and no code that does not exist`, function() {
