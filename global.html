@@ -145,18 +145,19 @@
 <p>yt-dlp.exe與ffmpeg.exe不含於npm包，首次調用時經ensureBins依清單之SHA-256與大小校驗後取得(快取、鏡像或GitHub)，安裝時不下載；
 部署前可預先調用WDwloadDlp.ensureBins()(yt-dlp.exe)與WFfmpeg.ensureBins()(ffmpeg.exe，見w-ffmpeg)，
 離線與內網之用法(W_BIN_CACHE、W_BIN_MIRROR、W_BIN_OFFLINE)見README〈外部執行檔〉；
-每次調用在作業系統暫存夾(os.tmpdir())下之w-dwload-dlp夾內，以時間加隨機id命名專用之工作夾內作業(下載、合併、轉檔之中介檔皆在其內)，結束時(成功或失敗)刪除該夾，結果檔複製到fp，
+每次調用在作業系統暫存夾(os.tmpdir())下之w-dwload-dlp夾內，以時間加隨機id命名專用之工作夾內作業(下載、合併、轉檔之中介檔皆在其內)，結束時(成功、失敗或取消)刪除該夾，結果檔複製到fp，
 故fp不同之多個調用可併行互不影響，不寫執行檔所在夾，也不切換工作路徑；每次調用開始時另刪除w-dwload-dlp/下修改時間逾24小時之殘留工作夾(行程崩潰或被強制結束所遺)</p>
 <p>結果檔一律為mp4：來源為其他容器(例如webm)者由ffmpeg換容器，不重新編碼，無法換者以[remuxFailed] reject；
 就位時先於fp之同夾寫入暫存檔再改名取代，失敗或中斷時既有之fp不變；
 同一行程內有較晚開始而fp為同一位置之調用時(例如逾時後重試)，較早之調用不寫入fp並以[superseded] reject，不論較晚之調用是否成功；不同行程之間不協調；
-不讀使用者之yt-dlp設定檔</p></li></ul></dd>
+fp之實際位置(上層資料夾之連結與fp本身之連結)於調用當時定案，下載期間連結改指他處者仍寫入調用當時之位置；
+不讀使用者之yt-dlp設定檔；不設整體逾時，需要限時或取消者給opt.signal，例如AbortSignal.timeout(毫秒)</p></li></ul></dd>
     
 
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="WDwloadDlp.mjs.html">WDwloadDlp.mjs</a>, <a href="WDwloadDlp.mjs.html#line331">line 331</a>
+        <a href="WDwloadDlp.mjs.html">WDwloadDlp.mjs</a>, <a href="WDwloadDlp.mjs.html#line445">line 445</a>
     </li></ul></dd>
     
 
@@ -412,6 +413,86 @@
 
         <tr>
             
+                <td class="name"><code>maxRes</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Integer</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    <code>null</code>
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入畫質上限正整數，單位px，即一般所稱720p之720，為畫面短邊之像素數(直式影片為寬)；給予時取不逾此值之最高畫質，全部格式皆逾此值者取其中最低者，來源未提供畫質資訊者不受影響；未給或非正整數者取最高畫質，預設null</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>signal</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">AbortSignal</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    <code>null</code>
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入取消用之AbortSignal，中止時終止yt-dlp與其子孫程序(含ffmpeg)並於其結束後刪除工作夾，再以signal.reason(原值，可為任何型別)reject，請以signal.aborted判斷是否為取消；呼叫時已中止者不取執行檔、不建立工作夾亦不登記輸出位置；取得執行檔期間中止者立即reject，取得之工作由各調用共用故照常做完；檔案就位之前中止者fp原有之檔不變，就位之後(含最後一次opt.funProg內)才中止者照常resolve；中止後不再呼叫opt.funProg；同一signal可供多次調用共用，結束後不留監聽；限時可用AbortSignal.timeout(毫秒)；未給或null為不可取消，給了而非AbortSignal或讀取拋錯者以[invalidSignal] reject，預設null</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
                 <td class="name"><code>debug</code></td>
             
 
@@ -445,7 +526,7 @@
                 </td>
             
 
-            <td class="description last"><p>輸入是否於opt.funProg為非預期之輸入時輸出警告，須為true才生效，警告不含傳入之值，同一行程只警告一次，預設false</p></td>
+            <td class="description last"><p>輸入是否於opt.funProg、opt.maxRes為非預期之輸入時輸出警告，須為true才生效，警告不含傳入之值，同一行程各選項只警告一次，預設false</p></td>
         </tr>
 
     
@@ -518,7 +599,7 @@
 
         
 <div class="param-desc">
-    <p>回傳Promise，resolve回傳成功訊息，reject回傳錯誤訊息字串，首行固定為<code>[代碼] 說明與處置</code>供調用方判斷錯誤類型，代碼可為osNotSupported、invalidUrl、invalidFp、exeNotReady、workFolderFailed、outputNotFound、remuxFailed、superseded、copyFailed，以及yt-dlp執行失敗時由parseDlpError分類之unsupportedUrl、unavailable、botCheck、remuxFailed、sslFailed、dnsFailed、connectFailed、http403、http404、httpError、dlpFailed、execFailed；次行起為細節，yt-dlp執行失敗時依序為下載進度(有fragment資訊時)與yt-dlp之ERROR、WARNING原文，其餘只含固定詞彙與錯誤碼，不含路徑與檔案內容</p>
+    <p>回傳Promise，resolve回傳成功訊息，因opt.signal取消者reject回傳signal.reason原值，其餘reject回傳錯誤訊息字串，首行固定為<code>[代碼] 說明與處置</code>供調用方判斷錯誤類型，代碼可為osNotSupported、invalidUrl、invalidFp、invalidSignal、exeNotReady、workFolderFailed、outputNotFound、remuxFailed、superseded、copyFailed，以及yt-dlp執行失敗時由parseDlpError分類之unsupportedUrl、unavailable、botCheck、remuxFailed、sslFailed、dnsFailed、connectFailed、http403、http404、httpError、dlpFailed、execFailed；次行起為細節，yt-dlp執行失敗時依序為下載進度(有fragment資訊時)與yt-dlp之ERROR、WARNING原文，其餘只含固定詞彙與錯誤碼，不含路徑與檔案內容</p>
 </div>
 
 
@@ -559,14 +640,14 @@
 <p>先取得影片資訊與字幕軌清單，依語言偏好挑選1軌後，再由yt-dlp下載該軌之json3字幕並解析；挑選規則見pickSubTrack：
 有手動字幕時只從手動字幕挑(任何語言之手動字幕皆優先於自動字幕)，否則從自動字幕挑，自動字幕中語言相符者先取非機器翻譯者</p>
 <p>yt-dlp.exe之取得、工作夾之建立與刪除皆與WDwloadDlp相同，併行調用互不影響；結果不寫檔，由呼叫端自行處理；
-與WDwloadDlp相同不設整體逾時：yt-dlp預設20秒無回應即放棄，但對方持續少量送出資料時可能無限等待，需要時請由呼叫端自行設定逾時；
+與WDwloadDlp相同不設整體逾時：yt-dlp預設20秒無回應即放棄，但對方持續少量送出資料時可能無限等待，需要限時者給opt.signal，例如AbortSignal.timeout(毫秒)；
 YouTube對字幕下載會限流(HTTP 429，機器翻譯軌尤甚)，本函數不重試，reject為httpError，訊息含原文；要求登入以確認不是機器人者reject為botCheck</p></li></ul></dd>
     
 
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="WDwloadDlp.mjs.html">WDwloadDlp.mjs</a>, <a href="WDwloadDlp.mjs.html#line785">line 785</a>
+        <a href="WDwloadDlp.mjs.html">WDwloadDlp.mjs</a>, <a href="WDwloadDlp.mjs.html#line957">line 957</a>
     </li></ul></dd>
     
 
@@ -789,6 +870,46 @@ YouTube對字幕下載會限流(HTTP 429，機器翻譯軌尤甚)，本函數不
 
         <tr>
             
+                <td class="name"><code>signal</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">AbortSignal</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    <code>null</code>
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入取消用之AbortSignal，中止時終止yt-dlp與其子孫程序(含ffmpeg)並於其結束後刪除工作夾，再以signal.reason(原值，可為任何型別)reject，請以signal.aborted判斷是否為取消；呼叫時已中止者不取執行檔亦不建立工作夾；取得執行檔期間中止者立即reject，取得之工作由各調用共用故照常做完；取得影片資訊後中止者不再下載字幕；同一signal可供多次調用共用，結束後不留監聽；限時可用AbortSignal.timeout(毫秒)；未給或null為不可取消，給了而非AbortSignal或讀取拋錯者以[invalidSignal] reject，預設null</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
                 <td class="name"><code>debug</code></td>
             
 
@@ -895,7 +1016,7 @@ YouTube對字幕下載會限流(HTTP 429，機器翻譯軌尤甚)，本函數不
 
         
 <div class="param-desc">
-    <p>回傳Promise，resolve回傳物件，含url、videoId、title、channel、uploadDate(YYYYMMDD)、durationString、description、language(所挑字幕軌之語言代碼)、languageName、kind('manual'為手動字幕，'asr'為自動字幕)、translated(是否為YouTube機器翻譯之布林值，無原文軌而無從判定者為false)、availableTracks(挑選範圍內之全部字幕軌，每項為{ languageCode, name, kind })、segments(字幕段落，每項為{ tMs, t, txt })、segmentsCount、plainText(各段落之txt以換行串接，不去除連續相同之行)、timestampedText；reject回傳錯誤訊息字串，首行固定為<code>[代碼] 說明與處置</code>，代碼可為osNotSupported、invalidUrl(非字串、空字串，或為播放清單、頻道頁)、exeNotReady、workFolderFailed、noSubtitle(無可用字幕軌)、outputNotFound、invalidOutput(輸出檔無法讀取、內容無法解析或無文字)，以及yt-dlp執行失敗時由parseDlpError分類者；次行起為細節，yt-dlp執行失敗時為其ERROR、WARNING原文，其餘只含固定詞彙與錯誤碼，不含路徑與檔案內容</p>
+    <p>回傳Promise，resolve回傳物件，含url、videoId、title、channel、uploadDate(YYYYMMDD)、durationString、description、language(所挑字幕軌之語言代碼)、languageName、kind('manual'為手動字幕，'asr'為自動字幕)、translated(是否為YouTube機器翻譯之布林值，無原文軌而無從判定者為false)、availableTracks(挑選範圍內之全部字幕軌，每項為{ languageCode, name, kind })、segments(字幕段落，每項為{ tMs, t, txt })、segmentsCount、plainText(各段落之txt以換行串接，不去除連續相同之行)、timestampedText；因opt.signal取消者reject回傳signal.reason原值，其餘reject回傳錯誤訊息字串，首行固定為<code>[代碼] 說明與處置</code>，代碼可為osNotSupported、invalidUrl(非字串、空字串，或為播放清單、頻道頁)、invalidSignal、exeNotReady、workFolderFailed、noSubtitle(無可用字幕軌)、outputNotFound、invalidOutput(輸出檔無法讀取、內容無法解析或無文字)，以及yt-dlp執行失敗時由parseDlpError分類者；次行起為細節，yt-dlp執行失敗時為其ERROR、WARNING原文，其餘只含固定詞彙與錯誤碼，不含路徑與檔案內容</p>
 </div>
 
 
@@ -1134,13 +1255,14 @@ test()
     <dt class="tag-description">Description:</dt>
     <dd class="tag-description"><ul class="dummy"><li><p>由yt-dlp之stderr提取錯誤並分類，組成調用方易讀之錯誤訊息</p>
 <p>回傳字串首行固定為<code>[代碼] 說明與處置</code>，供調用方判斷錯誤類型，次行起依序為下載進度(有fragment資訊時)、yt-dlp之ERROR原文、WARNING原文(去重後最多3行)</p>
+<p>原文所帶網址之查詢值與帳密皆已遮蔽，見opt.url</p>
 <p>代碼可為unsupportedUrl、unavailable、botCheck、remuxFailed、sslFailed、dnsFailed、connectFailed、http403、http404、httpError，有ERROR但不屬前述者為dlpFailed，無任何ERROR者為execFailed</p></li></ul></dd>
     
 
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="parseDlpError.mjs.html">parseDlpError.mjs</a>, <a href="parseDlpError.mjs.html#line90">line 90</a>
+        <a href="parseDlpError.mjs.html">parseDlpError.mjs</a>, <a href="parseDlpError.mjs.html#line120">line 120</a>
     </li></ul></dd>
     
 
@@ -1322,6 +1444,46 @@ console.log(parseDlpError(stderr, { nnf: 24, naf: 406 }))
     </thead>
 
     <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>url</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">String</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    <code>''</code>
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入本次下載之網址字串，其查詢值(4字元以上)與帳密於訊息內以***取代，未給者只去除訊息內各網址之查詢參數與#片段並遮蔽帳密，預設''</p></td>
+        </tr>
+
     
 
         <tr>
@@ -1868,7 +2030,7 @@ event之tStartMs缺漏或非有效數字時，沿用前一段落之tMs(首段為
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Wed Dec 30 2026 02:26:40 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
+    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Thu Dec 31 2026 21:36:12 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
 </footer>
 
 <script>prettyPrint();</script>
