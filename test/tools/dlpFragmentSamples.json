@@ -1,0 +1,1574 @@
+{
+ "hlsOk": {
+  "code": 0,
+  "out": "[generic] Extracting URL: https://media.example/hls/v.m3u8\n[generic] v: Downloading webpage\n[generic] v: Downloading m3u8 information\n[generic] v: Checking m3u8 live status\n[info] v: Downloading 1 format(s): 0\n[info] Writing '[%(.{format_id,fragments})j,%(requested_formats.:.{format_id,fragments}|)j]' to: fragments.json\n[hlsnative] Downloading m3u8 manifest\n[hlsnative] Total fragments: 4\n[download] Destination: dl.mp4\n[download]   6.8% of ~  14.69KiB at      0.00B/s ETA Unknown (frag 0/4)\n[download]  12.5% of ~  29.38KiB at      0.00B/s ETA Unknown (frag 1/4)\n[download]  34.3% of ~  19.83KiB at      0.00B/s ETA Unknown (frag 2/4)\n[download]  57.0% of ~  17.38KiB at      0.00B/s ETA Unknown (frag 3/4)\n[download]  80.7% of ~  16.16KiB at      0.00B/s ETA Unknown (frag 4/4)\n[download] 100% of   13.04KiB in 00:00:00 at 323.19KiB/s\n[FixupM3u8] Fixing MPEG-TS in MP4 container of \"dl.mp4\"\n[VideoRemuxer] Not remuxing media file \"dl.mp4\"; already is in target format mp4\n",
+  "err": "WARNING: Unable to extract metadata: ffprobe not found. Please install or provide the path using --ffmpeg-location\n",
+  "info": [
+   {
+    "format_id": "0"
+   },
+   []
+  ]
+ },
+ "hlsFirst404": {
+  "code": 0,
+  "out": "[generic] Extracting URL: https://media.example/hls/v.m3u8\n[generic] v: Downloading webpage\n[generic] v: Downloading m3u8 information\n[generic] v: Checking m3u8 live status\n[info] v: Downloading 1 format(s): 0\n[info] Writing '[%(.{format_id,fragments})j,%(requested_formats.:.{format_id,fragments}|)j]' to: fragments.json\n[hlsnative] Downloading m3u8 manifest\n[hlsnative] Total fragments: 4\n[download] Destination: dl.mp4\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 1 (1/10)...\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 1 (10/10)...\n[download] fragment not found; Skipping fragment 1 ...\n[download]   8.0% of ~  12.48KiB at    3.67KiB/s ETA Unknown (frag 0/4)\n[download]  12.5% of ~  24.97KiB at    3.67KiB/s ETA Unknown (frag 1/4)\n[download]  33.3% of ~  18.73KiB at    3.67KiB/s ETA Unknown (frag 2/4)\n[download]  56.3% of ~  16.65KiB at    3.67KiB/s ETA Unknown (frag 3/4)\n[download] 100% of    9.36KiB in 00:00:00 at 84.79KiB/s\n[FixupM3u8] Fixing MPEG-TS in MP4 container of \"dl.mp4\"\n[VideoRemuxer] Not remuxing media file \"dl.mp4\"; already is in target format mp4\n",
+  "err": "WARNING: Unable to extract metadata: ffprobe not found. Please install or provide the path using --ffmpeg-location\n",
+  "info": [
+   {
+    "format_id": "0"
+   },
+   []
+  ]
+ },
+ "hlsMid404": {
+  "code": 0,
+  "out": "[generic] Extracting URL: https://media.example/hls/v.m3u8\n[generic] v: Downloading webpage\n[generic] v: Downloading m3u8 information\n[generic] v: Checking m3u8 live status\n[info] v: Downloading 1 format(s): 0\n[info] Writing '[%(.{format_id,fragments})j,%(requested_formats.:.{format_id,fragments}|)j]' to: fragments.json\n[hlsnative] Downloading m3u8 manifest\n[hlsnative] Total fragments: 4\n[download] Destination: dl.mp4\n[download]   6.8% of ~  14.69KiB at      0.00B/s ETA Unknown (frag 0/4)\n[download]  12.5% of ~  29.38KiB at      0.00B/s ETA Unknown (frag 1/4)\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 2 (1/10)...\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 2 (10/10)...\n[download] fragment not found; Skipping fragment 2 ...\n[download]  34.4% of ~  13.59KiB at    8.84KiB/s ETA Unknown (frag 1/4)\n[download]  34.3% of ~  19.83KiB at    8.84KiB/s ETA Unknown (frag 2/4)\n[download]  57.0% of ~  17.38KiB at    8.84KiB/s ETA Unknown (frag 3/4)\n[download] 100% of    9.91KiB in 00:00:00 at 57.42KiB/s\n[FixupM3u8] Fixing MPEG-TS in MP4 container of \"dl.mp4\"\n[VideoRemuxer] Not remuxing media file \"dl.mp4\"; already is in target format mp4\n",
+  "err": "WARNING: Unable to extract metadata: ffprobe not found. Please install or provide the path using --ffmpeg-location\n",
+  "info": [
+   {
+    "format_id": "0"
+   },
+   []
+  ]
+ },
+ "hlsLast404": {
+  "code": 0,
+  "out": "[generic] Extracting URL: https://media.example/hls/v.m3u8\n[generic] v: Downloading webpage\n[generic] v: Downloading m3u8 information\n[generic] v: Checking m3u8 live status\n[info] v: Downloading 1 format(s): 0\n[info] Writing '[%(.{format_id,fragments})j,%(requested_formats.:.{format_id,fragments}|)j]' to: fragments.json\n[hlsnative] Downloading m3u8 manifest\n[hlsnative] Total fragments: 4\n[download] Destination: dl.mp4\n[download]   6.8% of ~  14.69KiB at      0.00B/s ETA Unknown (frag 0/4)\n[download]  12.5% of ~  29.38KiB at      0.00B/s ETA Unknown (frag 1/4)\n[download]  34.3% of ~  19.83KiB at      0.00B/s ETA Unknown (frag 2/4)\n[download]  57.0% of ~  17.38KiB at      0.00B/s ETA Unknown (frag 3/4)\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 4 (1/10)...\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 4 (10/10)...\n[download] fragment not found; Skipping fragment 4 ...\n[download] 100% of    9.91KiB in 00:00:00 at 103.66KiB/s\n[FixupM3u8] Fixing MPEG-TS in MP4 container of \"dl.mp4\"\n[VideoRemuxer] Not remuxing media file \"dl.mp4\"; already is in target format mp4\n",
+  "err": "WARNING: Unable to extract metadata: ffprobe not found. Please install or provide the path using --ffmpeg-location\n",
+  "info": [
+   {
+    "format_id": "0"
+   },
+   []
+  ]
+ },
+ "hls403From2": {
+  "code": 0,
+  "out": "[generic] Extracting URL: https://media.example/hls/v.m3u8\n[generic] v: Downloading webpage\n[generic] v: Downloading m3u8 information\n[generic] v: Checking m3u8 live status\n[info] v: Downloading 1 format(s): 0\n[info] Writing '[%(.{format_id,fragments})j,%(requested_formats.:.{format_id,fragments}|)j]' to: fragments.json\n[hlsnative] Downloading m3u8 manifest\n[hlsnative] Total fragments: 4\n[download] Destination: dl.mp4\n[download]   6.8% of ~  14.69KiB at      0.00B/s ETA Unknown (frag 0/4)\n[download]  12.5% of ~  29.38KiB at      0.00B/s ETA Unknown (frag 1/4)\n[download] Got error: HTTP Error 403: Forbidden. Retrying fragment 2 (1/10)...\n[download] Got error: HTTP Error 403: Forbidden. Retrying fragment 2 (10/10)...\n[download] fragment not found; Skipping fragment 2 ...\n[download] Got error: HTTP Error 403: Forbidden. Retrying fragment 3 (1/10)...\n[download] Got error: HTTP Error 403: Forbidden. Retrying fragment 3 (10/10)...\n[download] fragment not found; Skipping fragment 3 ...\n[download] Got error: HTTP Error 403: Forbidden. Retrying fragment 4 (1/10)...\n[download] Got error: HTTP Error 403: Forbidden. Retrying fragment 4 (10/10)...\n[download] fragment not found; Skipping fragment 4 ...\n[download] 100% of    3.67KiB in 00:00:00 at 14.74KiB/s\n[FixupM3u8] Fixing MPEG-TS in MP4 container of \"dl.mp4\"\n[VideoRemuxer] Not remuxing media file \"dl.mp4\"; already is in target format mp4\n",
+  "err": "WARNING: Unable to extract metadata: ffprobe not found. Please install or provide the path using --ffmpeg-location\n",
+  "info": [
+   {
+    "format_id": "0"
+   },
+   []
+  ]
+ },
+ "hlsMid500": {
+  "code": 1,
+  "out": "[generic] Extracting URL: https://media.example/hls/v.m3u8\n[generic] v: Downloading webpage\n[generic] v: Downloading m3u8 information\n[generic] v: Checking m3u8 live status\n[info] v: Downloading 1 format(s): 0\n[info] Writing '[%(.{format_id,fragments})j,%(requested_formats.:.{format_id,fragments}|)j]' to: fragments.json\n[hlsnative] Downloading m3u8 manifest\n[hlsnative] Total fragments: 4\n[download] Destination: dl.mp4\n[download]   6.8% of ~  14.69KiB at      0.00B/s ETA Unknown (frag 0/4)\n[download]  12.5% of ~  29.38KiB at      0.00B/s ETA Unknown (frag 1/4)\n[download] Got error: HTTP Error 500: Internal Server Error. Retrying (1/10)...\n[download] Got error: HTTP Error 500: Internal Server Error. Retrying (10/10)...\n[download] fragment not found; Skipping fragment 2 ...\n[download]  34.4% of ~  13.59KiB at    9.07KiB/s ETA Unknown (frag 1/4)\n[download]  34.3% of ~  19.83KiB at    9.07KiB/s ETA Unknown (frag 2/4)\n[download]  57.0% of ~  17.38KiB at    9.07KiB/s ETA Unknown (frag 3/4)\n[download] 100% of    9.91KiB in 00:00:00 at 58.71KiB/s\n[FixupM3u8] Fixing MPEG-TS in MP4 container of \"dl.mp4\"\n[VideoRemuxer] Not remuxing media file \"dl.mp4\"; already is in target format mp4\n",
+  "err": "ERROR: \r[download] Got error: HTTP Error 500: Internal Server Error. Giving up after 10 retries\nWARNING: Unable to extract metadata: ffprobe not found. Please install or provide the path using --ffmpeg-location\n",
+  "info": [
+   {
+    "format_id": "0"
+   },
+   []
+  ]
+ },
+ "hlsMidCut": {
+  "code": 1,
+  "out": "[generic] Extracting URL: https://media.example/hls/v.m3u8\n[generic] v: Downloading webpage\n[generic] v: Downloading m3u8 information\n[generic] v: Checking m3u8 live status\n[info] v: Downloading 1 format(s): 0\n[info] Writing '[%(.{format_id,fragments})j,%(requested_formats.:.{format_id,fragments}|)j]' to: fragments.json\n[hlsnative] Downloading m3u8 manifest\n[hlsnative] Total fragments: 4\n[download] Destination: dl.mp4\n[download]   6.8% of ~  14.69KiB at      0.00B/s ETA Unknown (frag 0/4)\n[download]  12.5% of ~  29.38KiB at      0.00B/s ETA Unknown (frag 1/4)\n[download] Got error: 1598 bytes read, 1598 more expected. Retrying (1/10)...\n[download]  30.0% of ~  15.59KiB at      0.00B/s ETA Unknown (frag 1/4)\n[download] Got error: 1598 bytes read, 1598 more expected. Retrying (10/10)...\n[download]  30.0% of ~  15.59KiB at   27.87KiB/s ETA Unknown (frag 1/4)\n[download] fragment not found; Skipping fragment 2 ...\n[download]  30.0% of ~  15.59KiB at   27.87KiB/s ETA Unknown (frag 1/4)\n[download]  34.3% of ~  19.83KiB at   27.87KiB/s ETA Unknown (frag 2/4)\n[download]  57.0% of ~  17.38KiB at   27.87KiB/s ETA Unknown (frag 3/4)\n[download] 100% of    9.91KiB in 00:00:00 at 63.27KiB/s\n[FixupM3u8] Fixing MPEG-TS in MP4 container of \"dl.mp4\"\n[VideoRemuxer] Not remuxing media file \"dl.mp4\"; already is in target format mp4\n",
+  "err": "ERROR: \r[download] Got error: 1598 bytes read, 1598 more expected. Giving up after 10 retries\nWARNING: Unable to extract metadata: ffprobe not found. Please install or provide the path using --ffmpeg-location\n",
+  "info": [
+   {
+    "format_id": "0"
+   },
+   []
+  ]
+ },
+ "hlsRetryOk": {
+  "code": 0,
+  "out": "[generic] Extracting URL: https://media.example/hls/v.m3u8\n[generic] v: Downloading webpage\n[generic] v: Downloading m3u8 information\n[generic] v: Checking m3u8 live status\n[info] v: Downloading 1 format(s): 0\n[info] Writing '[%(.{format_id,fragments})j,%(requested_formats.:.{format_id,fragments}|)j]' to: fragments.json\n[hlsnative] Downloading m3u8 manifest\n[hlsnative] Total fragments: 4\n[download] Destination: dl.mp4\n[download]   6.8% of ~  14.69KiB at      0.00B/s ETA Unknown (frag 0/4)\n[download]  12.5% of ~  29.38KiB at      0.00B/s ETA Unknown (frag 1/4)\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 2 (1/10)...\n[download]  34.4% of ~  13.59KiB at      0.00B/s ETA Unknown (frag 1/4)\n[download]  34.3% of ~  19.83KiB at   40.75KiB/s ETA Unknown (frag 2/4)\n[download]  57.0% of ~  17.38KiB at   40.75KiB/s ETA Unknown (frag 3/4)\n[download]  80.7% of ~  16.16KiB at   40.75KiB/s ETA Unknown (frag 4/4)\n[download] 100% of   13.04KiB in 00:00:00 at 178.68KiB/s\n[FixupM3u8] Fixing MPEG-TS in MP4 container of \"dl.mp4\"\n[VideoRemuxer] Not remuxing media file \"dl.mp4\"; already is in target format mp4\n",
+  "err": "WARNING: Unable to extract metadata: ffprobe not found. Please install or provide the path using --ffmpeg-location\n",
+  "info": [
+   {
+    "format_id": "0"
+   },
+   []
+  ]
+ },
+ "hlsAudio404": {
+  "code": 0,
+  "out": "[generic] Extracting URL: https://media.example/hls/master.m3u8\n[generic] master: Downloading webpage\n[generic] master: Downloading m3u8 information\n[generic] master: Checking m3u8 live status\n[info] master: Downloading 1 format(s): 100+aud-en\n[info] Writing '[%(.{format_id,fragments})j,%(requested_formats.:.{format_id,fragments}|)j]' to: fragments.json\n[hlsnative] Downloading m3u8 manifest\n[hlsnative] Total fragments: 4\n[download] Destination: dl.f100.mp4\n[download]   6.8% of ~  14.69KiB at      0.00B/s ETA Unknown (frag 0/4)\n[download]  12.5% of ~  29.38KiB at      0.00B/s ETA Unknown (frag 1/4)\n[download]  34.3% of ~  19.83KiB at      0.00B/s ETA Unknown (frag 2/4)\n[download]  57.0% of ~  17.38KiB at      0.00B/s ETA Unknown (frag 3/4)\n[download]  80.7% of ~  16.16KiB at      0.00B/s ETA Unknown (frag 4/4)\n[download] 100% of   13.04KiB in 00:00:00 at 328.59KiB/s\n[hlsnative] Downloading m3u8 manifest\n[hlsnative] Total fragments: 3\n[download] Destination: dl.faud-en.mp4\n[download]   3.2% of ~  30.84KiB at      0.00B/s ETA Unknown (frag 0/3)\n[download]  16.7% of ~  61.69KiB at      0.00B/s ETA Unknown (frag 1/3)\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 2 (1/10)...\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 2 (10/10)...\n[download] fragment not found; Skipping fragment 2 ...\n[download]  66.7% of ~  16.52KiB at   27.46KiB/s ETA Unknown (frag 1/3)\n[download]  62.5% of ~  17.62KiB at   27.46KiB/s ETA Unknown (frag 2/3)\n[download] 100% of   11.02KiB in 00:00:00 at 88.29KiB/s\n[Merger] Merging formats into \"dl.mp4\"\nDeleting original file dl.faud-en.mp4 (pass -k to keep)\nDeleting original file dl.f100.mp4 (pass -k to keep)\n[VideoRemuxer] Not remuxing media file \"dl.mp4\"; already is in target format mp4\n",
+  "err": "",
+  "info": [
+   {
+    "format_id": "100+aud-en"
+   },
+   [
+    {
+     "format_id": "100"
+    },
+    {
+     "format_id": "aud-en"
+    }
+   ]
+  ]
+ },
+ "dashFull": {
+  "code": 0,
+  "out": "[generic] Extracting URL: https://media.example/dash/full.mpd\n[generic] full: Downloading webpage\n[generic] full: Extracting information\n[info] full: Downloading 1 format(s): 0+1\n[info] Writing '[%(.{format_id,fragments})j,%(requested_formats.:.{format_id,fragments}|)j]' to: fragments.json\n[dashsegments] Total fragments: 5\n[download] Destination: dl.f0.mp4\n[download]  20.0% of ~   3.97KiB at      0.00B/s ETA Unknown (frag 0/5)\n[download]  10.0% of ~   7.94KiB at      0.00B/s ETA Unknown (frag 1/5)\n[download]  22.7% of ~  14.75KiB at      0.00B/s ETA Unknown (frag 2/5)\n[download]  43.1% of ~  12.81KiB at      0.00B/s ETA Unknown (frag 3/5)\n[download]  62.9% of ~  12.07KiB at      0.00B/s ETA Unknown (frag 4/5)\n[download]  82.6% of ~  11.64KiB at   50.55KiB/s ETA Unknown (frag 5/5)\n[download] 100% of    9.61KiB in 00:00:00 at 169.41KiB/s\n[dashsegments] Total fragments: 5\n[download] Destination: dl.f1.m4a\n[download]  20.0% of ~   3.73KiB at      0.00B/s ETA Unknown (frag 0/5)\n[download]  10.0% of ~   7.46KiB at      0.00B/s ETA Unknown (frag 1/5)\n[download]  22.2% of ~  17.22KiB at      0.00B/s ETA Unknown (frag 2/5)\n[download]  38.8% of ~  21.61KiB at      0.00B/s ETA Unknown (frag 3/5)\n[download]  59.5% of ~  21.50KiB at      0.00B/s ETA Unknown (frag 4/5)\n[download]  75.4% of ~  25.24KiB at   80.30KiB/s ETA Unknown (frag 5/5)\n[download] 100% of   19.02KiB in 00:00:00 at 317.96KiB/s\n[Merger] Merging formats into \"dl.mp4\"\nDeleting original file dl.f1.m4a (pass -k to keep)\nDeleting original file dl.f0.mp4 (pass -k to keep)\n[VideoRemuxer] Not remuxing media file \"dl.mp4\"; already is in target format mp4\n",
+  "err": "WARNING: [generic] Falling back on generic information extractor\n",
+  "info": [
+   {
+    "format_id": "0+1"
+   },
+   [
+    {
+     "format_id": "0",
+     "fragments": [
+      {
+       "path": "full0-init.m4s"
+      },
+      {
+       "path": "full0-1.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "full0-2.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "full0-3.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "full0-4.m4s",
+       "duration": 0.5
+      }
+     ]
+    },
+    {
+     "format_id": "1",
+     "fragments": [
+      {
+       "path": "full1-init.m4s"
+      },
+      {
+       "path": "full1-1.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "full1-2.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "full1-3.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "full1-4.m4s",
+       "duration": 0.5
+      }
+     ]
+    }
+   ]
+  ]
+ },
+ "dashShortAudio": {
+  "code": 0,
+  "out": "[generic] Extracting URL: https://media.example/dash/num.mpd\n[generic] num: Downloading webpage\n[generic] num: Extracting information\n[info] num: Downloading 1 format(s): 0+1\n[info] Writing '[%(.{format_id,fragments})j,%(requested_formats.:.{format_id,fragments}|)j]' to: fragments.json\n[dashsegments] Total fragments: 5\n[download] Destination: dl.f0.mp4\n[download]  20.0% of ~   3.97KiB at      0.00B/s ETA Unknown (frag 0/5)\n[download]  10.0% of ~   7.94KiB at      0.00B/s ETA Unknown (frag 1/5)\n[download]  22.7% of ~  14.75KiB at      0.00B/s ETA Unknown (frag 2/5)\n[download]  43.1% of ~  12.81KiB at      0.00B/s ETA Unknown (frag 3/5)\n[download]  62.9% of ~  12.07KiB at      0.00B/s ETA Unknown (frag 4/5)\n[download]  82.6% of ~  11.64KiB at      0.00B/s ETA Unknown (frag 5/5)\n[download] 100% of    9.61KiB in 00:00:00 at 203.47KiB/s\n[dashsegments] Total fragments: 5\n[download] Destination: dl.f1.m4a\n[download]  20.0% of ~   3.73KiB at      0.00B/s ETA Unknown (frag 0/5)\n[download]  10.0% of ~   7.46KiB at      0.00B/s ETA Unknown (frag 1/5)\n[download]  22.2% of ~  17.22KiB at      0.00B/s ETA Unknown (frag 2/5)\n[download]  38.8% of ~  21.61KiB at      0.00B/s ETA Unknown (frag 3/5)\n[download]  61.5% of ~  19.53KiB at      0.00B/s ETA Unknown (frag 4/5)\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 5 (1/10)...\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 5 (10/10)...\n[download] fragment not found; Skipping fragment 5 ...\n[download] 100% of   12.01KiB in 00:00:00 at 83.16KiB/s\n[Merger] Merging formats into \"dl.mp4\"\nDeleting original file dl.f1.m4a (pass -k to keep)\nDeleting original file dl.f0.mp4 (pass -k to keep)\n[VideoRemuxer] Not remuxing media file \"dl.mp4\"; already is in target format mp4\n",
+  "err": "WARNING: [generic] Falling back on generic information extractor\n",
+  "info": [
+   {
+    "format_id": "0+1"
+   },
+   [
+    {
+     "format_id": "0",
+     "fragments": [
+      {
+       "path": "num0-init.m4s"
+      },
+      {
+       "path": "num0-1.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "num0-2.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "num0-3.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "num0-4.m4s",
+       "duration": 0.5
+      }
+     ]
+    },
+    {
+     "format_id": "1",
+     "fragments": [
+      {
+       "path": "num1-init.m4s"
+      },
+      {
+       "path": "num1-1.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "num1-2.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "num1-3.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "num1-4.m4s",
+       "duration": 0.5
+      }
+     ]
+    }
+   ]
+  ]
+ },
+ "dashMid404": {
+  "code": 0,
+  "out": "[generic] Extracting URL: https://media.example/dash/num.mpd\n[generic] num: Downloading webpage\n[generic] num: Extracting information\n[info] num: Downloading 1 format(s): 0+1\n[info] Writing '[%(.{format_id,fragments})j,%(requested_formats.:.{format_id,fragments}|)j]' to: fragments.json\n[dashsegments] Total fragments: 5\n[download] Destination: dl.f0.mp4\n[download]  20.0% of ~   3.97KiB at      0.00B/s ETA Unknown (frag 0/5)\n[download]  10.0% of ~   7.94KiB at      0.00B/s ETA Unknown (frag 1/5)\n[download]  22.7% of ~  14.75KiB at      0.00B/s ETA Unknown (frag 2/5)\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 3 (1/10)...\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 3 (10/10)...\n[download] fragment not found; Skipping fragment 3 ...\n[download]  48.2% of ~   9.03KiB at   15.68KiB/s ETA Unknown (frag 2/5)\n[download]  43.4% of ~  12.47KiB at   15.68KiB/s ETA Unknown (frag 3/5)\n[download]  62.9% of ~  11.83KiB at   15.68KiB/s ETA Unknown (frag 4/5)\n[download] 100% of    7.44KiB in 00:00:00 at 76.17KiB/s\n[dashsegments] Total fragments: 5\n[download] Destination: dl.f1.m4a\n[download]  20.0% of ~   3.73KiB at      0.00B/s ETA Unknown (frag 0/5)\n[download]  10.0% of ~   7.46KiB at      0.00B/s ETA Unknown (frag 1/5)\n[download]  22.2% of ~  17.22KiB at      0.00B/s ETA Unknown (frag 2/5)\n[download]  38.8% of ~  21.61KiB at      0.00B/s ETA Unknown (frag 3/5)\n[download]  61.5% of ~  19.53KiB at      0.00B/s ETA Unknown (frag 4/5)\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 5 (1/10)...\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 5 (10/10)...\n[download] fragment not found; Skipping fragment 5 ...\n[download] 100% of   12.01KiB in 00:00:00 at 98.39KiB/s\n[Merger] Merging formats into \"dl.mp4\"\nDeleting original file dl.f1.m4a (pass -k to keep)\nDeleting original file dl.f0.mp4 (pass -k to keep)\n[VideoRemuxer] Not remuxing media file \"dl.mp4\"; already is in target format mp4\n",
+  "err": "WARNING: [generic] Falling back on generic information extractor\n",
+  "info": [
+   {
+    "format_id": "0+1"
+   },
+   [
+    {
+     "format_id": "0",
+     "fragments": [
+      {
+       "path": "num0-init.m4s"
+      },
+      {
+       "path": "num0-1.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "num0-2.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "num0-3.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "num0-4.m4s",
+       "duration": 0.5
+      }
+     ]
+    },
+    {
+     "format_id": "1",
+     "fragments": [
+      {
+       "path": "num1-init.m4s"
+      },
+      {
+       "path": "num1-1.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "num1-2.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "num1-3.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "num1-4.m4s",
+       "duration": 0.5
+      }
+     ]
+    }
+   ]
+  ]
+ },
+ "dashLast403": {
+  "code": 0,
+  "out": "[generic] Extracting URL: https://media.example/dash/num.mpd\n[generic] num: Downloading webpage\n[generic] num: Extracting information\n[info] num: Downloading 1 format(s): 0+1\n[info] Writing '[%(.{format_id,fragments})j,%(requested_formats.:.{format_id,fragments}|)j]' to: fragments.json\n[dashsegments] Total fragments: 5\n[download] Destination: dl.f0.mp4\n[download]  20.0% of ~   3.97KiB at      0.00B/s ETA Unknown (frag 0/5)\n[download]  10.0% of ~   7.94KiB at      0.00B/s ETA Unknown (frag 1/5)\n[download]  22.7% of ~  14.75KiB at      0.00B/s ETA Unknown (frag 2/5)\n[download]  43.1% of ~  12.81KiB at      0.00B/s ETA Unknown (frag 3/5)\n[download]  62.9% of ~  12.07KiB at      0.00B/s ETA Unknown (frag 4/5)\n[download] Got error: HTTP Error 403: Forbidden. Retrying fragment 5 (1/10)...\n[download] Got error: HTTP Error 403: Forbidden. Retrying fragment 5 (10/10)...\n[download] fragment not found; Skipping fragment 5 ...\n[download] 100% of    7.59KiB in 00:00:00 at 69.15KiB/s\n[dashsegments] Total fragments: 5\n[download] Destination: dl.f1.m4a\n[download]  20.0% of ~   3.73KiB at      0.00B/s ETA Unknown (frag 0/5)\n[download]  10.0% of ~   7.46KiB at      0.00B/s ETA Unknown (frag 1/5)\n[download]  22.2% of ~  17.22KiB at      0.00B/s ETA Unknown (frag 2/5)\n[download]  38.8% of ~  21.61KiB at      0.00B/s ETA Unknown (frag 3/5)\n[download]  61.5% of ~  19.53KiB at      0.00B/s ETA Unknown (frag 4/5)\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 5 (1/10)...\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 5 (10/10)...\n[download] fragment not found; Skipping fragment 5 ...\n[download] 100% of   12.01KiB in 00:00:00 at 114.23KiB/s\n[Merger] Merging formats into \"dl.mp4\"\nDeleting original file dl.f1.m4a (pass -k to keep)\nDeleting original file dl.f0.mp4 (pass -k to keep)\n[VideoRemuxer] Not remuxing media file \"dl.mp4\"; already is in target format mp4\n",
+  "err": "WARNING: [generic] Falling back on generic information extractor\n",
+  "info": [
+   {
+    "format_id": "0+1"
+   },
+   [
+    {
+     "format_id": "0",
+     "fragments": [
+      {
+       "path": "num0-init.m4s"
+      },
+      {
+       "path": "num0-1.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "num0-2.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "num0-3.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "num0-4.m4s",
+       "duration": 0.5
+      }
+     ]
+    },
+    {
+     "format_id": "1",
+     "fragments": [
+      {
+       "path": "num1-init.m4s"
+      },
+      {
+       "path": "num1-1.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "num1-2.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "num1-3.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "num1-4.m4s",
+       "duration": 0.5
+      }
+     ]
+    }
+   ]
+  ]
+ },
+ "dashMid500": {
+  "code": 1,
+  "out": "[generic] Extracting URL: https://media.example/dash/num.mpd\n[generic] num: Downloading webpage\n[generic] num: Extracting information\n[info] num: Downloading 1 format(s): 0+1\n[info] Writing '[%(.{format_id,fragments})j,%(requested_formats.:.{format_id,fragments}|)j]' to: fragments.json\n[dashsegments] Total fragments: 5\n[download] Destination: dl.f0.mp4\n[download]  20.0% of ~   3.97KiB at      0.00B/s ETA Unknown (frag 0/5)\n[download]  10.0% of ~   7.94KiB at      0.00B/s ETA Unknown (frag 1/5)\n[download]  22.7% of ~  14.75KiB at      0.00B/s ETA Unknown (frag 2/5)\n[download] Got error: HTTP Error 500: Internal Server Error. Retrying (1/10)...\n[download] Got error: HTTP Error 500: Internal Server Error. Retrying (10/10)...\n[download] fragment not found; Skipping fragment 3 ...\n[download]  48.2% of ~   9.03KiB at   16.84KiB/s ETA Unknown (frag 2/5)\n[download]  43.4% of ~  12.47KiB at   16.84KiB/s ETA Unknown (frag 3/5)\n[download]  62.9% of ~  11.83KiB at   16.84KiB/s ETA Unknown (frag 4/5)\n[download] 100% of    7.44KiB in 00:00:00 at 77.59KiB/s\n[dashsegments] Total fragments: 5\n[download] Destination: dl.f1.m4a\n[download]  20.0% of ~   3.73KiB at      0.00B/s ETA Unknown (frag 0/5)\n[download]  10.0% of ~   7.46KiB at      0.00B/s ETA Unknown (frag 1/5)\n[download]  22.2% of ~  17.22KiB at      0.00B/s ETA Unknown (frag 2/5)\n[download]  38.8% of ~  21.61KiB at      0.00B/s ETA Unknown (frag 3/5)\n[download]  61.5% of ~  19.53KiB at      0.00B/s ETA Unknown (frag 4/5)\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 5 (1/10)...\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 5 (10/10)...\n[download] fragment not found; Skipping fragment 5 ...\n[download] 100% of   12.01KiB in 00:00:00 at 80.37KiB/s\n[Merger] Merging formats into \"dl.mp4\"\nDeleting original file dl.f1.m4a (pass -k to keep)\nDeleting original file dl.f0.mp4 (pass -k to keep)\n[VideoRemuxer] Not remuxing media file \"dl.mp4\"; already is in target format mp4\n",
+  "err": "WARNING: [generic] Falling back on generic information extractor\nERROR: \r[download] Got error: HTTP Error 500: Internal Server Error. Giving up after 10 retries\n",
+  "info": [
+   {
+    "format_id": "0+1"
+   },
+   [
+    {
+     "format_id": "0",
+     "fragments": [
+      {
+       "path": "num0-init.m4s"
+      },
+      {
+       "path": "num0-1.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "num0-2.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "num0-3.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "num0-4.m4s",
+       "duration": 0.5
+      }
+     ]
+    },
+    {
+     "format_id": "1",
+     "fragments": [
+      {
+       "path": "num1-init.m4s"
+      },
+      {
+       "path": "num1-1.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "num1-2.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "num1-3.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "num1-4.m4s",
+       "duration": 0.5
+      }
+     ]
+    }
+   ]
+  ]
+ },
+ "dashBothLast404": {
+  "code": 0,
+  "out": "[generic] Extracting URL: https://media.example/dash/full.mpd\n[generic] full: Downloading webpage\n[generic] full: Extracting information\n[info] full: Downloading 1 format(s): 0+1\n[info] Writing '[%(.{format_id,fragments})j,%(requested_formats.:.{format_id,fragments}|)j]' to: fragments.json\n[dashsegments] Total fragments: 5\n[download] Destination: dl.f0.mp4\n[download]  20.0% of ~   3.97KiB at      0.00B/s ETA Unknown (frag 0/5)\n[download]  10.0% of ~   7.94KiB at      0.00B/s ETA Unknown (frag 1/5)\n[download]  22.7% of ~  14.75KiB at      0.00B/s ETA Unknown (frag 2/5)\n[download]  43.1% of ~  12.81KiB at      0.00B/s ETA Unknown (frag 3/5)\n[download]  62.9% of ~  12.07KiB at      0.00B/s ETA Unknown (frag 4/5)\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 5 (1/10)...\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 5 (10/10)...\n[download] fragment not found; Skipping fragment 5 ...\n[download] 100% of    7.59KiB in 00:00:00 at 57.60KiB/s\n[dashsegments] Total fragments: 5\n[download] Destination: dl.f1.m4a\n[download]  20.0% of ~   3.73KiB at      0.00B/s ETA Unknown (frag 0/5)\n[download]  10.0% of ~   7.46KiB at      0.00B/s ETA Unknown (frag 1/5)\n[download]  22.2% of ~  17.22KiB at      0.00B/s ETA Unknown (frag 2/5)\n[download]  38.8% of ~  21.61KiB at      0.00B/s ETA Unknown (frag 3/5)\n[download]  59.5% of ~  21.50KiB at      0.00B/s ETA Unknown (frag 4/5)\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 5 (1/10)...\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 5 (10/10)...\n[download] fragment not found; Skipping fragment 5 ...\n[download] 100% of   12.80KiB in 00:00:00 at 105.46KiB/s\n[Merger] Merging formats into \"dl.mp4\"\nDeleting original file dl.f1.m4a (pass -k to keep)\nDeleting original file dl.f0.mp4 (pass -k to keep)\n[VideoRemuxer] Not remuxing media file \"dl.mp4\"; already is in target format mp4\n",
+  "err": "WARNING: [generic] Falling back on generic information extractor\n",
+  "info": [
+   {
+    "format_id": "0+1"
+   },
+   [
+    {
+     "format_id": "0",
+     "fragments": [
+      {
+       "path": "full0-init.m4s"
+      },
+      {
+       "path": "full0-1.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "full0-2.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "full0-3.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "full0-4.m4s",
+       "duration": 0.5
+      }
+     ]
+    },
+    {
+     "format_id": "1",
+     "fragments": [
+      {
+       "path": "full1-init.m4s"
+      },
+      {
+       "path": "full1-1.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "full1-2.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "full1-3.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "full1-4.m4s",
+       "duration": 0.5
+      }
+     ]
+    }
+   ]
+  ]
+ },
+ "dashAudioAll404": {
+  "code": 0,
+  "out": "[generic] Extracting URL: https://media.example/dash/full.mpd\n[generic] full: Downloading webpage\n[generic] full: Extracting information\n[info] full: Downloading 1 format(s): 0+1\n[info] Writing '[%(.{format_id,fragments})j,%(requested_formats.:.{format_id,fragments}|)j]' to: fragments.json\n[dashsegments] Total fragments: 5\n[download] Destination: dl.f0.mp4\n[download]  20.0% of ~   3.97KiB at      0.00B/s ETA Unknown (frag 0/5)\n[download]  10.0% of ~   7.94KiB at      0.00B/s ETA Unknown (frag 1/5)\n[download]  22.7% of ~  14.75KiB at      0.00B/s ETA Unknown (frag 2/5)\n[download]  43.1% of ~  12.81KiB at      0.00B/s ETA Unknown (frag 3/5)\n[download]  62.9% of ~  12.07KiB at      0.00B/s ETA Unknown (frag 4/5)\n[download]  82.6% of ~  11.64KiB at      0.00B/s ETA Unknown (frag 5/5)\n[download] 100% of    9.61KiB in 00:00:00 at 211.12KiB/s\n[dashsegments] Total fragments: 5\n[download] Destination: dl.f1.m4a\n[download]  20.0% of ~   3.73KiB at      0.00B/s ETA Unknown (frag 0/5)\n[download]  10.0% of ~   7.46KiB at      0.00B/s ETA Unknown (frag 1/5)\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 2 (1/10)...\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 2 (10/10)...\n[download] fragment not found; Skipping fragment 2 ...\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 3 (1/10)...\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 3 (10/10)...\n[download] fragment not found; Skipping fragment 3 ...\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 4 (1/10)...\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 4 (10/10)...\n[download] fragment not found; Skipping fragment 4 ...\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 5 (1/10)...\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 5 (10/10)...\n[download] fragment not found; Skipping fragment 5 ...\n[download] 100% of    764.00B in 00:00:00 at 1.73KiB/s\n[Merger] Merging formats into \"dl.mp4\"\nDeleting original file dl.f1.m4a (pass -k to keep)\nDeleting original file dl.f0.mp4 (pass -k to keep)\n[VideoRemuxer] Not remuxing media file \"dl.mp4\"; already is in target format mp4\n",
+  "err": "WARNING: [generic] Falling back on generic information extractor\n",
+  "info": [
+   {
+    "format_id": "0+1"
+   },
+   [
+    {
+     "format_id": "0",
+     "fragments": [
+      {
+       "path": "full0-init.m4s"
+      },
+      {
+       "path": "full0-1.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "full0-2.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "full0-3.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "full0-4.m4s",
+       "duration": 0.5
+      }
+     ]
+    },
+    {
+     "format_id": "1",
+     "fragments": [
+      {
+       "path": "full1-init.m4s"
+      },
+      {
+       "path": "full1-1.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "full1-2.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "full1-3.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "full1-4.m4s",
+       "duration": 0.5
+      }
+     ]
+    }
+   ]
+  ]
+ },
+ "dashLineLast404": {
+  "code": 0,
+  "out": "[generic] Extracting URL: https://media.example/dash/line.mpd\n[generic] line: Downloading webpage\n[generic] line: Extracting information\n[info] line: Downloading 1 format(s): 0+1\n[info] Writing '[%(.{format_id,fragments})j,%(requested_formats.:.{format_id,fragments}|)j]' to: fragments.json\n[dashsegments] Total fragments: 5\n[download] Destination: dl.f0.mp4\n[download]  20.0% of ~   3.97KiB at      0.00B/s ETA Unknown (frag 0/5)\n[download]  10.0% of ~   7.94KiB at      0.00B/s ETA Unknown (frag 1/5)\n[download]  22.7% of ~  14.75KiB at      0.00B/s ETA Unknown (frag 2/5)\n[download]  43.1% of ~  12.81KiB at      0.00B/s ETA Unknown (frag 3/5)\n[download]  62.9% of ~  12.07KiB at      0.00B/s ETA Unknown (frag 4/5)\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 5 (1/10)...\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 5 (10/10)...\n[download] fragment not found; Skipping fragment 5 ...\n[download] 100% of    7.59KiB in 00:00:00 at 61.10KiB/s\n[dashsegments] Total fragments: 6\n[download] Destination: dl.f1.m4a\n[download]  16.7% of ~   4.48KiB at      0.00B/s ETA Unknown (frag 0/6)\n[download]   8.3% of ~   8.95KiB at      0.00B/s ETA Unknown (frag 1/6)\n[download]  18.5% of ~  20.66KiB at      0.00B/s ETA Unknown (frag 2/6)\n[download]  32.4% of ~  25.93KiB at      0.00B/s ETA Unknown (frag 3/6)\n[download]  49.6% of ~  25.80KiB at      0.00B/s ETA Unknown (frag 4/6)\n[download]  65.9% of ~  26.40KiB at      0.00B/s ETA Unknown (frag 5/6)\n[download]  91.3% of ~  21.08KiB at  102.04KiB/s ETA Unknown (frag 6/6)\n[download] 100% of   19.24KiB in 00:00:00 at 319.11KiB/s\n[Merger] Merging formats into \"dl.mp4\"\nDeleting original file dl.f1.m4a (pass -k to keep)\nDeleting original file dl.f0.mp4 (pass -k to keep)\n[VideoRemuxer] Not remuxing media file \"dl.mp4\"; already is in target format mp4\n",
+  "err": "WARNING: [generic] Falling back on generic information extractor\n",
+  "info": [
+   {
+    "format_id": "0+1"
+   },
+   [
+    {
+     "format_id": "0",
+     "fragments": [
+      {
+       "path": "line0-init.m4s"
+      },
+      {
+       "path": "line0-1.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "line0-2.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "line0-3.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "line0-4.m4s",
+       "duration": 0.3
+      }
+     ]
+    },
+    {
+     "format_id": "1",
+     "fragments": [
+      {
+       "path": "line1-init.m4s"
+      },
+      {
+       "path": "line1-1.m4s",
+       "duration": 0.301859410430839
+      },
+      {
+       "path": "line1-2.m4s",
+       "duration": 0.5108390022675737
+      },
+      {
+       "path": "line1-3.m4s",
+       "duration": 0.4876190476190476
+      },
+      {
+       "path": "line1-4.m4s",
+       "duration": 0.5108390022675737
+      },
+      {
+       "path": "line1-5.m4s",
+       "duration": 0.18884353741496598
+      }
+     ]
+    }
+   ]
+  ]
+ },
+ "dashTimeLast404": {
+  "code": 0,
+  "out": "[generic] Extracting URL: https://media.example/dash/time.mpd\n[generic] time: Downloading webpage\n[generic] time: Extracting information\n[info] time: Downloading 1 format(s): 0\n[info] Writing '[%(.{format_id,fragments})j,%(requested_formats.:.{format_id,fragments}|)j]' to: fragments.json\n[dashsegments] Total fragments: 5\n[download] Destination: dl.mp4\n[download]  20.0% of ~   3.97KiB at      0.00B/s ETA Unknown (frag 0/5)\n[download]  10.0% of ~   7.94KiB at      0.00B/s ETA Unknown (frag 1/5)\n[download]  22.7% of ~  14.75KiB at      0.00B/s ETA Unknown (frag 2/5)\n[download]  43.1% of ~  12.81KiB at      0.00B/s ETA Unknown (frag 3/5)\n[download]  62.9% of ~  12.07KiB at      0.00B/s ETA Unknown (frag 4/5)\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 5 (1/10)...\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 5 (10/10)...\n[download] fragment not found; Skipping fragment 5 ...\n[download] 100% of    7.59KiB in 00:00:00 at 43.06KiB/s\n[FixupDuplicateMoov] Fixing duplicate MOOV atoms of \"dl.mp4\"\n[VideoRemuxer] Not remuxing media file \"dl.mp4\"; already is in target format mp4\n",
+  "err": "WARNING: [generic] Falling back on generic information extractor\n",
+  "info": [
+   {
+    "format_id": "0",
+    "fragments": [
+     {
+      "path": "time0-init.m4s"
+     },
+     {
+      "path": "time0-0.m4s",
+      "duration": 0.5
+     },
+     {
+      "path": "time0-5120.m4s",
+      "duration": 0.5
+     },
+     {
+      "path": "time0-10240.m4s",
+      "duration": 0.5
+     },
+     {
+      "path": "time0-15360.m4s",
+      "duration": 0.5
+     }
+    ]
+   },
+   []
+  ]
+ },
+ "dashEvenLast404": {
+  "code": 0,
+  "out": "[generic] Extracting URL: https://media.example/dash/even.mpd\n[generic] even: Downloading webpage\n[generic] even: Extracting information\n[info] even: Downloading 1 format(s): 0\n[info] Writing '[%(.{format_id,fragments})j,%(requested_formats.:.{format_id,fragments}|)j]' to: fragments.json\n[dashsegments] Total fragments: 5\n[download] Destination: dl.mp4\n[download]  20.0% of ~   3.97KiB at      0.00B/s ETA Unknown (frag 0/5)\n[download]  10.0% of ~   7.94KiB at      0.00B/s ETA Unknown (frag 1/5)\n[download]  22.7% of ~  14.75KiB at      0.00B/s ETA Unknown (frag 2/5)\n[download]  43.1% of ~  12.81KiB at      0.00B/s ETA Unknown (frag 3/5)\n[download]  62.9% of ~  12.07KiB at      0.00B/s ETA Unknown (frag 4/5)\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 5 (1/10)...\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 5 (10/10)...\n[download] fragment not found; Skipping fragment 5 ...\n[download] 100% of    7.59KiB in 00:00:00 at 56.63KiB/s\n[FixupDuplicateMoov] Fixing duplicate MOOV atoms of \"dl.mp4\"\n[VideoRemuxer] Not remuxing media file \"dl.mp4\"; already is in target format mp4\n",
+  "err": "WARNING: [generic] Falling back on generic information extractor\n",
+  "info": [
+   {
+    "format_id": "0",
+    "fragments": [
+     {
+      "path": "even0-init.m4s"
+     },
+     {
+      "path": "even0-1.m4s",
+      "duration": 0.5
+     },
+     {
+      "path": "even0-2.m4s",
+      "duration": 0.5
+     },
+     {
+      "path": "even0-3.m4s",
+      "duration": 0.5
+     },
+     {
+      "path": "even0-4.m4s",
+      "duration": 0.5
+     }
+    ]
+   },
+   []
+  ]
+ },
+ "dashTwoOk": {
+  "code": 0,
+  "out": "[generic] Extracting URL: https://media.example/dash/two.mpd\n[generic] two: Downloading webpage\n[generic] two: Extracting information\n[info] two: Downloading 1 format(s): 0+1\n[info] Writing '[%(.{format_id,fragments})j,%(requested_formats.:.{format_id,fragments}|)j]' to: fragments.json\n[dashsegments] Total fragments: 10\n[download] Destination: dl.f0.mp4\n[download]  10.0% of ~   7.94KiB at      0.00B/s ETA Unknown (frag 0/10)\n[download]   5.0% of ~  15.88KiB at      0.00B/s ETA Unknown (frag 1/10)\n[download]  11.3% of ~  29.50KiB at      0.00B/s ETA Unknown (frag 2/10)\n[download]  21.5% of ~  25.63KiB at      0.00B/s ETA Unknown (frag 3/10)\n[download]  31.4% of ~  24.14KiB at      0.00B/s ETA Unknown (frag 4/10)\n[download]  41.3% of ~  23.28KiB at      0.00B/s ETA Unknown (frag 5/10)\n[download]  55.7% of ~  18.67KiB at      0.00B/s ETA Unknown (frag 6/10)\n[download]  58.5% of ~  22.16KiB at      0.00B/s ETA Unknown (frag 7/10)\n[download]  70.0% of ~  21.63KiB at   80.05KiB/s ETA Unknown (frag 8/10)\n[download]  80.3% of ~  21.41KiB at   80.05KiB/s ETA Unknown (frag 9/10)\n[download]  90.5% of ~  21.25KiB at   80.05KiB/s ETA Unknown (frag 10/10)\n[download] 100% of   19.22KiB in 00:00:00 at 271.06KiB/s\n[dashsegments] Total fragments: 10\n[download] Destination: dl.f1.m4a\n[download]  10.0% of ~   7.46KiB at      0.00B/s ETA Unknown (frag 0/10)\n[download]   5.0% of ~  14.92KiB at      0.00B/s ETA Unknown (frag 1/10)\n[download]  11.1% of ~  34.43KiB at      0.00B/s ETA Unknown (frag 2/10)\n[download]  19.4% of ~  43.22KiB at      0.00B/s ETA Unknown (frag 3/10)\n[download]  30.7% of ~  39.07KiB at      0.00B/s ETA Unknown (frag 4/10)\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 5 (1/10)...\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 5 (10/10)...\n[download] fragment not found; Skipping fragment 5 ...\n[download]  50.0% of ~  25.51KiB at   22.91KiB/s ETA Unknown (frag 4/10)\n[download]  47.2% of ~  27.00KiB at   22.91KiB/s ETA Unknown (frag 5/10)\n[download]  50.3% of ~  31.49KiB at   22.91KiB/s ETA Unknown (frag 6/10)\n[download]  57.2% of ~  35.68KiB at   22.91KiB/s ETA Unknown (frag 7/10)\n[download]  69.5% of ~  34.54KiB at   22.91KiB/s ETA Unknown (frag 8/10)\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 10 (1/10)...\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 10 (10/10)...\n[download] fragment not found; Skipping fragment 10 ...\n[download] 100% of   24.02KiB in 00:00:00 at 90.62KiB/s\n[Merger] Merging formats into \"dl.mp4\"\nDeleting original file dl.f1.m4a (pass -k to keep)\nDeleting original file dl.f0.mp4 (pass -k to keep)\n[VideoRemuxer] Not remuxing media file \"dl.mp4\"; already is in target format mp4\n",
+  "err": "WARNING: [generic] Falling back on generic information extractor\n",
+  "info": [
+   {
+    "format_id": "0+1"
+   },
+   [
+    {
+     "format_id": "0",
+     "fragments": [
+      {
+       "path": "two.p1.0-init.m4s"
+      },
+      {
+       "path": "two.p1.0-1.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p1.0-2.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p1.0-3.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p1.0-4.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p2.0-init.m4s"
+      },
+      {
+       "path": "two.p2.0-1.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p2.0-2.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p2.0-3.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p2.0-4.m4s",
+       "duration": 0.5
+      }
+     ]
+    },
+    {
+     "format_id": "1",
+     "fragments": [
+      {
+       "path": "two.p1.1-init.m4s"
+      },
+      {
+       "path": "two.p1.1-1.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p1.1-2.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p1.1-3.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p1.1-4.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p2.1-init.m4s"
+      },
+      {
+       "path": "two.p2.1-1.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p2.1-2.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p2.1-3.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p2.1-4.m4s",
+       "duration": 0.5
+      }
+     ]
+    }
+   ]
+  ]
+ },
+ "dashTwoMid404": {
+  "code": 0,
+  "out": "[generic] Extracting URL: https://media.example/dash/two.mpd\n[generic] two: Downloading webpage\n[generic] two: Extracting information\n[info] two: Downloading 1 format(s): 0+1\n[info] Writing '[%(.{format_id,fragments})j,%(requested_formats.:.{format_id,fragments}|)j]' to: fragments.json\n[dashsegments] Total fragments: 10\n[download] Destination: dl.f0.mp4\n[download]  10.0% of ~   7.94KiB at      0.00B/s ETA Unknown (frag 0/10)\n[download]   5.0% of ~  15.88KiB at      0.00B/s ETA Unknown (frag 1/10)\n[download]  11.3% of ~  29.50KiB at      0.00B/s ETA Unknown (frag 2/10)\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 3 (1/10)...\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 3 (10/10)...\n[download] fragment not found; Skipping fragment 3 ...\n[download]  24.1% of ~  18.05KiB at    9.78KiB/s ETA Unknown (frag 2/10)\n[download]  21.7% of ~  24.94KiB at    9.78KiB/s ETA Unknown (frag 3/10)\n[download]  31.4% of ~  23.67KiB at    9.78KiB/s ETA Unknown (frag 4/10)\n[download]  45.6% of ~  18.06KiB at    9.78KiB/s ETA Unknown (frag 5/10)\n[download]  48.5% of ~  22.23KiB at    9.78KiB/s ETA Unknown (frag 6/10)\n[download]  60.0% of ~  21.61KiB at    9.78KiB/s ETA Unknown (frag 7/10)\n[download]  70.3% of ~  21.37KiB at    9.78KiB/s ETA Unknown (frag 8/10)\n[download]  80.4% of ~  21.20KiB at    9.78KiB/s ETA Unknown (frag 9/10)\n[download] 100% of   17.05KiB in 00:00:00 at 97.28KiB/s\n[dashsegments] Total fragments: 10\n[download] Destination: dl.f1.m4a\n[download]  10.0% of ~   7.46KiB at      0.00B/s ETA Unknown (frag 0/10)\n[download]   5.0% of ~  14.92KiB at      0.00B/s ETA Unknown (frag 1/10)\n[download]  11.1% of ~  34.43KiB at      0.00B/s ETA Unknown (frag 2/10)\n[download]  19.4% of ~  43.22KiB at      0.00B/s ETA Unknown (frag 3/10)\n[download]  30.7% of ~  39.07KiB at      0.00B/s ETA Unknown (frag 4/10)\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 5 (1/10)...\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 5 (10/10)...\n[download] fragment not found; Skipping fragment 5 ...\n[download]  50.0% of ~  25.51KiB at   25.89KiB/s ETA Unknown (frag 4/10)\n[download]  47.2% of ~  27.00KiB at   25.89KiB/s ETA Unknown (frag 5/10)\n[download]  50.3% of ~  31.49KiB at   25.89KiB/s ETA Unknown (frag 6/10)\n[download]  57.2% of ~  35.68KiB at   25.89KiB/s ETA Unknown (frag 7/10)\n[download]  69.5% of ~  34.54KiB at   25.89KiB/s ETA Unknown (frag 8/10)\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 10 (1/10)...\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 10 (10/10)...\n[download] fragment not found; Skipping fragment 10 ...\n[download] 100% of   24.02KiB in 00:00:00 at 83.13KiB/s\n[Merger] Merging formats into \"dl.mp4\"\nDeleting original file dl.f1.m4a (pass -k to keep)\nDeleting original file dl.f0.mp4 (pass -k to keep)\n[VideoRemuxer] Not remuxing media file \"dl.mp4\"; already is in target format mp4\n",
+  "err": "WARNING: [generic] Falling back on generic information extractor\n",
+  "info": [
+   {
+    "format_id": "0+1"
+   },
+   [
+    {
+     "format_id": "0",
+     "fragments": [
+      {
+       "path": "two.p1.0-init.m4s"
+      },
+      {
+       "path": "two.p1.0-1.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p1.0-2.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p1.0-3.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p1.0-4.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p2.0-init.m4s"
+      },
+      {
+       "path": "two.p2.0-1.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p2.0-2.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p2.0-3.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p2.0-4.m4s",
+       "duration": 0.5
+      }
+     ]
+    },
+    {
+     "format_id": "1",
+     "fragments": [
+      {
+       "path": "two.p1.1-init.m4s"
+      },
+      {
+       "path": "two.p1.1-1.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p1.1-2.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p1.1-3.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p1.1-4.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p2.1-init.m4s"
+      },
+      {
+       "path": "two.p2.1-1.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p2.1-2.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p2.1-3.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p2.1-4.m4s",
+       "duration": 0.5
+      }
+     ]
+    }
+   ]
+  ]
+ },
+ "dashTwoFirst404": {
+  "code": 0,
+  "out": "[generic] Extracting URL: https://media.example/dash/two.mpd\n[generic] two: Downloading webpage\n[generic] two: Extracting information\n[info] two: Downloading 1 format(s): 0+1\n[info] Writing '[%(.{format_id,fragments})j,%(requested_formats.:.{format_id,fragments}|)j]' to: fragments.json\n[dashsegments] Total fragments: 10\n[download] Destination: dl.f0.mp4\n[download]  10.0% of ~   7.94KiB at      0.00B/s ETA Unknown (frag 0/10)\n[download]   5.0% of ~  15.88KiB at      0.00B/s ETA Unknown (frag 1/10)\n[download]  11.3% of ~  29.50KiB at      0.00B/s ETA Unknown (frag 2/10)\n[download]  21.5% of ~  25.63KiB at      0.00B/s ETA Unknown (frag 3/10)\n[download]  31.4% of ~  24.14KiB at      0.00B/s ETA Unknown (frag 4/10)\n[download]  41.3% of ~  23.28KiB at      0.00B/s ETA Unknown (frag 5/10)\n[download]  55.7% of ~  18.67KiB at      0.00B/s ETA Unknown (frag 6/10)\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 7 (1/10)...\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 7 (10/10)...\n[download] fragment not found; Skipping fragment 7 ...\n[download]  63.5% of ~  17.97KiB at   21.86KiB/s ETA Unknown (frag 6/10)\n[download]  59.7% of ~  21.07KiB at   21.86KiB/s ETA Unknown (frag 7/10)\n[download]  70.1% of ~  20.89KiB at   21.86KiB/s ETA Unknown (frag 8/10)\n[download]  80.2% of ~  20.78KiB at   21.86KiB/s ETA Unknown (frag 9/10)\n[download] 100% of   16.67KiB in 00:00:00 at 94.02KiB/s\n[dashsegments] Total fragments: 10\n[download] Destination: dl.f1.m4a\n[download]  10.0% of ~   7.46KiB at      0.00B/s ETA Unknown (frag 0/10)\n[download]   5.0% of ~  14.92KiB at      0.00B/s ETA Unknown (frag 1/10)\n[download]  11.1% of ~  34.43KiB at      0.00B/s ETA Unknown (frag 2/10)\n[download]  19.4% of ~  43.22KiB at      0.00B/s ETA Unknown (frag 3/10)\n[download]  30.7% of ~  39.07KiB at      0.00B/s ETA Unknown (frag 4/10)\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 5 (1/10)...\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 5 (10/10)...\n[download] fragment not found; Skipping fragment 5 ...\n[download]  50.0% of ~  25.51KiB at   23.68KiB/s ETA Unknown (frag 4/10)\n[download]  47.2% of ~  27.00KiB at   23.68KiB/s ETA Unknown (frag 5/10)\n[download]  50.3% of ~  31.49KiB at   23.68KiB/s ETA Unknown (frag 6/10)\n[download]  57.2% of ~  35.68KiB at   23.68KiB/s ETA Unknown (frag 7/10)\n[download]  69.5% of ~  34.54KiB at   23.68KiB/s ETA Unknown (frag 8/10)\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 10 (1/10)...\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 10 (10/10)...\n[download] fragment not found; Skipping fragment 10 ...\n[download] 100% of   24.02KiB in 00:00:00 at 72.04KiB/s\n[Merger] Merging formats into \"dl.mp4\"\nDeleting original file dl.f1.m4a (pass -k to keep)\nDeleting original file dl.f0.mp4 (pass -k to keep)\n[VideoRemuxer] Not remuxing media file \"dl.mp4\"; already is in target format mp4\n",
+  "err": "WARNING: [generic] Falling back on generic information extractor\n",
+  "info": [
+   {
+    "format_id": "0+1"
+   },
+   [
+    {
+     "format_id": "0",
+     "fragments": [
+      {
+       "path": "two.p1.0-init.m4s"
+      },
+      {
+       "path": "two.p1.0-1.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p1.0-2.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p1.0-3.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p1.0-4.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p2.0-init.m4s"
+      },
+      {
+       "path": "two.p2.0-1.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p2.0-2.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p2.0-3.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p2.0-4.m4s",
+       "duration": 0.5
+      }
+     ]
+    },
+    {
+     "format_id": "1",
+     "fragments": [
+      {
+       "path": "two.p1.1-init.m4s"
+      },
+      {
+       "path": "two.p1.1-1.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p1.1-2.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p1.1-3.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p1.1-4.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p2.1-init.m4s"
+      },
+      {
+       "path": "two.p2.1-1.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p2.1-2.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p2.1-3.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p2.1-4.m4s",
+       "duration": 0.5
+      }
+     ]
+    }
+   ]
+  ]
+ },
+ "dashTwoLast403": {
+  "code": 0,
+  "out": "[generic] Extracting URL: https://media.example/dash/two.mpd\n[generic] two: Downloading webpage\n[generic] two: Extracting information\n[info] two: Downloading 1 format(s): 0+1\n[info] Writing '[%(.{format_id,fragments})j,%(requested_formats.:.{format_id,fragments}|)j]' to: fragments.json\n[dashsegments] Total fragments: 10\n[download] Destination: dl.f0.mp4\n[download]  10.0% of ~   7.94KiB at      0.00B/s ETA Unknown (frag 0/10)\n[download]   5.0% of ~  15.88KiB at      0.00B/s ETA Unknown (frag 1/10)\n[download]  11.3% of ~  29.50KiB at      0.00B/s ETA Unknown (frag 2/10)\n[download]  21.5% of ~  25.63KiB at      0.00B/s ETA Unknown (frag 3/10)\n[download]  31.4% of ~  24.14KiB at      0.00B/s ETA Unknown (frag 4/10)\n[download] Got error: HTTP Error 403: Forbidden. Retrying fragment 5 (1/10)...\n[download] Got error: HTTP Error 403: Forbidden. Retrying fragment 5 (10/10)...\n[download] fragment not found; Skipping fragment 5 ...\n[download]  50.0% of ~  16.76KiB at   15.82KiB/s ETA Unknown (frag 4/10)\n[download]  45.7% of ~  18.35KiB at   15.82KiB/s ETA Unknown (frag 5/10)\n[download]  48.6% of ~  22.48KiB at   15.82KiB/s ETA Unknown (frag 6/10)\n[download]  60.1% of ~  21.82KiB at   15.82KiB/s ETA Unknown (frag 7/10)\n[download]  70.4% of ~  21.55KiB at   15.82KiB/s ETA Unknown (frag 8/10)\n[download]  80.5% of ~  21.36KiB at   15.82KiB/s ETA Unknown (frag 9/10)\n[download] 100% of   17.20KiB in 00:00:00 at 88.61KiB/s\n[dashsegments] Total fragments: 10\n[download] Destination: dl.f1.m4a\n[download]  10.0% of ~   7.46KiB at      0.00B/s ETA Unknown (frag 0/10)\n[download]   5.0% of ~  14.92KiB at      0.00B/s ETA Unknown (frag 1/10)\n[download]  11.1% of ~  34.43KiB at      0.00B/s ETA Unknown (frag 2/10)\n[download]  19.4% of ~  43.22KiB at      0.00B/s ETA Unknown (frag 3/10)\n[download]  30.7% of ~  39.07KiB at      0.00B/s ETA Unknown (frag 4/10)\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 5 (1/10)...\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 5 (10/10)...\n[download] fragment not found; Skipping fragment 5 ...\n[download]  50.0% of ~  25.51KiB at   25.04KiB/s ETA Unknown (frag 4/10)\n[download]  47.2% of ~  27.00KiB at   25.04KiB/s ETA Unknown (frag 5/10)\n[download]  50.3% of ~  31.49KiB at   25.04KiB/s ETA Unknown (frag 6/10)\n[download]  57.2% of ~  35.68KiB at   25.04KiB/s ETA Unknown (frag 7/10)\n[download]  69.5% of ~  34.54KiB at   25.04KiB/s ETA Unknown (frag 8/10)\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 10 (1/10)...\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 10 (10/10)...\n[download] fragment not found; Skipping fragment 10 ...\n[download] 100% of   24.02KiB in 00:00:00 at 81.39KiB/s\n[Merger] Merging formats into \"dl.mp4\"\nDeleting original file dl.f1.m4a (pass -k to keep)\nDeleting original file dl.f0.mp4 (pass -k to keep)\n[VideoRemuxer] Not remuxing media file \"dl.mp4\"; already is in target format mp4\n",
+  "err": "WARNING: [generic] Falling back on generic information extractor\n",
+  "info": [
+   {
+    "format_id": "0+1"
+   },
+   [
+    {
+     "format_id": "0",
+     "fragments": [
+      {
+       "path": "two.p1.0-init.m4s"
+      },
+      {
+       "path": "two.p1.0-1.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p1.0-2.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p1.0-3.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p1.0-4.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p2.0-init.m4s"
+      },
+      {
+       "path": "two.p2.0-1.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p2.0-2.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p2.0-3.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p2.0-4.m4s",
+       "duration": 0.5
+      }
+     ]
+    },
+    {
+     "format_id": "1",
+     "fragments": [
+      {
+       "path": "two.p1.1-init.m4s"
+      },
+      {
+       "path": "two.p1.1-1.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p1.1-2.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p1.1-3.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p1.1-4.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p2.1-init.m4s"
+      },
+      {
+       "path": "two.p2.1-1.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p2.1-2.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p2.1-3.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "two.p2.1-4.m4s",
+       "duration": 0.5
+      }
+     ]
+    }
+   ]
+  ]
+ },
+ "dashThreeLast404": {
+  "code": 0,
+  "out": "[generic] Extracting URL: https://media.example/dash/three.mpd\n[generic] three: Downloading webpage\n[generic] three: Extracting information\n[info] three: Downloading 1 format(s): 0+1\n[info] Writing '[%(.{format_id,fragments})j,%(requested_formats.:.{format_id,fragments}|)j]' to: fragments.json\n[dashsegments] Total fragments: 15\n[download] Destination: dl.f0.mp4\n[download]   6.7% of ~  11.91KiB at      0.00B/s ETA Unknown (frag 0/15)\n[download]   3.3% of ~  23.82KiB at      0.00B/s ETA Unknown (frag 1/15)\n[download]   7.6% of ~  44.25KiB at      0.00B/s ETA Unknown (frag 2/15)\n[download]  14.4% of ~  38.44KiB at      0.00B/s ETA Unknown (frag 3/15)\n[download]  21.0% of ~  36.20KiB at      0.00B/s ETA Unknown (frag 4/15)\n[download]  27.5% of ~  34.92KiB at      0.00B/s ETA Unknown (frag 5/15)\n[download]  37.2% of ~  28.00KiB at      0.00B/s ETA Unknown (frag 6/15)\n[download]  39.0% of ~  33.24KiB at      0.00B/s ETA Unknown (frag 7/15)\n[download]  46.6% of ~  32.44KiB at   89.41KiB/s ETA Unknown (frag 8/15)\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 9 (1/10)...\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 9 (10/10)...\n[download] fragment not found; Skipping fragment 9 ...\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 10 (1/10)...\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 10 (10/10)...\n[download] fragment not found; Skipping fragment 10 ...\n[download]  60.0% of ~  26.54KiB at   85.86KiB/s ETA Unknown (frag 8/15)\n[download]  57.2% of ~  27.86KiB at   85.86KiB/s ETA Unknown (frag 9/15)\n[download]  58.6% of ~  31.54KiB at   85.86KiB/s ETA Unknown (frag 10/15)\n[download]  66.4% of ~  31.12KiB at   85.86KiB/s ETA Unknown (frag 11/15)\n[download]  73.3% of ~  30.98KiB at   85.86KiB/s ETA Unknown (frag 12/15)\n[download]  80.1% of ~  30.89KiB at   85.86KiB/s ETA Unknown (frag 13/15)\n[download] 100% of   24.74KiB in 00:00:00 at 104.80KiB/s\n[dashsegments] Total fragments: 15\n[download] Destination: dl.f1.m4a\n[download]   6.7% of ~  11.19KiB at      0.00B/s ETA Unknown (frag 0/15)\n[download]   3.3% of ~  22.38KiB at      0.00B/s ETA Unknown (frag 1/15)\n[download]   7.4% of ~  51.65KiB at      0.00B/s ETA Unknown (frag 2/15)\n[download]  12.9% of ~  64.82KiB at      0.00B/s ETA Unknown (frag 3/15)\n[download]  19.8% of ~  64.51KiB at      0.00B/s ETA Unknown (frag 4/15)\n[download]  25.1% of ~  75.71KiB at      0.00B/s ETA Unknown (frag 5/15)\n[download]  38.5% of ~  51.27KiB at      0.00B/s ETA Unknown (frag 6/15)\n[download]  41.1% of ~  55.51KiB at  117.12KiB/s ETA Unknown (frag 7/15)\n[download]  45.7% of ~  59.97KiB at  117.12KiB/s ETA Unknown (frag 8/15)\n[download]  52.7% of ~  60.37KiB at  117.12KiB/s ETA Unknown (frag 9/15)\n[download]  57.3% of ~  66.38KiB at  117.12KiB/s ETA Unknown (frag 10/15)\n[download]  71.9% of ~  53.90KiB at  117.12KiB/s ETA Unknown (frag 11/15)\n[download]  74.5% of ~  56.15KiB at  117.12KiB/s ETA Unknown (frag 12/15)\n[download]  78.9% of ~  58.84KiB at  117.12KiB/s ETA Unknown (frag 13/15)\n[download]  85.9% of ~  59.18KiB at  218.38KiB/s ETA Unknown (frag 14/15)\n[download]  90.2% of ~  63.27KiB at  218.38KiB/s ETA Unknown (frag 15/15)\n[download] 100% of   57.05KiB in 00:00:00 at 494.26KiB/s\n[Merger] Merging formats into \"dl.mp4\"\nDeleting original file dl.f1.m4a (pass -k to keep)\nDeleting original file dl.f0.mp4 (pass -k to keep)\n[VideoRemuxer] Not remuxing media file \"dl.mp4\"; already is in target format mp4\n",
+  "err": "WARNING: [generic] Falling back on generic information extractor\n",
+  "info": [
+   {
+    "format_id": "0+1"
+   },
+   [
+    {
+     "format_id": "0",
+     "fragments": [
+      {
+       "path": "three.p1.0-init.m4s"
+      },
+      {
+       "path": "three.p1.0-1.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "three.p1.0-2.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "three.p1.0-3.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "three.p1.0-4.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "three.p2.0-init.m4s"
+      },
+      {
+       "path": "three.p2.0-1.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "three.p2.0-2.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "three.p2.0-3.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "three.p2.0-4.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "three.p3.0-init.m4s"
+      },
+      {
+       "path": "three.p3.0-1.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "three.p3.0-2.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "three.p3.0-3.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "three.p3.0-4.m4s",
+       "duration": 0.5
+      }
+     ]
+    },
+    {
+     "format_id": "1",
+     "fragments": [
+      {
+       "path": "three.p1.1-init.m4s"
+      },
+      {
+       "path": "three.p1.1-1.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "three.p1.1-2.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "three.p1.1-3.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "three.p1.1-4.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "three.p2.1-init.m4s"
+      },
+      {
+       "path": "three.p2.1-1.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "three.p2.1-2.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "three.p2.1-3.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "three.p2.1-4.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "three.p3.1-init.m4s"
+      },
+      {
+       "path": "three.p3.1-1.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "three.p3.1-2.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "three.p3.1-3.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "three.p3.1-4.m4s",
+       "duration": 0.5
+      }
+     ]
+    }
+   ]
+  ]
+ },
+ "dashLinesLast404": {
+  "code": 0,
+  "out": "[generic] Extracting URL: https://media.example/dash/lines.mpd\n[generic] lines: Downloading webpage\n[generic] lines: Extracting information\n[info] lines: Downloading 1 format(s): 0+1\n[info] Writing '[%(.{format_id,fragments})j,%(requested_formats.:.{format_id,fragments}|)j]' to: fragments.json\n[dashsegments] Total fragments: 10\n[download] Destination: dl.f0.mp4\n[download]  10.0% of ~   7.94KiB at      0.00B/s ETA Unknown (frag 0/10)\n[download]   5.0% of ~  15.88KiB at      0.00B/s ETA Unknown (frag 1/10)\n[download]  11.3% of ~  29.50KiB at      0.00B/s ETA Unknown (frag 2/10)\n[download]  21.5% of ~  25.63KiB at      0.00B/s ETA Unknown (frag 3/10)\n[download]  31.4% of ~  24.14KiB at      0.00B/s ETA Unknown (frag 4/10)\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 5 (1/10)...\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 5 (10/10)...\n[download] fragment not found; Skipping fragment 5 ...\n[download]  50.0% of ~  16.76KiB at   19.59KiB/s ETA Unknown (frag 4/10)\n[download]  45.7% of ~  18.35KiB at   19.59KiB/s ETA Unknown (frag 5/10)\n[download]  48.6% of ~  22.48KiB at   19.59KiB/s ETA Unknown (frag 6/10)\n[download]  60.1% of ~  21.82KiB at   19.59KiB/s ETA Unknown (frag 7/10)\n[download]  70.4% of ~  21.55KiB at   19.59KiB/s ETA Unknown (frag 8/10)\n[download]  81.5% of ~  20.81KiB at   19.59KiB/s ETA Unknown (frag 9/10)\n[download] 100% of   16.95KiB in 00:00:00 at 103.39KiB/s\n[dashsegments] Total fragments: 12\n[download] Destination: dl.f1.m4a\n[download]   8.3% of ~   8.95KiB at      0.00B/s ETA Unknown (frag 0/12)\n[download]   4.2% of ~  17.91KiB at      0.00B/s ETA Unknown (frag 1/12)\n[download]   9.2% of ~  41.32KiB at      0.00B/s ETA Unknown (frag 2/12)\n[download]  16.2% of ~  51.86KiB at      0.00B/s ETA Unknown (frag 3/12)\n[download]  24.8% of ~  51.61KiB at      0.00B/s ETA Unknown (frag 4/12)\n[download]  33.0% of ~  52.80KiB at      0.00B/s ETA Unknown (frag 5/12)\n[download]  45.6% of ~  42.16KiB at      0.00B/s ETA Unknown (frag 6/12)\n[download]  56.2% of ~  35.54KiB at      0.00B/s ETA Unknown (frag 7/12)\n[download]  58.8% of ~  39.19KiB at  117.51KiB/s ETA Unknown (frag 8/12)\n[download]  64.3% of ~  42.94KiB at  117.51KiB/s ETA Unknown (frag 9/12)\n[download]  73.3% of ~  43.73KiB at  117.51KiB/s ETA Unknown (frag 10/12)\n[download]  81.4% of ~  44.99KiB at  117.51KiB/s ETA Unknown (frag 11/12)\n[download]  95.4% of ~  40.32KiB at  117.51KiB/s ETA Unknown (frag 12/12)\n[download] 100% of   38.48KiB in 00:00:00 at 442.66KiB/s\n[Merger] Merging formats into \"dl.mp4\"\nDeleting original file dl.f1.m4a (pass -k to keep)\nDeleting original file dl.f0.mp4 (pass -k to keep)\n[VideoRemuxer] Not remuxing media file \"dl.mp4\"; already is in target format mp4\n",
+  "err": "WARNING: [generic] Falling back on generic information extractor\n",
+  "info": [
+   {
+    "format_id": "0+1"
+   },
+   [
+    {
+     "format_id": "0",
+     "fragments": [
+      {
+       "path": "lines.p1.0-init.m4s"
+      },
+      {
+       "path": "lines.p1.0-1.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "lines.p1.0-2.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "lines.p1.0-3.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "lines.p1.0-4.m4s",
+       "duration": 0.3
+      },
+      {
+       "path": "lines.p2.0-init.m4s"
+      },
+      {
+       "path": "lines.p2.0-1.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "lines.p2.0-2.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "lines.p2.0-3.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "lines.p2.0-4.m4s",
+       "duration": 0.3
+      }
+     ]
+    },
+    {
+     "format_id": "1",
+     "fragments": [
+      {
+       "path": "lines.p1.1-init.m4s"
+      },
+      {
+       "path": "lines.p1.1-1.m4s",
+       "duration": 0.301859410430839
+      },
+      {
+       "path": "lines.p1.1-2.m4s",
+       "duration": 0.5108390022675737
+      },
+      {
+       "path": "lines.p1.1-3.m4s",
+       "duration": 0.4876190476190476
+      },
+      {
+       "path": "lines.p1.1-4.m4s",
+       "duration": 0.5108390022675737
+      },
+      {
+       "path": "lines.p1.1-5.m4s",
+       "duration": 0.18884353741496598
+      },
+      {
+       "path": "lines.p2.1-init.m4s"
+      },
+      {
+       "path": "lines.p2.1-1.m4s",
+       "duration": 0.301859410430839
+      },
+      {
+       "path": "lines.p2.1-2.m4s",
+       "duration": 0.5108390022675737
+      },
+      {
+       "path": "lines.p2.1-3.m4s",
+       "duration": 0.4876190476190476
+      },
+      {
+       "path": "lines.p2.1-4.m4s",
+       "duration": 0.5108390022675737
+      },
+      {
+       "path": "lines.p2.1-5.m4s",
+       "duration": 0.18884353741496598
+      }
+     ]
+    }
+   ]
+  ]
+ },
+ "dashMixOk": {
+  "code": 0,
+  "out": "[generic] Extracting URL: https://media.example/dash/mix.mpd\n[generic] mix: Downloading webpage\n[generic] mix: Extracting information\n[info] mix: Downloading 1 format(s): 0+1\n[info] Writing '[%(.{format_id,fragments})j,%(requested_formats.:.{format_id,fragments}|)j]' to: fragments.json\n[dashsegments] Total fragments: 10\n[download] Destination: dl.f0.mp4\n[download]  10.0% of ~   7.94KiB at      0.00B/s ETA Unknown (frag 0/10)\n[download]   5.0% of ~  15.88KiB at      0.00B/s ETA Unknown (frag 1/10)\n[download]  11.3% of ~  29.50KiB at      0.00B/s ETA Unknown (frag 2/10)\n[download]  21.5% of ~  25.63KiB at      0.00B/s ETA Unknown (frag 3/10)\n[download]  31.4% of ~  24.14KiB at      0.00B/s ETA Unknown (frag 4/10)\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 5 (1/10)...\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 5 (10/10)...\n[download] fragment not found; Skipping fragment 5 ...\n[download]  50.0% of ~  16.76KiB at   23.72KiB/s ETA Unknown (frag 4/10)\n[download]  45.7% of ~  18.35KiB at   23.72KiB/s ETA Unknown (frag 5/10)\n[download]  48.6% of ~  22.48KiB at   23.72KiB/s ETA Unknown (frag 6/10)\n[download]  60.1% of ~  21.82KiB at   23.72KiB/s ETA Unknown (frag 7/10)\n[download]  70.4% of ~  21.55KiB at   23.72KiB/s ETA Unknown (frag 8/10)\n[download]  81.5% of ~  20.81KiB at   23.72KiB/s ETA Unknown (frag 9/10)\n[download] 100% of   16.95KiB in 00:00:00 at 120.21KiB/s\n[dashsegments] Total fragments: 11\n[download] Destination: dl.f1.m4a\n[download]   9.1% of ~   8.21KiB at      0.00B/s ETA Unknown (frag 0/11)\n[download]   4.5% of ~  16.41KiB at      0.00B/s ETA Unknown (frag 1/11)\n[download]  10.1% of ~  37.88KiB at      0.00B/s ETA Unknown (frag 2/11)\n[download]  17.7% of ~  47.54KiB at      0.00B/s ETA Unknown (frag 3/11)\n[download]  27.9% of ~  42.97KiB at      0.00B/s ETA Unknown (frag 4/11)\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 5 (1/10)...\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 5 (10/10)...\n[download] fragment not found; Skipping fragment 5 ...\n[download]  45.5% of ~  28.06KiB at   27.14KiB/s ETA Unknown (frag 4/11)\n[download]  42.9% of ~  29.70KiB at   27.14KiB/s ETA Unknown (frag 5/11)\n[download]  45.7% of ~  34.64KiB at   27.14KiB/s ETA Unknown (frag 6/11)\n[download]  52.0% of ~  39.24KiB at   27.14KiB/s ETA Unknown (frag 7/11)\n[download]  61.8% of ~  40.17KiB at   27.14KiB/s ETA Unknown (frag 8/11)\n[download]  70.7% of ~  41.57KiB at   27.14KiB/s ETA Unknown (frag 9/11)\n[download]  85.8% of ~  36.40KiB at   27.14KiB/s ETA Unknown (frag 10/11)\n[download] 100% of   31.25KiB in 00:00:00 at 176.85KiB/s\n[Merger] Merging formats into \"dl.mp4\"\nDeleting original file dl.f1.m4a (pass -k to keep)\nDeleting original file dl.f0.mp4 (pass -k to keep)\n[VideoRemuxer] Not remuxing media file \"dl.mp4\"; already is in target format mp4\n",
+  "err": "WARNING: [generic] Falling back on generic information extractor\n",
+  "info": [
+   {
+    "format_id": "0+1"
+   },
+   [
+    {
+     "format_id": "0",
+     "fragments": [
+      {
+       "path": "mix.p1.0-init.m4s"
+      },
+      {
+       "path": "mix.p1.0-1.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "mix.p1.0-2.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "mix.p1.0-3.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "mix.p1.0-4.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "mix.p2.0-init.m4s"
+      },
+      {
+       "path": "mix.p2.0-1.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "mix.p2.0-2.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "mix.p2.0-3.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "mix.p2.0-4.m4s",
+       "duration": 0.3
+      }
+     ]
+    },
+    {
+     "format_id": "1",
+     "fragments": [
+      {
+       "path": "mix.p1.1-init.m4s"
+      },
+      {
+       "path": "mix.p1.1-1.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "mix.p1.1-2.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "mix.p1.1-3.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "mix.p1.1-4.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "mix.p2.1-init.m4s"
+      },
+      {
+       "path": "mix.p2.1-1.m4s",
+       "duration": 0.301859410430839
+      },
+      {
+       "path": "mix.p2.1-2.m4s",
+       "duration": 0.5108390022675737
+      },
+      {
+       "path": "mix.p2.1-3.m4s",
+       "duration": 0.4876190476190476
+      },
+      {
+       "path": "mix.p2.1-4.m4s",
+       "duration": 0.5108390022675737
+      },
+      {
+       "path": "mix.p2.1-5.m4s",
+       "duration": 0.18884353741496598
+      }
+     ]
+    }
+   ]
+  ]
+ },
+ "dashMixLast404": {
+  "code": 0,
+  "out": "[generic] Extracting URL: https://media.example/dash/mix.mpd\n[generic] mix: Downloading webpage\n[generic] mix: Extracting information\n[info] mix: Downloading 1 format(s): 0+1\n[info] Writing '[%(.{format_id,fragments})j,%(requested_formats.:.{format_id,fragments}|)j]' to: fragments.json\n[dashsegments] Total fragments: 10\n[download] Destination: dl.f0.mp4\n[download]  10.0% of ~   7.94KiB at      0.00B/s ETA Unknown (frag 0/10)\n[download]   5.0% of ~  15.88KiB at      0.00B/s ETA Unknown (frag 1/10)\n[download]  11.3% of ~  29.50KiB at      0.00B/s ETA Unknown (frag 2/10)\n[download]  21.5% of ~  25.63KiB at      0.00B/s ETA Unknown (frag 3/10)\n[download]  31.4% of ~  24.14KiB at      0.00B/s ETA Unknown (frag 4/10)\n[download]  41.3% of ~  23.28KiB at      0.00B/s ETA Unknown (frag 5/10)\n[download]  55.7% of ~  18.67KiB at      0.00B/s ETA Unknown (frag 6/10)\n[download]  58.5% of ~  22.16KiB at   76.74KiB/s ETA Unknown (frag 7/10)\n[download]  70.0% of ~  21.63KiB at   76.74KiB/s ETA Unknown (frag 8/10)\n[download]  80.3% of ~  21.41KiB at   76.74KiB/s ETA Unknown (frag 9/10)\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 10 (1/10)...\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 10 (10/10)...\n[download] fragment not found; Skipping fragment 10 ...\n[download] 100% of   17.20KiB in 00:00:00 at 101.80KiB/s\n[dashsegments] Total fragments: 11\n[download] Destination: dl.f1.m4a\n[download]   9.1% of ~   8.21KiB at      0.00B/s ETA Unknown (frag 0/11)\n[download]   4.5% of ~  16.41KiB at      0.00B/s ETA Unknown (frag 1/11)\n[download]  10.1% of ~  37.88KiB at      0.00B/s ETA Unknown (frag 2/11)\n[download]  17.7% of ~  47.54KiB at      0.00B/s ETA Unknown (frag 3/11)\n[download]  27.9% of ~  42.97KiB at      0.00B/s ETA Unknown (frag 4/11)\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 5 (1/10)...\n[download] Got error: HTTP Error 404: Not Found. Retrying fragment 5 (10/10)...\n[download] fragment not found; Skipping fragment 5 ...\n[download]  45.5% of ~  28.06KiB at   21.15KiB/s ETA Unknown (frag 4/11)\n[download]  42.9% of ~  29.70KiB at   21.15KiB/s ETA Unknown (frag 5/11)\n[download]  45.7% of ~  34.64KiB at   21.15KiB/s ETA Unknown (frag 6/11)\n[download]  52.0% of ~  39.24KiB at   21.15KiB/s ETA Unknown (frag 7/11)\n[download]  61.8% of ~  40.17KiB at   21.15KiB/s ETA Unknown (frag 8/11)\n[download]  70.7% of ~  41.57KiB at   21.15KiB/s ETA Unknown (frag 9/11)\n[download]  85.8% of ~  36.40KiB at   21.15KiB/s ETA Unknown (frag 10/11)\n[download] 100% of   31.25KiB in 00:00:00 at 136.65KiB/s\n[Merger] Merging formats into \"dl.mp4\"\nDeleting original file dl.f1.m4a (pass -k to keep)\nDeleting original file dl.f0.mp4 (pass -k to keep)\n[VideoRemuxer] Not remuxing media file \"dl.mp4\"; already is in target format mp4\n",
+  "err": "WARNING: [generic] Falling back on generic information extractor\n",
+  "info": [
+   {
+    "format_id": "0+1"
+   },
+   [
+    {
+     "format_id": "0",
+     "fragments": [
+      {
+       "path": "mix.p1.0-init.m4s"
+      },
+      {
+       "path": "mix.p1.0-1.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "mix.p1.0-2.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "mix.p1.0-3.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "mix.p1.0-4.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "mix.p2.0-init.m4s"
+      },
+      {
+       "path": "mix.p2.0-1.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "mix.p2.0-2.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "mix.p2.0-3.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "mix.p2.0-4.m4s",
+       "duration": 0.3
+      }
+     ]
+    },
+    {
+     "format_id": "1",
+     "fragments": [
+      {
+       "path": "mix.p1.1-init.m4s"
+      },
+      {
+       "path": "mix.p1.1-1.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "mix.p1.1-2.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "mix.p1.1-3.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "mix.p1.1-4.m4s",
+       "duration": 0.5
+      },
+      {
+       "path": "mix.p2.1-init.m4s"
+      },
+      {
+       "path": "mix.p2.1-1.m4s",
+       "duration": 0.301859410430839
+      },
+      {
+       "path": "mix.p2.1-2.m4s",
+       "duration": 0.5108390022675737
+      },
+      {
+       "path": "mix.p2.1-3.m4s",
+       "duration": 0.4876190476190476
+      },
+      {
+       "path": "mix.p2.1-4.m4s",
+       "duration": 0.5108390022675737
+      },
+      {
+       "path": "mix.p2.1-5.m4s",
+       "duration": 0.18884353741496598
+      }
+     ]
+    }
+   ]
+  ]
+ },
+ "ffOk": {
+  "code": 0,
+  "out": "[generic] Extracting URL: https://media.example/hls/enc.m3u8\n[generic] enc: Downloading webpage\n[generic] enc: Downloading m3u8 information\n[generic] enc: Checking m3u8 live status\n[info] enc: Downloading 1 format(s): 0\n[info] Writing '[%(.{format_id,fragments})j,%(requested_formats.:.{format_id,fragments}|)j]' to: fragments.json\n[hlsnative] Downloading m3u8 manifest\n[download] Destination: dl.mp4\n[download] 100% of    9.26KiB in 00:00:00 at 109.96KiB/s\n[FixupM3u8] Fixing MPEG-TS in MP4 container of \"dl.mp4\"\n[VideoRemuxer] Not remuxing media file \"dl.mp4\"; already is in target format mp4\n",
+  "err": "WARNING: Unsupported features have been detected; extraction will be delegated to ffmpeg\n[hls @ 0000019b4379f6c0] Skip ('#EXT-X-VERSION:3')\n[hls @ 0000019b4379f6c0] Opening 'https://media.example/key' for reading\n[hls @ 0000019b4379f6c0] Opening 'https://media.example/hls/v0.ts' for reading\n[h264 @ 0000019b437dbe00] top block unavailable for requested intra mode\n[h264 @ 0000019b437dbe00] error while decoding MB 2 0, bytestream 1334\n[h264 @ 0000019b437dbe00] concealing 48 DC, 48 AC, 48 MV errors in I frame\n[hls @ 0000019b4379f6c0] Opening 'https://media.example/hls/v1.ts' for reading\n[hls @ 0000019b4379f6c0] Opening 'https://media.example/hls/v2.ts' for reading\n[hls @ 0000019b4379f6c0] Opening 'https://media.example/hls/v3.ts' for reading\nInput #0, hls, from 'https://media.example/hls/enc.m3u8':\n  Duration: 00:00:02.00, start: 1.600000, bitrate: 0 kb/s\n  Program 0 \n    Metadata:\n      variant_bitrate : 0\n  Stream #0:0: Video: h264 (High) ([27][0][0][0] / 0x001B), yuv420p, 128x96 [SAR 1:1 DAR 4:3], 10 fps, 10 tbr, 90k tbn\n      Metadata:\n        variant_bitrate : 0\nStream mapping:\n  Stream #0:0 -> #0:0 (copy)\nOutput #0, mp4, to 'file:dl.mp4.part':\n  Metadata:\n    encoder         : Lavf61.3.103\n  Stream #0:0: Video: h264 (High) (avc1 / 0x31637661), yuv420p, 128x96 [SAR 1:1 DAR 4:3], q=2-31, 10 fps, 10 tbr, 90k tbn\n      Metadata:\n        variant_bitrate : 0\nPress [q] to stop, [?] for help\n[out#0/mp4 @ 0000019b437716c0] video:8KiB audio:0KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: 13.040887%\nsize=       9KiB time=00:00:01.80 bitrate=  42.1kbits/s speed= 902x    \nWARNING: Unable to extract metadata: ffprobe not found. Please install or provide the path using --ffmpeg-location\n",
+  "info": [
+   {
+    "format_id": "0"
+   },
+   []
+  ]
+ },
+ "ffMid404": {
+  "code": 0,
+  "out": "[generic] Extracting URL: https://media.example/hls/enc.m3u8\n[generic] enc: Downloading webpage\n[generic] enc: Downloading m3u8 information\n[generic] enc: Checking m3u8 live status\n[info] enc: Downloading 1 format(s): 0\n[info] Writing '[%(.{format_id,fragments})j,%(requested_formats.:.{format_id,fragments}|)j]' to: fragments.json\n[hlsnative] Downloading m3u8 manifest\n[download] Destination: dl.mp4\n[download] 100% of    7.21KiB in 00:00:00 at 55.89KiB/s\n[FixupM3u8] Fixing MPEG-TS in MP4 container of \"dl.mp4\"\n[VideoRemuxer] Not remuxing media file \"dl.mp4\"; already is in target format mp4\n",
+  "err": "WARNING: Unsupported features have been detected; extraction will be delegated to ffmpeg\n[hls @ 000001759618e0c0] Skip ('#EXT-X-VERSION:3')\n[hls @ 000001759618e0c0] Opening 'https://media.example/key' for reading\n[hls @ 000001759618e0c0] Opening 'https://media.example/hls/v0.ts' for reading\n[h264 @ 00000175961cba00] top block unavailable for requested intra mode\n[h264 @ 00000175961cba00] error while decoding MB 2 0, bytestream 1334\n[h264 @ 00000175961cba00] concealing 48 DC, 48 AC, 48 MV errors in I frame\n[hls @ 000001759618e0c0] Opening 'https://media.example/hls/v1.ts' for reading\n[http @ 00000175961a0b00] HTTP error 404 Not Found\n[hls @ 000001759618e0c0] Failed to open segment 1 of playlist 0\n[hls @ 000001759618e0c0] Segment 1 of playlist 0 failed too many times, skipping\n[hls @ 000001759618e0c0] Opening 'https://media.example/hls/v2.ts' for reading\n[mpegts @ 0000017596197ec0] Packet corrupt (stream = 0, dts = 162000).\n[hls @ 000001759618e0c0] Packet corrupt (stream = 0, dts = 153000).\n[hls @ 000001759618e0c0] Opening 'https://media.example/hls/v3.ts' for reading\nInput #0, hls, from 'https://media.example/hls/enc.m3u8':\n  Duration: 00:00:02.00, start: 1.600000, bitrate: 0 kb/s\n  Program 0 \n    Metadata:\n      variant_bitrate : 0\n  Stream #0:0: Video: h264 (High) ([27][0][0][0] / 0x001B), yuv420p, 128x96 [SAR 1:1 DAR 4:3], 10 fps, 10 tbr, 90k tbn\n      Metadata:\n        variant_bitrate : 0\nStream mapping:\n  Stream #0:0 -> #0:0 (copy)\nOutput #0, mp4, to 'file:dl.mp4.part':\n  Metadata:\n    encoder         : Lavf61.3.103\n  Stream #0:0: Video: h264 (High) (avc1 / 0x31637661), yuv420p, 128x96 [SAR 1:1 DAR 4:3], q=2-31, 10 fps, 10 tbr, 90k tbn\n      Metadata:\n        variant_bitrate : 0\nPress [q] to stop, [?] for help\n[in#0/hls @ 000001759614f6c0] corrupt input packet in stream 0\n[out#0/mp4 @ 00000175961602c0] video:6KiB audio:0KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: 16.787860%\nsize=       7KiB time=00:00:01.80 bitrate=  32.8kbits/s speed= 260x    \nWARNING: Unable to extract metadata: ffprobe not found. Please install or provide the path using --ffmpeg-location\n",
+  "info": [
+   {
+    "format_id": "0"
+   },
+   []
+  ]
+ },
+ "ffLast403": {
+  "code": 0,
+  "out": "[generic] Extracting URL: https://media.example/hls/enc.m3u8\n[generic] enc: Downloading webpage\n[generic] enc: Downloading m3u8 information\n[generic] enc: Checking m3u8 live status\n[info] enc: Downloading 1 format(s): 0\n[info] Writing '[%(.{format_id,fragments})j,%(requested_formats.:.{format_id,fragments}|)j]' to: fragments.json\n[hlsnative] Downloading m3u8 manifest\n[download] Destination: dl.mp4\n[download] 100% of    7.33KiB in 00:00:00 at 61.84KiB/s\n[FixupM3u8] Fixing MPEG-TS in MP4 container of \"dl.mp4\"\n[VideoRemuxer] Not remuxing media file \"dl.mp4\"; already is in target format mp4\n",
+  "err": "WARNING: Unsupported features have been detected; extraction will be delegated to ffmpeg\n[hls @ 000002cab210e740] Skip ('#EXT-X-VERSION:3')\n[hls @ 000002cab210e740] Opening 'https://media.example/key' for reading\n[hls @ 000002cab210e740] Opening 'https://media.example/hls/v0.ts' for reading\n[h264 @ 000002cab214a700] top block unavailable for requested intra mode\n[h264 @ 000002cab214a700] error while decoding MB 2 0, bytestream 1334\n[h264 @ 000002cab214a700] concealing 48 DC, 48 AC, 48 MV errors in I frame\n[hls @ 000002cab210e740] Opening 'https://media.example/hls/v1.ts' for reading\n[hls @ 000002cab210e740] Opening 'https://media.example/hls/v2.ts' for reading\n[hls @ 000002cab210e740] Opening 'https://media.example/hls/v3.ts' for reading\n[http @ 000002cab211f500] HTTP error 403 Forbidden\n[hls @ 000002cab210e740] Failed to open segment 3 of playlist 0\n[hls @ 000002cab210e740] Segment 3 of playlist 0 failed too many times, skipping\nInput #0, hls, from 'https://media.example/hls/enc.m3u8':\n  Duration: 00:00:02.00, start: 1.600000, bitrate: 0 kb/s\n  Program 0 \n    Metadata:\n      variant_bitrate : 0\n  Stream #0:0: Video: h264 (High) ([27][0][0][0] / 0x001B), yuv420p, 128x96 [SAR 1:1 DAR 4:3], 10 fps, 10 tbr, 90k tbn\n      Metadata:\n        variant_bitrate : 0\nStream mapping:\n  Stream #0:0 -> #0:0 (copy)\nOutput #0, mp4, to 'file:dl.mp4.part':\n  Metadata:\n    encoder         : Lavf61.3.103\n  Stream #0:0: Video: h264 (High) (avc1 / 0x31637661), yuv420p, 128x96 [SAR 1:1 DAR 4:3], q=2-31, 10 fps, 10 tbr, 90k tbn\n      Metadata:\n        variant_bitrate : 0\nPress [q] to stop, [?] for help\n[out#0/mp4 @ 000002cab20e0ec0] video:6KiB audio:0KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: 15.909793%\nsize=       7KiB time=00:00:01.30 bitrate=  46.2kbits/s speed= 213x    \nWARNING: Unable to extract metadata: ffprobe not found. Please install or provide the path using --ffmpeg-location\n",
+  "info": [
+   {
+    "format_id": "0"
+   },
+   []
+  ]
+ },
+ "ffMidCut": {
+  "code": 0,
+  "out": "[generic] Extracting URL: https://media.example/hls/enc.m3u8\n[generic] enc: Downloading webpage\n[generic] enc: Downloading m3u8 information\n[generic] enc: Checking m3u8 live status\n[info] enc: Downloading 1 format(s): 0\n[info] Writing '[%(.{format_id,fragments})j,%(requested_formats.:.{format_id,fragments}|)j]' to: fragments.json\n[hlsnative] Downloading m3u8 manifest\n[download] Destination: dl.mp4\n[download] 100% of    8.27KiB in 00:00:00 at 60.51KiB/s\n[FixupM3u8] Fixing MPEG-TS in MP4 container of \"dl.mp4\"\n[VideoRemuxer] Not remuxing media file \"dl.mp4\"; already is in target format mp4\n",
+  "err": "WARNING: Unsupported features have been detected; extraction will be delegated to ffmpeg\n[hls @ 000001fec39bb440] Skip ('#EXT-X-VERSION:3')\n[hls @ 000001fec39bb440] Opening 'https://media.example/key' for reading\n[hls @ 000001fec39bb440] Opening 'https://media.example/hls/v0.ts' for reading\n[h264 @ 000001fec3a39e80] top block unavailable for requested intra mode\n[h264 @ 000001fec3a39e80] error while decoding MB 2 0, bytestream 1334\n[h264 @ 000001fec3a39e80] concealing 48 DC, 48 AC, 48 MV errors in I frame\n[hls @ 000001fec39bb440] Opening 'https://media.example/hls/v1.ts' for reading\n[http @ 000001fec3a0ea80] Stream ends prematurely at 1598, should be 3196\n[hls @ 000001fec39bb440] Opening 'https://media.example/hls/v2.ts' for reading\n[mpegts @ 000001fec3a05e00] Packet corrupt (stream = 0, dts = 171000).\n[hls @ 000001fec39bb440] Packet corrupt (stream = 0, dts = 162000).\n[hls @ 000001fec39bb440] Opening 'https://media.example/hls/v3.ts' for reading\nInput #0, hls, from 'https://media.example/hls/enc.m3u8':\n  Duration: 00:00:02.00, start: 1.600000, bitrate: 0 kb/s\n  Program 0 \n    Metadata:\n      variant_bitrate : 0\n  Stream #0:0: Video: h264 (High) ([27][0][0][0] / 0x001B), yuv420p, 128x96 [SAR 1:1 DAR 4:3], 10 fps, 10 tbr, 90k tbn\n      Metadata:\n        variant_bitrate : 0\nStream mapping:\n  Stream #0:0 -> #0:0 (copy)\nOutput #0, mp4, to 'file:dl.mp4.part':\n  Metadata:\n    encoder         : Lavf61.3.103\n  Stream #0:0: Video: h264 (High) (avc1 / 0x31637661), yuv420p, 128x96 [SAR 1:1 DAR 4:3], q=2-31, 10 fps, 10 tbr, 90k tbn\n      Metadata:\n        variant_bitrate : 0\nPress [q] to stop, [?] for help\n[in#0/hls @ 000001fec39b1180] corrupt input packet in stream 0\n[out#0/mp4 @ 000001fec39d0700] video:7KiB audio:0KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: 14.453600%\nsize=       8KiB time=00:00:01.80 bitrate=  37.7kbits/s speed= 580x    \nWARNING: Unable to extract metadata: ffprobe not found. Please install or provide the path using --ffmpeg-location\n",
+  "info": [
+   {
+    "format_id": "0"
+   },
+   []
+  ]
+ },
+ "ff2Ok": {
+  "code": 0,
+  "out": "[generic] Extracting URL: https://media.example/hls/encm.m3u8\n[generic] encm: Downloading webpage\n[generic] encm: Downloading m3u8 information\n[generic] encm: Checking m3u8 live status\n[info] encm: Downloading 1 format(s): 100+aud-en\n[info] Writing '[%(.{format_id,fragments})j,%(requested_formats.:.{format_id,fragments}|)j]' to: fragments.json\n[hlsnative] Downloading m3u8 manifest\n[download] Destination: dl.f100.mp4\n[download] 100% of    9.26KiB in 00:00:00 at 133.79KiB/s\n[hlsnative] Downloading m3u8 manifest\n[download] Destination: dl.faud-en.mp4\n[download] 100% of   18.58KiB in 00:00:00 at 185.52KiB/s\n[Merger] Merging formats into \"dl.mp4\"\nDeleting original file dl.faud-en.mp4 (pass -k to keep)\nDeleting original file dl.f100.mp4 (pass -k to keep)\n[VideoRemuxer] Not remuxing media file \"dl.mp4\"; already is in target format mp4\n",
+  "err": "WARNING: Unsupported features have been detected; extraction will be delegated to ffmpeg\n[hls @ 000001fa208ae740] Skip ('#EXT-X-VERSION:3')\n[hls @ 000001fa208ae740] Opening 'https://media.example/key' for reading\n[hls @ 000001fa208ae740] Opening 'https://media.example/hls/v0.ts' for reading\n[h264 @ 000001fa208eb980] top block unavailable for requested intra mode\n[h264 @ 000001fa208eb980] error while decoding MB 2 0, bytestream 1334\n[h264 @ 000001fa208eb980] concealing 48 DC, 48 AC, 48 MV errors in I frame\n[hls @ 000001fa208ae740] Opening 'https://media.example/hls/v1.ts' for reading\n[hls @ 000001fa208ae740] Opening 'https://media.example/hls/v2.ts' for reading\n[hls @ 000001fa208ae740] Opening 'https://media.example/hls/v3.ts' for reading\nInput #0, hls, from 'https://media.example/hls/enc.m3u8':\n  Duration: 00:00:02.00, start: 1.600000, bitrate: 0 kb/s\n  Program 0 \n    Metadata:\n      variant_bitrate : 0\n  Stream #0:0: Video: h264 (High) ([27][0][0][0] / 0x001B), yuv420p, 128x96 [SAR 1:1 DAR 4:3], 10 fps, 10 tbr, 90k tbn\n      Metadata:\n        variant_bitrate : 0\nStream mapping:\n  Stream #0:0 -> #0:0 (copy)\nOutput #0, mp4, to 'file:dl.f100.mp4.part':\n  Metadata:\n    encoder         : Lavf61.3.103\n  Stream #0:0: Video: h264 (High) (avc1 / 0x31637661), yuv420p, 128x96 [SAR 1:1 DAR 4:3], q=2-31, 10 fps, 10 tbr, 90k tbn\n      Metadata:\n        variant_bitrate : 0\nPress [q] to stop, [?] for help\n[out#0/mp4 @ 000001fa20881980] video:8KiB audio:0KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: 13.040887%\nsize=       9KiB time=00:00:01.80 bitrate=  42.1kbits/s speed=1.03e+03x    \nWARNING: Unsupported features have been detected; extraction will be delegated to ffmpeg\n[hls @ 000001d5219be100] Skip ('#EXT-X-VERSION:3')\n[hls @ 000001d5219be100] Opening 'https://media.example/key' for reading\n[hls @ 000001d5219be100] Opening 'https://media.example/hls/a0.ts' for reading\n[aac @ 000001d5219fa240] Reserved bit set.\n[aac @ 000001d5219fa240] Prediction is not allowed in AAC-LC.\n[aac @ 000001d5219fa240] Input buffer exhausted before END element found\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-142 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-133 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-134 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-133 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-134 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-136 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-145 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-135 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-135 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-135 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-136 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-137 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-138 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-138 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-136 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000001d5219fa240] TNS filter order 15 is greater than maximum 12.\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (274 -> 155) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (272 -> 155) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (272 -> 155) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (272 -> 155) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (270 -> 155) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (270 -> 155) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (270 -> 155) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (270 -> 155) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (270 -> 155) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (272 -> 155) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (278 -> 155) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (280 -> 155) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (282 -> 155) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (280 -> 155) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000001d5219fa240] channel element 0.4 is not allocated\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-102 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-107 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-108 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-108 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-109 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-109 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-105 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-103 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-103 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-105 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-105 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-105 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-105 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-103 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000001d5219fa240] channel element 2.15 is not allocated\n[aac @ 000001d5219fa240] invalid band type\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-103 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-103 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-105 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000001d5219fa240] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-107 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000001d5219fa240] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\nInput #0, hls, from 'https://media.example/hls/enca.m3u8':\n  Duration: 00:00:02.04, start: 1.400000, bitrate: 0 kb/s\n  Program 0 \n    Metadata:\n      variant_bitrate : 0\n  Stream #0:0: Audio: aac (LC) ([15][0][0][0] / 0x000F), 44100 Hz, mono, fltp\n      Metadata:\n        variant_bitrate : 0\nStream mapping:\n  Stream #0:0 -> #0:0 (copy)\nOutput #0, mp4, to 'file:dl.faud-en.mp4.part':\n  Metadata:\n    encoder         : Lavf61.3.103\n  Stream #0:0: Audio: aac (LC) (mp4a / 0x6134706D), 44100 Hz, mono, fltp\n      Metadata:\n        variant_bitrate : 0\nPress [q] to stop, [?] for help\n[aist#0:0/aac @ 000001d5219c77c0] timestamp discontinuity (stream id=0): -162533, new offset= 162533\n[hls @ 000001d5219be100] Opening 'https://media.example/hls/a1.ts' for reading\n[hls @ 000001d5219be100] Opening 'https://media.example/hls/a2.ts' for reading\n[out#0/mp4 @ 000001d521993740] video:0KiB audio:18KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: 4.247506%\nsize=      19KiB time=00:00:02.20 bitrate=  69.0kbits/s speed= 347x    \n",
+  "info": [
+   {
+    "format_id": "100+aud-en"
+   },
+   [
+    {
+     "format_id": "100"
+    },
+    {
+     "format_id": "aud-en"
+    }
+   ]
+  ]
+ },
+ "ff2Audio404": {
+  "code": 0,
+  "out": "[generic] Extracting URL: https://media.example/hls/encm.m3u8\n[generic] encm: Downloading webpage\n[generic] encm: Downloading m3u8 information\n[generic] encm: Checking m3u8 live status\n[info] encm: Downloading 1 format(s): 100+aud-en\n[info] Writing '[%(.{format_id,fragments})j,%(requested_formats.:.{format_id,fragments}|)j]' to: fragments.json\n[hlsnative] Downloading m3u8 manifest\n[download] Destination: dl.f100.mp4\n[download] 100% of    9.26KiB in 00:00:00 at 83.74KiB/s\n[hlsnative] Downloading m3u8 manifest\n[download] Destination: dl.faud-en.mp4\n[download] 100% of    9.83KiB in 00:00:00 at 80.09KiB/s\n[Merger] Merging formats into \"dl.mp4\"\nDeleting original file dl.faud-en.mp4 (pass -k to keep)\nDeleting original file dl.f100.mp4 (pass -k to keep)\n[VideoRemuxer] Not remuxing media file \"dl.mp4\"; already is in target format mp4\n",
+  "err": "WARNING: Unsupported features have been detected; extraction will be delegated to ffmpeg\n[hls @ 0000027ca51de3c0] Skip ('#EXT-X-VERSION:3')\n[hls @ 0000027ca51de3c0] Opening 'https://media.example/key' for reading\n[hls @ 0000027ca51de3c0] Opening 'https://media.example/hls/v0.ts' for reading\n[h264 @ 0000027ca521cbc0] top block unavailable for requested intra mode\n[h264 @ 0000027ca521cbc0] error while decoding MB 2 0, bytestream 1334\n[h264 @ 0000027ca521cbc0] concealing 48 DC, 48 AC, 48 MV errors in I frame\n[hls @ 0000027ca51de3c0] Opening 'https://media.example/hls/v1.ts' for reading\n[hls @ 0000027ca51de3c0] Opening 'https://media.example/hls/v2.ts' for reading\n[hls @ 0000027ca51de3c0] Opening 'https://media.example/hls/v3.ts' for reading\nInput #0, hls, from 'https://media.example/hls/enc.m3u8':\n  Duration: 00:00:02.00, start: 1.600000, bitrate: 0 kb/s\n  Program 0 \n    Metadata:\n      variant_bitrate : 0\n  Stream #0:0: Video: h264 (High) ([27][0][0][0] / 0x001B), yuv420p, 128x96 [SAR 1:1 DAR 4:3], 10 fps, 10 tbr, 90k tbn\n      Metadata:\n        variant_bitrate : 0\nStream mapping:\n  Stream #0:0 -> #0:0 (copy)\nOutput #0, mp4, to 'file:dl.f100.mp4.part':\n  Metadata:\n    encoder         : Lavf61.3.103\n  Stream #0:0: Video: h264 (High) (avc1 / 0x31637661), yuv420p, 128x96 [SAR 1:1 DAR 4:3], q=2-31, 10 fps, 10 tbr, 90k tbn\n      Metadata:\n        variant_bitrate : 0\nPress [q] to stop, [?] for help\n[out#0/mp4 @ 0000027ca51b0e00] video:8KiB audio:0KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: 13.040887%\nsize=       9KiB time=00:00:01.80 bitrate=  42.1kbits/s speed= 412x    \nWARNING: Unsupported features have been detected; extraction will be delegated to ffmpeg\n[hls @ 000002034d165300] Skip ('#EXT-X-VERSION:3')\n[hls @ 000002034d165300] Opening 'https://media.example/key' for reading\n[hls @ 000002034d165300] Opening 'https://media.example/hls/a0.ts' for reading\n[aac @ 000002034d1e9580] Reserved bit set.\n[aac @ 000002034d1e9580] Prediction is not allowed in AAC-LC.\n[aac @ 000002034d1e9580] Input buffer exhausted before END element found\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-142 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-133 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-134 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-133 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-134 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-136 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-145 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-135 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-135 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-135 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-136 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-137 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-138 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-138 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-136 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000002034d1e9580] TNS filter order 15 is greater than maximum 12.\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (274 -> 155) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (272 -> 155) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (272 -> 155) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (272 -> 155) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (270 -> 155) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (270 -> 155) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (270 -> 155) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (270 -> 155) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (270 -> 155) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (272 -> 155) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (278 -> 155) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (280 -> 155) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (282 -> 155) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (280 -> 155) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000002034d1e9580] channel element 0.4 is not allocated\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-102 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-107 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-108 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-108 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-109 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-109 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-105 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-103 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-103 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-105 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-105 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-105 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-105 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-103 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000002034d1e9580] channel element 2.15 is not allocated\n[aac @ 000002034d1e9580] invalid band type\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-103 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-103 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-105 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\n[aac @ 000002034d1e9580] If you heard an audible artifact, there may be a bug in the decoder. Clipped noise gain (-107 -> -100) is not implemented. Update your FFmpeg version to the newest one from Git. If the problem still occurs, it means that your file has a feature which has not been implemented.\n[aac @ 000002034d1e9580] If you want to help, upload a sample of this file to https://streams.videolan.org/upload/ and contact the ffmpeg-devel mailing list. (ffmpeg-devel@ffmpeg.org)\nInput #0, hls, from 'https://media.example/hls/enca.m3u8':\n  Duration: 00:00:02.04, start: 1.400000, bitrate: 0 kb/s\n  Program 0 \n    Metadata:\n      variant_bitrate : 0\n  Stream #0:0: Audio: aac (LC) ([15][0][0][0] / 0x000F), 44100 Hz, mono, fltp\n      Metadata:\n        variant_bitrate : 0\nStream mapping:\n  Stream #0:0 -> #0:0 (copy)\nOutput #0, mp4, to 'file:dl.faud-en.mp4.part':\n  Metadata:\n    encoder         : Lavf61.3.103\n  Stream #0:0: Audio: aac (LC) (mp4a / 0x6134706D), 44100 Hz, mono, fltp\n      Metadata:\n        variant_bitrate : 0\nPress [q] to stop, [?] for help\n[aist#0:0/aac @ 000002034d1e9580] timestamp discontinuity (stream id=0): -162533, new offset= 162533\n[hls @ 000002034d165300] Opening 'https://media.example/hls/a1.ts' for reading\n[http @ 000002034d20d0c0] HTTP error 404 Not Found\n[hls @ 000002034d165300] Failed to open segment 1 of playlist 0\n[hls @ 000002034d165300] Segment 1 of playlist 0 failed too many times, skipping\n[hls @ 000002034d165300] Opening 'https://media.example/hls/a2.ts' for reading\n[out#0/mp4 @ 000002034d17ff40] video:0KiB audio:9KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: 8.166774%\nsize=      10KiB time=00:00:02.20 bitrate=  36.5kbits/s speed=64.1x    \n",
+  "info": [
+   {
+    "format_id": "100+aud-en"
+   },
+   [
+    {
+     "format_id": "100"
+    },
+    {
+     "format_id": "aud-en"
+    }
+   ]
+  ]
+ }
+}

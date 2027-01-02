@@ -4,6 +4,7 @@ import cp from 'child_process'
 import assert from 'assert/strict'
 import { getEventListeners } from 'events'
 import WFfmpeg from 'w-ffmpeg'
+import getOptReader from 'wsemi/src/getOptReader.mjs'
 import WDwloadDlp from '../src/WDwloadDlp.mjs'
 import { createFakeRun } from './tools/fakeRun.mjs'
 import { pointTmp, listWork } from './tools/tmpEnv.mjs'
@@ -172,14 +173,15 @@ describe(`opt.signal of WDwloadDlp and dwloadSubtitle`, function() {
     for (let e of entries) {
         describe(e.name, function() {
 
-            it(`should work as before, with the temporary folder of yt-dlp left as it is, when signal is not given, undefined or null`, async function() {
+            it(`should work as usual when signal is not given, undefined or null, with the temporary folder of yt-dlp left as it is unless this package itself may end yt-dlp`, async function() {
+                //WDwloadDlp於來源缺片段時自行終止yt-dlp(R14), 故其暫存夾改為工作夾(規則8)
                 for (let opt of [undefined, {}, { signal: undefined }, { signal: null }, Object.assign(Object.create({ signal: 'inherited' }), {})]) {
                     fr.reset()
                     let c = e.run(opt)
                     e.done(c, await c.pm)
                     assert.equal(spawnCalls.length, e.stages.length)
                     for (let v of spawnCalls) {
-                        assert.equal(v.temp, fdTmp)
+                        assert.equal(v.temp, e.name === 'WDwloadDlp' ? v.dirWork : fdTmp)
                     }
                     assert.deepEqual(ffCalls, e.name === 'WDwloadDlp' ? [{ names: 'ffmpeg.exe' }] : []) //只取所需之執行檔
                 }
@@ -236,6 +238,21 @@ describe(`opt.signal of WDwloadDlp and dwloadSubtitle`, function() {
                 }
                 assert.equal((await settle(call(urlOf('v')))).err, MSG_BAD)
                 assert.deepEqual(ks, [e.name === 'WDwloadDlp' ? 'funProg' : 'langs', 'signal', 'debug'])
+            })
+
+            it(`should neither warn about the other options nor use up their only warning when it is rejected for its signal`, async function() {
+                //規則1、3: 先判定signal才讀其餘選項; 警告於每行程各只1次, 被遭拒之呼叫用掉者, 其後有效之呼叫即不再警告
+                getOptReader.resetWarned()
+                let keys = []
+                let opt = { funProg: 1, maxRes: 'x', skipMissingFragments: 'x', langs: [], debug: true, funLog: (msg, info) => keys.push(info.key) }
+                let signal = AbortSignal.abort('STOP')
+                assert.deepEqual(await e.run({ ...opt, signal: 'x' }).pm, { ok: false, err: MSG_BAD })
+                assert.deepEqual(await e.run({ ...opt, signal }).pm, { ok: false, err: 'STOP' })
+                assert.deepEqual(keys, [])
+                let c = e.run(opt)
+                e.done(c, await c.pm)
+                assert.deepEqual(keys, e.name === 'WDwloadDlp' ? ['funProg', 'maxRes', 'skipMissingFragments'] : ['langs'])
+                getOptReader.resetWarned()
             })
 
             for (let [title, reason] of reasons) {
@@ -505,13 +522,14 @@ describe(`opt.signal of WDwloadDlp and dwloadSubtitle`, function() {
                 }
             })
 
-            it(`should give up after 50 tries, 100 ms apart, when the work folder can not be deleted, and still reject with signal.reason`, async function() {
+            //abortAndFail, 於yt-dlp執行中取消, 其後工作夾之刪除以codeOf(第幾次)所回之錯誤碼失敗, 空字串為照常刪除; 回傳{ nTry: 嘗試次數, waits: 各次重試前之等待(ms), isLeft: 工作夾是否留下(留待之後之調用清理) }
+            let abortAndFail = async(codeOf) => {
                 gate()
                 let ac = new AbortController()
                 let c = e.run({ signal: ac.signal })
                 await started(e.stages[0])
                 let dir = spawnCalls[0].dirWork
-                //工作夾之刪除一律回報占用; 第1次失敗後之計時器記下其時間而立即觸發, 不真的等5秒
+                //第1次失敗後之計時器記下其時間而立即觸發, 不真的等5秒
                 let nTry = 0
                 let waits = []
                 let rmBak = fs.rmSync
@@ -519,7 +537,10 @@ describe(`opt.signal of WDwloadDlp and dwloadSubtitle`, function() {
                 fs.rmSync = (p, ...a) => {
                     if (path.resolve(String(p)).startsWith(path.resolve(dir))) {
                         nTry += 1
-                        throw Object.assign(new Error('EBUSY: fake'), { code: 'EBUSY' })
+                        let code = codeOf(nTry)
+                        if (code !== '') {
+                            throw Object.assign(new Error(`${code}: fake`), { code })
+                        }
                     }
                     return rmBak(p, ...a)
                 }
@@ -538,11 +559,29 @@ describe(`opt.signal of WDwloadDlp and dwloadSubtitle`, function() {
                     fs.rmSync = rmBak
                     globalThis.setTimeout = timerBak
                 }
-                assert.equal(nTry, 50)
-                assert.deepEqual(waits, new Array(50).fill(100))
-                assert.equal(fs.existsSync(dir), true) //留待之後之調用清理
                 e.kept(c)
+                let isLeft = fs.existsSync(dir)
                 fs.rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 })
+                return { nTry, waits, isLeft }
+            }
+
+            for (let code of ['EBUSY', 'EPERM', 'EACCES', 'ENOTEMPTY']) {
+                it(`should give up after 50 tries, 100 ms apart, when the work folder is in use (${code}), and still reject with signal.reason`, async function() {
+                    assert.deepEqual(await abortAndFail(() => code), { nTry: 50, waits: new Array(50).fill(100), isLeft: true })
+                })
+            }
+
+            it(`should not try again to delete the work folder when it fails for a reason other than being in use`, async function() {
+                for (let [codes, n] of [[['EIO'], 1], [['ENAMETOOLONG'], 1], [['EBUSY', 'EPERM', 'EIO'], 3]]) {
+                    assert.deepEqual(await abortAndFail((i) => codes[Math.min(i, codes.length) - 1]), { nTry: n, waits: new Array(n - 1).fill(100), isLeft: true }, codes.join())
+                    fr.reset()
+                    fs.rmSync(path.dirname(fpGate), { recursive: true, force: true })
+                    fs.mkdirSync(path.dirname(fpGate), { recursive: true })
+                }
+            })
+
+            it(`should stop trying as soon as the work folder is deleted`, async function() {
+                assert.deepEqual(await abortAndFail((i) => i < 3 ? 'EBUSY' : ''), { nTry: 3, waits: [100, 100], isLeft: false })
             })
 
         })
@@ -706,6 +745,90 @@ describe(`opt.signal of WDwloadDlp and dwloadSubtitle`, function() {
             release('w')
             assert.deepEqual(await pB, { ok: true, v: 'ok' })
             assert.equal(fs.readFileSync(fp, 'utf8'), textOf('w'))
+        })
+
+        it(`should leave the temporary folder of yt-dlp as it is when neither a signal nor a missing fragment can end yt-dlp`, async function() {
+            for (let [opt, isWork] of [
+                [{ skipMissingFragments: true }, false],
+                [{ skipMissingFragments: true, signal: new AbortController().signal }, true],
+                [{ skipMissingFragments: false }, true],
+            ]) {
+                fr.reset()
+                assert.deepEqual(await settle(WDwloadDlp(urlOf('v'), newOld(), opt)), { ok: true, v: 'ok' })
+                assert.equal(spawnCalls[0].temp, isWork ? spawnCalls[0].dirWork : fdTmp)
+            }
+        })
+
+        describe(`when a missing fragment ends yt-dlp`, function() {
+
+            //規格(R14規則4): 來源缺片段者以取消之機制終止yt-dlp; 假yt-dlp輸出略過1段之各列後停住不結束
+            let fpHold = () => {
+                script([...head, rows[0], '[download] Got error: HTTP Error 404: Not Found. Retrying fragment 2 (10/10)...', '[download] fragment not found; Skipping fragment 2 ...'])
+                let fpSc = process.env.FAKE_DLP_SCRIPT
+                fs.writeFileSync(fpSc, JSON.stringify({ ...JSON.parse(fs.readFileSync(fpSc, 'utf8')), hold: true }))
+                gate(['v'])
+                return newOld()
+            }
+            let isMissing = (r) => {
+                assert.equal(r.ok, false)
+                assert.match(r.err, /^\[fragmentMissing\] [^\n]+\nprogress: 1\/4 fragments downloaded before failure\ntrack 1: fragments are listed by the source, missing 2 \(HTTP 404\) of 4$/)
+            }
+
+            it(`should end it at once, keep fp, and neither abort nor keep listening to the signal of the user`, async function() {
+                for (let ac of [null, new AbortController()]) {
+                    let fp = fpHold()
+                    let pid = 0
+                    fr.onSpawn = (child) => {
+                        pid = child.pid
+                    }
+                    let calls = []
+                    isMissing(await settle(WDwloadDlp(urlOf('v'), fp, { signal: ac && ac.signal, funProg: (...a) => calls.push(a) })))
+                    assert.equal(pid > 0 && !isAlive(pid), true)
+                    assert.deepEqual(calls, [[24.75, 1, 4]]) //完成前之上限為99(R9規則2)
+                    assert.equal(fs.readFileSync(fp, 'utf8'), 'OLD')
+                    assert.deepEqual(listWork(fdTmp), [])
+                    if (ac) {
+                        assert.equal(ac.signal.aborted, false)
+                        assert.equal(listeners(ac.signal), 0)
+                    }
+                }
+            })
+
+            it(`should reject with signal.reason when the user aborts while it is being ended`, async function() {
+                let fp = fpHold()
+                let ac = new AbortController()
+                fr.onSpawn = (child) => {
+                    child.on('close', () => ac.abort('USER'))
+                }
+                isReason(await settle(WDwloadDlp(urlOf('v'), fp, { signal: ac.signal })), ac.signal)
+                assert.equal(fs.readFileSync(fp, 'utf8'), 'OLD')
+                assert.equal(listeners(ac.signal), 0)
+            })
+
+            it(`should reject with signal.reason when the user aborts inside funProg by the row before the missing one`, async function() {
+                let fp = fpHold()
+                let ac = new AbortController()
+                isReason(await settle(WDwloadDlp(urlOf('v'), fp, { signal: ac.signal, funProg: () => ac.abort('USER') })), ac.signal)
+                assert.equal(fs.readFileSync(fp, 'utf8'), 'OLD')
+            })
+
+            it(`should not affect another call, whether it shares the signal or the fp`, async function() {
+                let fp = fpHold()
+                let ac = new AbortController()
+                let pA = settle(WDwloadDlp(urlOf('v'), fp, { signal: ac.signal }))
+                let tEnd = Date.now() + 30000
+                while (spawnCalls.length < 1 && Date.now() < tEnd) {
+                    await new Promise((resolve) => setTimeout(resolve, 5))
+                }
+                delete process.env.FAKE_DLP_SCRIPT //第2次呼叫正常下載
+                delete process.env.FAKE_DLP_GATE
+                let pB = settle(WDwloadDlp(urlOf('w'), fp, { signal: ac.signal }))
+                isMissing(await pA)
+                assert.deepEqual(await pB, { ok: true, v: 'ok' })
+                assert.equal(fs.readFileSync(fp, 'utf8'), textOf('w'))
+                assert.equal(listeners(ac.signal), 0)
+            })
+
         })
 
     })

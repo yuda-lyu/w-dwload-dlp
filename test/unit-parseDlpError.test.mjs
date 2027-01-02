@@ -211,6 +211,35 @@ describe('parseDlpError', function() {
             assert.strict.deepEqual(summary(parseDlpError(`ERROR: h.example refused ${SEC}\n`, { url })).lines, ['ERROR: h.example refused ***'])
         })
 
+        it('a user name alone is kept, only its password and the two together are masked', function() {
+            let url = `https://alice:${SEC}@h.example/a`
+            let s = `ERROR: [generic] a: user alice rejected with ${SEC} (alice:${SEC}) at ${url}`
+            assert.strict.deepEqual(summary(parseDlpError(s, { url })).lines, ['ERROR: [generic] a: user alice rejected with *** (***) at ***'])
+        })
+
+        it('only the query and the fragment of a url are removed, the punctuation right after the url stays', function() {
+            for (let [s, exp] of [
+                [`failed (${U}?sig=${SEC}), retry`, `failed (${U}), retry`],
+                [`failed [${U}?sig=${SEC}]: x`, `failed [${U}]: x`],
+                [`{url: ${U}?a=1&sig=${SEC}}`, `{url: ${U}}`],
+                [`${U}?sig=${SEC}; ${U}#t=${SEC}, ${U}?sig=${SEC}: x ${U}?sig=${SEC}! ${U}?sig=${SEC}.`, `${U}; ${U}, ${U}: x ${U}! ${U}.`],
+                [`(${U}?sig=${SEC})`, `(${U})`],
+                [`(${U}?)`, `(${U})`],
+                [`${U}? x`, `${U} x`],
+                [`(${U}), retry`, `(${U}), retry`], //沒有查詢者不變
+                [`'${U}?sig=${SEC}', x`, `'${U}', x`],
+                //標點之後未隔空白者仍為查詢之一部分, 一併去除
+                [`(${U}?sig=${SEC}),k=${SEC}`, `(${U}`],
+                [`(${U}?sig=${SEC}),(${U}?k=${SEC})`, `(${U})`],
+                //查詢值本身全為標點者亦不出現: 至多保留3字元
+                [`${U}?k=:;.!,. x`, `${U}!,. x`],
+            ]) {
+                for (let opt of [{}, { url: U }, { url: `${U}?sig=${SEC}` }]) {
+                    assert.strict.deepEqual(summary(parseDlpError(`ERROR: ${s}\n`, opt)).lines, [`ERROR: ${exp}`])
+                }
+            }
+        })
+
         it('another url in the text, e.g. from a redirect or a playlist', function() {
             let s = `ERROR: unable to open 'https://cdn.example/s/1.ts?sig=${SEC}&next=https://b.example/?k=${SEC}' for reading\n`
             assert.strict.deepEqual(summary(parseDlpError(s, { url: U })).lines, [`ERROR: unable to open 'https://cdn.example/s/1.ts' for reading`])
@@ -236,6 +265,20 @@ describe('parseDlpError', function() {
                 assert.strict.deepEqual(summary(parseDlpError(S[k], { url: U })).lines.sort(), exp, k)
             }
         })
+    })
+
+    //sgud/rule/rulebook_download.md R14: 缺片段者之首行說明處置, 次行起為進度與各軌所缺片段, 不附yt-dlp之原文
+    it('fragmentMissing, only when opt.missing is a non-empty string', function() {
+        let missing = 'track 1: fragments are listed by the source, missing 2 (HTTP 404) of 4\ntrack 2: fragments are listed by the source, missing 1 (HTTP 403) of 3'
+        let s = parseDlpError(S.http404 + W[2], { missing, nnf: 3, naf: 7, raw: 'RAW', url: 'https://h.example/a?track=missing' })
+        let rr = summary(s)
+        assert.strict.deepEqual(rr, { code: 'fragmentMissing', hasHint: true, lines: ['progress: 3/7 fragments downloaded before failure', ...missing.split('\n')] })
+        assert.strict.equal(s.split('\n')[0].includes('retry later'), true)
+        assert.strict.equal(s.split('\n')[0].includes('opt.skipMissingFragments to true'), true)
+        assert.strict.deepEqual(summary(parseDlpError('', { missing })).lines, missing.split('\n')) //尚無片段總數者不附進度
+        for (let v of [undefined, null, '', 0, 1, true, [missing], { missing }]) {
+            assert.strict.equal(parseDlpError(S.http404, { missing: v }), parseDlpError(S.http404), String(v))
+        }
     })
 
     it('handles windows line endings', function() {

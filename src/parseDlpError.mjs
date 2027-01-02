@@ -70,16 +70,23 @@ let rules = [
 ]
 
 
-//maskUrl, 遮蔽yt-dlp原文所帶之網址: 查詢值、帳密常為權杖或簽章, 而錯誤訊息多會寫入記錄或顯示於畫面(規則R13)
-//文字內之http(s)網址一律去除?或#起之部分(含由播放清單、轉址而得者), 保留來源與路徑供辨認; yt-dlp自己之說明頁不含權杖, 原樣保留
-//url之查詢值與帳密單獨出現者(例如[youtube]之後之影片id)以***取代
+//rePunct, 網址結尾之標點, 屬網址之後之文字而非查詢(例如'(https://…?sig=…), retry'之'),'); 至多3字元, 少於須遮蔽之查詢值(4字元以上), 故查詢值全為標點者亦不會出現
+const rePunct = /[)\]},.;:!]{0,3}$/
+
+
+//maskUrl, 遮蔽yt-dlp原文所帶之網址: 查詢值、密碼常為權杖或簽章, 而錯誤訊息多會寫入記錄或顯示於畫面(規則R13)
+//文字內之http(s)網址一律去除查詢與片段(?或#起, 至空白、引號或角括號止, 含由播放清單、轉址而得者), 保留來源、路徑與其後緊接之標點; yt-dlp自己之說明頁不含權杖, 原樣保留
+//url之查詢值與密碼單獨出現者(例如[youtube]之後之影片id)以***取代
 function maskUrl(s, url) {
-    s = s.replace(/https?:\/\/[^\s"'<>]+/gi, (u) => u.startsWith(URL_DLP) ? u : u.split(/[?#]/)[0])
+    s = s.replace(/https?:\/\/[^\s"'<>]+/gi, (u) => {
+        let i = u.search(/[?#]/)
+        return i < 0 || u.startsWith(URL_DLP) ? u : u.slice(0, i) + rePunct.exec(u)[0]
+    })
     return maskDiagText(s, getUrlSecrets(url))
 }
 
 
-//getUrlSecrets, url之查詢值(4字元以上)與帳密及其各種編碼形式
+//getUrlSecrets, url之查詢值(4字元以上)、密碼、帳號與密碼相連者及其各種編碼形式; 單獨之帳號不列(wsemi之設計: 帳號多為常見詞, 取代會使訊息無法閱讀)
 //getDiagSecrets把沒有帳密之網址之主機與整串皆列為秘密, 照給則訊息看不出是哪個主機, 故查詢參數改接於固定之短主機後才給; 有帳密者另給原網址(其主機不列)
 function getUrlSecrets(url) {
     let i = url.indexOf('?')
@@ -91,21 +98,26 @@ function getUrlSecrets(url) {
 }
 
 
+//HINT_MISSING, 來源缺片段(見watchFragments)之說明: yt-dlp與ffmpeg遇此不報錯, 故無ERROR可分類, 由opt.missing給予
+const HINT_MISSING = 'some fragments of the media can not be obtained from the source, so the file would be incomplete and is not stored, retry later, or set opt.skipMissingFragments to true to store the remaining ones'
+
+
 /**
  * 由yt-dlp之stderr提取錯誤並分類，組成調用方易讀之錯誤訊息
  *
  * 回傳字串首行固定為`[代碼] 說明與處置`，供調用方判斷錯誤類型，次行起依序為下載進度(有fragment資訊時)、yt-dlp之ERROR原文、WARNING原文(去重後最多3行)
  *
- * 原文所帶網址之查詢值與帳密皆已遮蔽，見opt.url
+ * 原文所帶網址之查詢參數、#片段與帳密皆已遮蔽，見opt.url
  *
- * 代碼可為unsupportedUrl、unavailable、botCheck、remuxFailed、sslFailed、dnsFailed、connectFailed、http403、http404、httpError，有ERROR但不屬前述者為dlpFailed，無任何ERROR者為execFailed
+ * 代碼可為unsupportedUrl、unavailable、botCheck、remuxFailed、sslFailed、dnsFailed、connectFailed、http403、http404、httpError，有ERROR但不屬前述者為dlpFailed，無任何ERROR者為execFailed；給了opt.missing者一律為fragmentMissing，次行起為下載進度與opt.missing，不取stderr
  *
  * @param {String} stderr 輸入yt-dlp之stderr字串，其ERROR與WARNING皆輸出於此
  * @param {Object} [opt={}] 輸入設定物件，預設{}
- * @param {String} [opt.url=''] 輸入本次下載之網址字串，其查詢值(4字元以上)與帳密於訊息內以***取代，未給者只去除訊息內各網址之查詢參數與#片段並遮蔽帳密，預設''
+ * @param {String} [opt.url=''] 輸入本次下載之網址字串，其查詢值(4字元以上)、密碼(4字元以上)、以冒號相連之帳號與密碼於訊息內單獨出現者以***取代，單獨出現之帳號不取代；未給者只去除訊息內各網址之查詢參數與#片段並遮蔽網址內之帳密，預設''
  * @param {String} [opt.raw=''] 輸入execProcess之reject字串，供stderr無ERROR時備援，預設''
  * @param {Integer} [opt.nnf=0] 輸入失敗前已下載fragment數，影音分軌者為各軌之和，預設0
  * @param {Integer} [opt.naf=0] 輸入全部須下載fragment數，影音分軌者為已開始下載之各軌之和，0代表尚未進入fragment下載階段，預設0
+ * @param {String} [opt.missing=''] 輸入來源缺片段之說明字串(見watchFragments之getMissing)，空字串代表無缺片段，預設''
  * @returns {String} 回傳錯誤訊息字串
  * @example
  * import parseDlpError from './src/parseDlpError.mjs'
@@ -139,6 +151,12 @@ function parseDlpError(stderr, opt = {}) {
     let naf = get(opt, 'naf', 0)
     naf = isnum(naf) ? cint(naf) : 0
 
+    //missing
+    let missing = get(opt, 'missing', '')
+    if (!isestr(missing)) {
+        missing = ''
+    }
+
     //ls, stderr逐列
     let ls = isestr(stderr) ? sep(stderr, '\n') : []
     ls = map(ls, (l) => {
@@ -158,7 +176,11 @@ function parseDlpError(stderr, opt = {}) {
     //code, hint
     let code = ''
     let hint = ''
-    if (errors.length === 0) {
+    if (missing !== '') {
+        code = 'fragmentMissing'
+        hint = HINT_MISSING
+    }
+    else if (errors.length === 0) {
 
         //無ERROR, 例如逾時、子程序異常退出或無法啟動
         code = 'execFailed'
@@ -191,6 +213,11 @@ function parseDlpError(stderr, opt = {}) {
     //progress, 已進入fragment下載階段時, 標示失敗前已下載數量, 供判斷是整體無法下載或中途某片段失敗
     if (naf > 0) {
         ms.push(`progress: ${nnf}/${naf} fragments downloaded before failure`)
+    }
+
+    //missing, 為固定詞彙與數字, 不須遮蔽; yt-dlp之原文與缺片段無關, 不附
+    if (missing !== '') {
+        return [...ms, missing].join('\n')
     }
 
     //origs, yt-dlp之原文: errors, warnings

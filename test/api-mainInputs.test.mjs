@@ -277,10 +277,13 @@ describe(`inputs and rejections of WDwloadDlp`, function() {
             { title: 'opt is a revoked proxy', mk: mkRevoked },
         ]) {
             it(`should download without progress when ${c.title}`, async function() {
-                //規格: V4、V11、K3: 只讀一般物件之自有屬性, 非預期或讀取拋錯者視為未給, 不報錯, 未開debug時不警告
+                //規格: V4、V11、K3: 只讀一般物件之自有屬性, 非預期或讀取拋錯者視為未給, 不報錯, 未開debug時不警告; 未給者沒有可失敗之回呼, 故亦不印R9規則1之訊息
                 let warnBak = console.warn
+                let logBak = console.log
                 let warns = []
+                let logs = []
                 console.warn = (...args) => warns.push(args)
+                console.log = (...args) => logs.push(args)
                 try {
                     let fp = newFp()
                     assert.equal(await WDwloadDlp(urlOk, fp, c.mk()), 'ok')
@@ -288,9 +291,11 @@ describe(`inputs and rejections of WDwloadDlp`, function() {
                 }
                 finally {
                     console.warn = warnBak
+                    console.log = logBak
                 }
                 assert.deepEqual(calls, [])
                 assert.deepEqual(warns, [])
+                assert.deepEqual(logs, [])
             })
         }
 
@@ -328,8 +333,8 @@ describe(`inputs and rejections of WDwloadDlp`, function() {
             //規格: V11: 每個鍵只讀一次(快照), 業務鍵先於debug與funLog
             let seq = []
             let opt = {}
-            let vals = { funProg: f, maxRes: 720, debug: true, funLog: () => {} }
-            for (let k of ['funLog', 'debug', 'maxRes', 'funProg']) {
+            let vals = { funProg: f, maxRes: 720, skipMissingFragments: true, debug: true, funLog: () => {} }
+            for (let k of ['funLog', 'debug', 'skipMissingFragments', 'maxRes', 'funProg']) {
                 Object.defineProperty(opt, k, {
                     enumerable: true,
                     get() {
@@ -339,7 +344,7 @@ describe(`inputs and rejections of WDwloadDlp`, function() {
                 })
             }
             assert.equal(await WDwloadDlp(urlOk, newFp(), opt), 'ok')
-            assert.deepEqual(seq, ['funProg', 'maxRes', 'debug', 'funLog'])
+            assert.deepEqual(seq, ['funProg', 'maxRes', 'skipMissingFragments', 'debug', 'funLog'])
             assert.equal(calls.length >= 2, true)
         })
 
@@ -386,6 +391,96 @@ describe(`inputs and rejections of WDwloadDlp`, function() {
             assert.deepEqual(logs, [[
                 '[w-dwload-dlp WDwloadDlp] invalid opt.maxRes: must be a positive integer, using default none',
                 { fn: 'w-dwload-dlp WDwloadDlp', reason: 'invalid', key: 'maxRes' },
+            ]])
+        })
+
+    })
+
+    describe(`opt.skipMissingFragments`, function() {
+
+        //以假yt-dlp輸出其略過1段而正常結束時之各列(HLS, 片段為清單所列)
+        let out = [
+            '[hlsnative] Total fragments: 4',
+            '[download] Destination: dl.mp4',
+            '[download]  25.0% of ~   1.00MiB at    1.00MiB/s ETA 00:01 (frag 1/4)',
+            '[download] Got error: HTTP Error 404: Not Found. Retrying fragment 2 (10/10)...',
+            '[download] fragment not found; Skipping fragment 2 ...',
+            '[download]  50.0% of ~   1.00MiB at    1.00MiB/s ETA 00:01 (frag 2/4)',
+            '[download] 100% of    1.00MiB in 00:00:01 at 1.00MiB/s',
+            '',
+        ].join('\n')
+        beforeEach(function() {
+            let fp = path.join(fdt, 'skip.json')
+            fs.writeFileSync(fp, JSON.stringify({ out, err: '', code: 0 }))
+            process.env.FAKE_DLP_SCRIPT = fp
+        })
+        afterEach(function() {
+            delete process.env.FAKE_DLP_SCRIPT
+        })
+        let isAsked = () => spawnCalls[spawnCalls.length - 1].args.includes('--print-to-file')
+
+        it(`should store the rest and resolve only when it is true, and ask yt-dlp for the list of fragments only when it is not`, async function() {
+            //規格: R14規則1、6
+            let fp = newFp()
+            assert.equal(await WDwloadDlp(urlOk, fp, { skipMissingFragments: true }), 'ok')
+            assert.equal(fs.readFileSync(fp, 'utf8'), `FAKE-MP4 ${urlOk}`)
+            assert.equal(isAsked(), false)
+
+            fs.writeFileSync(fp, 'OLD')
+            for (let opt of [{ skipMissingFragments: false }, {}, undefined, Object.create({ skipMissingFragments: true })]) {
+                let err = await rejectOf(WDwloadDlp(urlOk, fp, opt))
+                let ls = err.split('\n')
+                assert.match(ls[0], /^\[fragmentMissing\] /)
+                assert.deepEqual(ls.slice(1), ['progress: 1/4 fragments downloaded before failure', 'track 1: fragments are listed by the source, missing 2 (HTTP 404) of 4'])
+                assert.equal(fs.readFileSync(fp, 'utf8'), 'OLD')
+                assert.equal(isAsked(), true)
+            }
+        })
+
+        it(`should keep the other options working when it is true`, async function() {
+            //規格: R14規則6、R12
+            let calls = []
+            assert.equal(await WDwloadDlp(urlOk, newFp(), { skipMissingFragments: true, maxRes: 720, funProg: (...v) => calls.push(v) }), 'ok')
+            let { args } = spawnCalls[spawnCalls.length - 1]
+            assert.equal(args[args.indexOf('-S') + 1], 'res:720')
+            assert.deepEqual(calls[0], [24.75, 1, 4]) //完成前之進度以99為上限
+            assert.deepEqual(calls[calls.length - 1], [100, 4, 4])
+        })
+
+        it(`should treat a value that is not a boolean, or can not be read, as not given without a warning`, async function() {
+            //規格: V4、V11、K3
+            let warnBak = console.warn
+            let warns = []
+            console.warn = (...args) => warns.push(args)
+            try {
+                let bads = [undefined, null, 1, 0, 'true', 'false', '', [true], {}, NaN].map((skipMissingFragments) => ({ skipMissingFragments }))
+                bads.push(Object.defineProperty({}, 'skipMissingFragments', {
+                    enumerable: true,
+                    get() {
+                        throw new Error('unreadable')
+                    },
+                }))
+                for (let opt of bads) {
+                    assert.match(await rejectOf(WDwloadDlp(urlOk, newFp(), opt)), /^\[fragmentMissing\] /)
+                }
+            }
+            finally {
+                console.warn = warnBak
+            }
+            assert.deepEqual(warns, [])
+        })
+
+        it(`should warn once with a fixed message when debug is true and it is unexpected`, async function() {
+            //規格: K3、K9
+            let logs = []
+            let funLog = (msg, info) => logs.push([msg, info])
+            await WDwloadDlp(urlOk, newFp(), { skipMissingFragments: true, debug: true, funLog })
+            assert.deepEqual(logs, [])
+            await rejectOf(WDwloadDlp(urlOk, newFp(), { skipMissingFragments: 'true', debug: true, funLog }))
+            await rejectOf(WDwloadDlp(urlOk, newFp(), { skipMissingFragments: 'true', debug: true, funLog }))
+            assert.deepEqual(logs, [[
+                '[w-dwload-dlp WDwloadDlp] invalid opt.skipMissingFragments: must be a boolean, using default false',
+                { fn: 'w-dwload-dlp WDwloadDlp', reason: 'invalid', key: 'skipMissingFragments' },
             ]])
         })
 

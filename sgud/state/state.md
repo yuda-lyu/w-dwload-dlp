@@ -2,7 +2,7 @@
 
 ## 外部執行檔(2026-10-29 起依制式規格,主幹模式)
 
-規格:主控規格〈外部執行檔之存放下載校驗與離線〉;本套件為 A 類、主幹模式(主控帳本 G10 登記).規則見 `sgud/rule/rulebook.md` R1~R3(測試取得外部資源見 R6;下載結果、進度與取消見 `rulebook_download.md` R8~R13).
+規格:主控規格〈外部執行檔之存放下載校驗與離線〉;本套件為 A 類、主幹模式(主控帳本 G10 登記).規則見 `sgud/rule/rulebook.md` R1~R3(測試取得外部資源見 R6;下載結果、進度、取消與缺片段見 `rulebook_download.md` R8~R14).
 
 | 項目 | 現況 |
 |---|---|
@@ -17,16 +17,17 @@
 | 相依 | `package.json`:`wsemi` ^1.9.90(1.9.90 起刪除 Safe 2 函數同步回結果物件,工作夾清理依賴之,見 R3;1.9.75 之 `fsEnsureBins` 具跨程序鎖、1.9.76 起有 `fsEnsureBinsBudget`,測試端取 `ffmpeg.exe` 與求時限依賴之,見 R6)、`w-ffmpeg` ^1.0.72(1.0.61 起 `dist` 內嵌 wsemi 1.9.76 以上而具鎖,測試端經其公開入口取得;其 `dist` 內嵌 wsemi,頂層升版對其無作用);無 `postinstall`;相依下限斷言:`unit-binManifest` 為 wsemi 1.9.27、w-ffmpeg 1.0.29(首個含 `fsEnsureBins` 之版本),`unit-ffmpegBins` 為 wsemi ≥ 1.9.76、w-ffmpeg ≥ 1.0.61 且其 `dist` 含鎖之程式碼,`unit-workFolder` 為 wsemi ≥ 1.9.90 |
 | 已移除 | `src/autoDownloadFiles.mjs`、`downloadFiles.mjs`、`ensureDlpExe.mjs`、`parseDlpManifest.mjs`、`scripts/install.mjs`、`toolg/genManifest.mjs`、`yt-dlp/` 目錄、`test/tools/dlpServer.mjs` 及其三支測試(`unit-downloadFiles`、`unit-ensureDlpExe`、`unit-dlpManifest`;下載核心之測試已在 wsemi) |
 
-## 下載結果、進度與取消(晚於 1.0.124;規則 R8~R13,`rulebook_download.md`)
+## 下載結果、進度、取消與缺片段(晚於 1.0.124;規則 R8~R14,`rulebook_download.md`)
 
 | 項目 | 現況 |
 |---|---|
 | 結果檔之容器 | 已做:一律 mp4(`--merge-output-format mp4` 加 `--remux-video mp4`,只換容器);無法換者 `[remuxFailed]` |
 | 結果檔之就位 | 已做:原子取代(`fsCopyFileSafe`),失敗時既有 `fp` 不變;符號連結寫入其指向之檔;同一行程內同一位置以最後開始之呼叫為準,較早者 `[superseded]`;跨行程不協調(已知限制).晚於 1.0.125:就位位置於呼叫當時定案,下載期間上層連結改指他處者仍寫入原位置;就位之暫存檔刪不掉者於 `[copyFailed]` 第 3 行告知 |
 | 進度回報 | 已做:`funProg` 拋錯或拒絕不影響下載、只印一次;影音分軌之片段數逐軌累加,以輸出檔名辨軌(同一軌重印總數者不佔下一軌,晚於 1.0.125);輸出以整列解析 |
-| 取消(兩入口之 `opt.signal`,晚於 1.0.125;R11) | 已做:中止時終止 yt-dlp 與子孫、刪工作夾、以 `signal.reason` 原值 reject;呼叫時已中止者什麼都不做;就位後才中止者照常完成;非 `AbortSignal` 者 `[invalidSignal]`;落定後不留監聽.刪夾被占用時以不阻塞之等待重試至多約 5 秒 |
+| 取消(兩入口之 `opt.signal`,晚於 1.0.125;R11) | 已做:先於其餘選項判定,遭拒之呼叫不印其餘選項之警告(晚於 1.0.126);中止時終止 yt-dlp 與子孫、刪工作夾、以 `signal.reason` 原值 reject;呼叫時已中止者什麼都不做;就位後才中止者照常完成;非 `AbortSignal` 者 `[invalidSignal]`;落定後不留監聽.刪夾被占用時以不阻塞之等待重試至多約 5 秒,其他錯誤不重試(晚於 1.0.126) |
 | 畫質上限(`WDwloadDlp` 之 `opt.maxRes`,晚於 1.0.125;R12) | 已做:以 `-S res:N` 取短邊不逾 N 之最高畫質,皆逾者取最低者;未給或非正整數者不加該引數,為最高畫質 |
-| 失敗訊息之網址遮罩(晚於 1.0.125;R13) | 已做:原文內之網址只留來源與路徑,`url` 之查詢值與帳密以 `***` 取代,主機與首行不變;轉址所得網址之查詢值單獨出現者未遮(已知限制) |
+| 失敗訊息之網址遮罩(晚於 1.0.125;R13) | 已做:原文內之網址只留來源與路徑及其後緊接之標點(標點晚於 1.0.126),`url` 之查詢值、密碼、相連之帳號與密碼單獨出現者以 `***` 取代,單獨之帳號不取代(wsemi 之設計),主機與首行不變;轉址所得網址之查詢值單獨出現者未遮(已知限制) |
+| 來源缺片段(`[fragmentMissing]`、`opt.skipMissingFragments`,晚於 1.0.126;R14) | 已做:清單所列之片段(HLS;DASH 之 `SegmentTimeline`、`SegmentList`)缺任一段即失敗;由片長推算者(DASH 之編號加片長)只有某一軌於其 `Period` 之最末連續數段 404 視為該軌於該 `Period` 到此為止,多個 `Period` 者逐一判定;確定不完整時即終止 yt-dlp;涵蓋改由 ffmpeg 下載之 HLS;`skipMissingFragments: true` 者照原樣存檔.已知限制:等長且連號之 `SegmentTimeline`、`SegmentList` 分不出而依推算;多個 `Period` 而清單未給初始化片段者分不出界線,整軌視為一個 `Period`;未宣告長度之單一檔無從得知短少;直播未實測 |
 | yt-dlp 設定檔 | 已做:兩入口皆 `--ignore-config`;不涵蓋外掛夾(已知限制) |
 | 錯誤代碼 | 新增 `workFolderFailed`、`remuxFailed`、`superseded`、`botCheck`、`invalidSignal`;README 代碼表與 `src` 之一致由 `unit-readme` 守住 |
 | 待辦／缺口 | 無(`dw_mp4` 之檔案大小預期值已於 2026-12-31 以真實 YouTube 重驗相符) |
@@ -63,15 +64,26 @@
 | `test/dw_container.test.mjs`、`test/tools/mediaServer.mjs` | R3、R8~R10:真 yt-dlp＋ffmpeg 對本機伺服器(樣本由 `ffmpeg.exe` 當場產生;不連網,`ffmpeg.exe` 首次須下載) |
 | `test/api-signal.test.mjs`、`test/tools/holdDir.mjs` | R11:兩入口同一組案(各時機之取消、無效值、監聽數、共用 `signal`、逾時、`TEMP` 之改指、刪不掉之工作夾),另有只屬一入口者(假 yt-dlp,不連網);`holdDir` 為占用資料夾之子行程 |
 | `test/dw_signal.test.mjs` | R11:真 yt-dlp＋ffmpeg 對本機伺服器,執行中取消後行程與子孫皆已結束、工作夾已刪、`fp` 原檔不變(不連網,`ffmpeg.exe` 首次須下載) |
+| `test/unit-watchFragments.test.mjs`、`test/tools/dlpFragmentSamples.json` | R14:判定之純函數,以真 yt-dlp 與 ffmpeg 之輸出樣本(33 種情形,含兩個與三個 `Period`)與組出之輸出驗證 |
+| `test/api-fragment.test.mjs` | R14:`WDwloadDlp` 之接線:兩串流之列與片段資訊檔確實交到判定處(假 yt-dlp 重播上列樣本,不連網) |
+| `test/dw_fragment.test.mjs` | R14:真 yt-dlp＋ffmpeg 對本機伺服器之各情形、ffmpeg 之字樣、提早終止(不連網,`ffmpeg.exe` 首次須下載) |
 | `test/unit-readme.test.mjs`、`test/tools/readmeChild.mjs` | README 之範例以子行程實際執行(下載以替身)、錯誤代碼表與 `src` 一致 |
 | `test/unit-ytLimited.test.mjs`、`test/tools/ytLimited.mjs` | R6:真實網路案標 pending 之判定(只限 429 與 `botCheck`) |
 | `test/tools/tmpEnv.mjs` | 測試期間改指 `TEMP`／`TMP` 並還原 |
 | `test/dw_mp4.test.mjs`、`test/dw_m3u8.test.mjs` | 功能測試(R6,2026-11-25 tdlp632 改):`yt-dlp.exe` 以本機鏡像供檔(`test/tools/dwMirror.mjs`);`ffmpeg.exe` 於 `before` 經共用取得點 `ensureFfmpeg()`(`test/tools/ffmpegBins.mjs`)取得,`this.timeout(FFMPEG_BUDGET_MS)`(`fsEnsureBinsBudget` 以 `concurrent: true` 求得,約 122 分)對齊下載預算,經 `w-ffmpeg` 公開入口取得,跨程序只下載一次(wsemi 1.9.75 起之鎖);`dw_mp4` 仍下載 YouTube 真實影片(**需外網**,網路不穩會紅,刻意不略過);`dw_m3u8` 之 m3u8 樣本由本機 HTTP 服務供應(`test/tools/sampleServer.mjs`,樣本 `test/fixtures/hls/`),且測試期間 `yt-dlp.exe` 之對外請求一律經不通之代理(只截斷 `yt-dlp.exe`,Node 自身之 `fetch` 不受影響) |
 | `test/unit-ffmpegBins.test.mjs` | R6(t633b 改):`w-ffmpeg` 清單之分片數對照(供事件彙總)、`FFMPEG_BUDGET_MS` 為 `concurrent: true` 之值、`calcFfmpegLockLimitMs`(呼叫 `fsEnsureBinsBudget`)隨鏡像與 `totalMs` 變動且每分片不低於預設每檔上限、經**公開入口** `WFfmpeg.ensureBins` 以停住之 `fetch` 讀鎖 `owner.json` 之 `limitMs` 黑箱對照、wsemi ≥ 1.9.76／`w-ffmpeg` ≥ 1.0.61 且其 `dist` 含 `E_LOCK_TIMEOUT` 與 `lock-wait`、取得點呼叫公開入口(替換 `WFfmpeg.ensureBins` 為證)且只傳 `names`／`onTrace`(不傳 `totalMs`)、全部測試檔與工具無 `w-ffmpeg/` 深層匯入之掃描、取得點行為(共用同一次取得、失敗不記住)、`W_DLP_TEST_TRACE` 事件紀錄(白名單欄位)與 `test/tools/ffmpegTrace.mjs` 彙總 |
 | `test/api-sampleServer.test.mjs` | R6:本機樣本服務(只綁 127.0.0.1、播放清單與分段逐位元同 w-demores 原檔〔sha256 釘住〕、Range、404／405 並記錄、關閉釋放埠)與 `isolateExternal()`(對外請求經不通之代理、還原原值) |
-| `test/unit-testNetworkGuard.test.mjs` | R6:靜態接線掃描——真跑主函數之檔恰 4 個(含 `dw_signal`)且 `before` 依序「`this.timeout(FFMPEG_BUDGET_MS)` → `ensureFfmpeg()` → `setupMirror`」、`it` 內不取、不直引 `w-ffmpeg`;測試與工具不含 CDN 網域;樣本消費者用本機服務與 `isolateExternal`;YouTube 案保留並於 README／rulebook 註明需外網 |
+| `test/unit-testNetworkGuard.test.mjs` | R6:靜態接線掃描——真跑主函數之檔恰 5 個(含 `dw_signal`、`dw_fragment`)且 `before` 依序「`this.timeout(FFMPEG_BUDGET_MS)` → `ensureFfmpeg()` → `setupMirror`」、`it` 內不取、不直引 `w-ffmpeg`;測試與工具不含 CDN 網域;樣本消費者用本機服務與 `isolateExternal`;YouTube 案保留並於 README／rulebook 註明需外網 |
 
-最近一次驗證(2026-12-31,dl1961 輪;排程第 1961 項〔`opt.signal` 與外審 6 條〕;基準 1.0.125,wsemi 1.9.132,yt-dlp 2026.12.12;規則 R3、R9～R11):
+最近一次驗證(2027-01-02,含同日續作;來源缺片段之判定、多個 `Period`、外審採納之 4 條;晚於 1.0.126,wsemi 1.9.138,yt-dlp 2026.12.12;規則 R14、R11、R13,連帶 R9、R10):
+- 全套(平行,離線;不含會連 YouTube 之 `dw_mp4`、`dw_subtitle`,共 24 檔)連跑 2 次皆 **614 passing、0 failing**;`dw_m3u8` 以斷網守門另跑通過;`dw_fragment`、`api-fragment`、`api-signal` 合跑 10 次無偶發.**發布前須連外補跑 `dw_mp4`、`dw_subtitle`**.
+- 修前紅:第一段 40 紅(對 1.0.126),續作 51 紅(對第一段之定稿);改前即綠者為完整者照存、維持既有代碼、`skipMissingFragments: true`、ffmpeg 字樣、單獨之帳號照留、占用類重試至上限等保護性案.
+- 變異(主控之機械變異工具,未抽樣):第一段三檔改動行 601 項;續作 547 項(`src/watchFragments.mjs` 整檔 490 項,其餘兩檔之改動行 57 項),首輪殺 487,其餘 60 項中 1 項補案後被殺,57 項為等價,2 項為無窮迴圈(皆附可重跑之證據).
+- 新舊對拍:下載入口 129 筆(假 yt-dlp),對 1.0.126 之結果改變者皆為來源缺片段,`skipMissingFragments: true` 者與 1.0.126 無差異;遮蔽 120,000 筆,查詢值、片段值、密碼出現於輸出者 0.真 yt-dlp＋ffmpeg 對本機伺服器 43 種情形皆合於 R14.
+- eslint `src test` 0 錯誤;JSDoc 實跑成功;暫存夾實建 UMD 之外部依賴與匯出形狀同改前、無 `import.meta`(379 KB → 384 KB).
+- 該輪請示之裁定(主控):多個 `Period` 之 DASH 以各 `Period` 為片長推算之單位,不設網站或張數之例外(已實作,R14 規則 1、3).
+
+前一次驗證(2026-12-31,dl1961 輪;排程第 1961 項〔`opt.signal` 與外審 6 條〕;基準 1.0.125,wsemi 1.9.132,yt-dlp 2026.12.12;規則 R3、R9～R11):
 - 全套(平行,離線;不含會連 YouTube 之 `dw_mp4`、`dw_subtitle`,共 22 檔)**383 passing、0 pending、0 failing**;`api-signal`(62 案)、`dw_signal`(4 案)單獨各連跑 20 次無偶發.
 - 修前紅:改前之 `src/` 與 README 配最終之測試,本輪各條之重現案皆紅;改前即綠者為[與改前相同][就位後才取消照常完成][字幕語言先後](以改寫法變異證明)等保護性案.
 - 變異(主控之機械變異工具,改動行之 358 項抽樣 200、106 行皆涵蓋):首輪殺 188、存活 12;4 項補案後重跑全殺,8 項為等價(附可重跑之證據).

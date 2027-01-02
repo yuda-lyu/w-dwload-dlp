@@ -26,8 +26,8 @@ describe(`test network guard (R6)`, function() {
         return /^import .* from '\.\/tools\/dwMirror\.mjs'/m.test(c) && /(^|[^.\w])WDwloadDlp\(/m.test(c) && !/createFakeRun|WFfmpeg\.ensureBins\s*=/.test(c)
     })
 
-    it(`should find exactly the four files that run the main function for real (dw_container, dw_m3u8, dw_mp4, dw_signal), so a new one can not slip in unnoticed`, function() {
-        assert.strict.deepStrictEqual(needFfmpeg(), ['dw_container.test.mjs', 'dw_m3u8.test.mjs', 'dw_mp4.test.mjs', 'dw_signal.test.mjs'])
+    it(`should find exactly the five files that run the main function for real (dw_container, dw_fragment, dw_m3u8, dw_mp4, dw_signal), so a new one can not slip in unnoticed`, function() {
+        assert.strict.deepStrictEqual(needFfmpeg(), ['dw_container.test.mjs', 'dw_fragment.test.mjs', 'dw_m3u8.test.mjs', 'dw_mp4.test.mjs', 'dw_signal.test.mjs'])
     })
 
     it(`should get ffmpeg.exe in the before hook of each such file through ensureFfmpeg with this.timeout(FFMPEG_BUDGET_MS), before the mirror is set and before any case`, function() {
@@ -71,12 +71,14 @@ describe(`test network guard (R6)`, function() {
         }
     })
 
-    it(`should run dw_container offline once ffmpeg.exe is ready, with samples made on the spot`, function() {
-        let c = read(path.join(fdTest, 'dw_container.test.mjs'))
-        for (let k of [`process.env.W_BIN_OFFLINE = '1'`, 'startMediaServer(', 'isolateExternal()']) {
-            assert.strict.equal(c.includes(k), true, k)
+    it(`should run dw_container, dw_fragment and dw_signal offline once ffmpeg.exe is ready, with samples made on the spot`, function() {
+        for (let v of ['dw_container.test.mjs', 'dw_fragment.test.mjs', 'dw_signal.test.mjs']) {
+            let c = read(path.join(fdTest, v))
+            for (let k of [`process.env.W_BIN_OFFLINE = '1'`, 'startMediaServer(', 'isolateExternal()']) {
+                assert.strict.equal(c.includes(k), true, `${v} lacks ${k}`)
+            }
+            assert.strict.equal(/https?:\/\//.test(c), false, v) //不含任何網址
         }
-        assert.strict.equal(/https?:\/\//.test(c), false) //不含任何網址
     })
 
     it(`should leave the YouTube integration tests in place (not skipped by default) and document their need of the external network in README and the rulebook`, function() {

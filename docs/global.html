@@ -29,7 +29,7 @@
 <nav >
     
     
-    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#WDwloadDlp">WDwloadDlp</a></li><li><a href="global.html#dwloadSubtitle">dwloadSubtitle</a></li><li><a href="global.html#ensureBins">ensureBins</a></li><li><a href="global.html#parseDlpError">parseDlpError</a></li><li><a href="global.html#parseSubJson3">parseSubJson3</a></li><li><a href="global.html#pickSubTrack">pickSubTrack</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#WDwloadDlp">WDwloadDlp</a></li><li><a href="global.html#dwloadSubtitle">dwloadSubtitle</a></li><li><a href="global.html#ensureBins">ensureBins</a></li><li><a href="global.html#parseDlpError">parseDlpError</a></li><li><a href="global.html#parseSubJson3">parseSubJson3</a></li><li><a href="global.html#pickSubTrack">pickSubTrack</a></li><li><a href="global.html#watchFragments">watchFragments</a></li></ul>
     
 </nav>
 
@@ -151,13 +151,14 @@
 就位時先於fp之同夾寫入暫存檔再改名取代，失敗或中斷時既有之fp不變；
 同一行程內有較晚開始而fp為同一位置之調用時(例如逾時後重試)，較早之調用不寫入fp並以[superseded] reject，不論較晚之調用是否成功；不同行程之間不協調；
 fp之實際位置(上層資料夾之連結與fp本身之連結)於調用當時定案，下載期間連結改指他處者仍寫入調用當時之位置；
+以分段供應之來源(HLS、DASH)有片段重試後仍取不到者，不存下不完整之檔案，以[fragmentMissing] reject，見opt.skipMissingFragments；
 不讀使用者之yt-dlp設定檔；不設整體逾時，需要限時或取消者給opt.signal，例如AbortSignal.timeout(毫秒)</p></li></ul></dd>
     
 
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="WDwloadDlp.mjs.html">WDwloadDlp.mjs</a>, <a href="WDwloadDlp.mjs.html#line445">line 445</a>
+        <a href="WDwloadDlp.mjs.html">WDwloadDlp.mjs</a>, <a href="WDwloadDlp.mjs.html#line478">line 478</a>
     </li></ul></dd>
     
 
@@ -453,6 +454,46 @@ fp之實際位置(上層資料夾之連結與fp本身之連結)於調用當時�
 
         <tr>
             
+                <td class="name"><code>skipMissingFragments</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Boolean</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    <code>false</code>
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入來源缺片段時是否仍存下其餘片段，須為true才生效；false者，來源所列之片段(HLS之播放清單，DASH之SegmentTimeline、SegmentList)缺任一段即終止下載並以[fragmentMissing] reject，既有之fp不變；DASH之清單只給編號規則與片長者，片段數為依各Period之片長推算所得，某一軌於其Period之最末連續數段回404視為該軌於該Period到此為止而不算缺段，其餘同前；true者不判定，缺片段之檔案亦存為fp並resolve；非布林值或讀取拋錯者視為未給，預設false</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
                 <td class="name"><code>signal</code></td>
             
 
@@ -526,7 +567,7 @@ fp之實際位置(上層資料夾之連結與fp本身之連結)於調用當時�
                 </td>
             
 
-            <td class="description last"><p>輸入是否於opt.funProg、opt.maxRes為非預期之輸入時輸出警告，須為true才生效，警告不含傳入之值，同一行程各選項只警告一次，預設false</p></td>
+            <td class="description last"><p>輸入是否於opt.funProg、opt.maxRes、opt.skipMissingFragments為非預期之輸入時輸出警告，須為true才生效，警告不含傳入之值，同一行程各選項只警告一次，預設false</p></td>
         </tr>
 
     
@@ -599,7 +640,7 @@ fp之實際位置(上層資料夾之連結與fp本身之連結)於調用當時�
 
         
 <div class="param-desc">
-    <p>回傳Promise，resolve回傳成功訊息，因opt.signal取消者reject回傳signal.reason原值，其餘reject回傳錯誤訊息字串，首行固定為<code>[代碼] 說明與處置</code>供調用方判斷錯誤類型，代碼可為osNotSupported、invalidUrl、invalidFp、invalidSignal、exeNotReady、workFolderFailed、outputNotFound、remuxFailed、superseded、copyFailed，以及yt-dlp執行失敗時由parseDlpError分類之unsupportedUrl、unavailable、botCheck、remuxFailed、sslFailed、dnsFailed、connectFailed、http403、http404、httpError、dlpFailed、execFailed；次行起為細節，yt-dlp執行失敗時依序為下載進度(有fragment資訊時)與yt-dlp之ERROR、WARNING原文，其餘只含固定詞彙與錯誤碼，不含路徑與檔案內容</p>
+    <p>回傳Promise，resolve回傳成功訊息，因opt.signal取消者reject回傳signal.reason原值，其餘reject回傳錯誤訊息字串，首行固定為<code>[代碼] 說明與處置</code>供調用方判斷錯誤類型，代碼可為osNotSupported、invalidUrl、invalidFp、invalidSignal、exeNotReady、workFolderFailed、fragmentMissing、outputNotFound、remuxFailed、superseded、copyFailed，以及yt-dlp執行失敗時由parseDlpError分類之unsupportedUrl、unavailable、botCheck、remuxFailed、sslFailed、dnsFailed、connectFailed、http403、http404、httpError、dlpFailed、execFailed；次行起為細節，yt-dlp執行失敗時依序為下載進度(有fragment資訊時)與yt-dlp之ERROR、WARNING原文，fragmentMissing時依序為下載進度(有fragment資訊時)與各軌所缺片段之編號及HTTP狀態，其餘只含固定詞彙與錯誤碼，不含路徑與檔案內容</p>
 </div>
 
 
@@ -647,7 +688,7 @@ YouTube對字幕下載會限流(HTTP 429，機器翻譯軌尤甚)，本函數不
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="WDwloadDlp.mjs.html">WDwloadDlp.mjs</a>, <a href="WDwloadDlp.mjs.html#line957">line 957</a>
+        <a href="WDwloadDlp.mjs.html">WDwloadDlp.mjs</a>, <a href="WDwloadDlp.mjs.html#line1051">line 1051</a>
     </li></ul></dd>
     
 
@@ -1255,14 +1296,14 @@ test()
     <dt class="tag-description">Description:</dt>
     <dd class="tag-description"><ul class="dummy"><li><p>由yt-dlp之stderr提取錯誤並分類，組成調用方易讀之錯誤訊息</p>
 <p>回傳字串首行固定為<code>[代碼] 說明與處置</code>，供調用方判斷錯誤類型，次行起依序為下載進度(有fragment資訊時)、yt-dlp之ERROR原文、WARNING原文(去重後最多3行)</p>
-<p>原文所帶網址之查詢值與帳密皆已遮蔽，見opt.url</p>
-<p>代碼可為unsupportedUrl、unavailable、botCheck、remuxFailed、sslFailed、dnsFailed、connectFailed、http403、http404、httpError，有ERROR但不屬前述者為dlpFailed，無任何ERROR者為execFailed</p></li></ul></dd>
+<p>原文所帶網址之查詢參數、#片段與帳密皆已遮蔽，見opt.url</p>
+<p>代碼可為unsupportedUrl、unavailable、botCheck、remuxFailed、sslFailed、dnsFailed、connectFailed、http403、http404、httpError，有ERROR但不屬前述者為dlpFailed，無任何ERROR者為execFailed；給了opt.missing者一律為fragmentMissing，次行起為下載進度與opt.missing，不取stderr</p></li></ul></dd>
     
 
     
     <dt class="tag-source">Source:</dt>
     <dd class="tag-source"><ul class="dummy"><li>
-        <a href="parseDlpError.mjs.html">parseDlpError.mjs</a>, <a href="parseDlpError.mjs.html#line120">line 120</a>
+        <a href="parseDlpError.mjs.html">parseDlpError.mjs</a>, <a href="parseDlpError.mjs.html#line132">line 132</a>
     </li></ul></dd>
     
 
@@ -1481,7 +1522,7 @@ console.log(parseDlpError(stderr, { nnf: 24, naf: 406 }))
                 </td>
             
 
-            <td class="description last"><p>輸入本次下載之網址字串，其查詢值(4字元以上)與帳密於訊息內以***取代，未給者只去除訊息內各網址之查詢參數與#片段並遮蔽帳密，預設''</p></td>
+            <td class="description last"><p>輸入本次下載之網址字串，其查詢值(4字元以上)、密碼(4字元以上)、以冒號相連之帳號與密碼於訊息內單獨出現者以***取代，單獨出現之帳號不取代；未給者只去除訊息內各網址之查詢參數與#片段並遮蔽網址內之帳密，預設''</p></td>
         </tr>
 
     
@@ -1602,6 +1643,46 @@ console.log(parseDlpError(stderr, { nnf: 24, naf: 406 }))
             
 
             <td class="description last"><p>輸入全部須下載fragment數，影音分軌者為已開始下載之各軌之和，0代表尚未進入fragment下載階段，預設0</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>missing</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">String</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    <code>''</code>
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入來源缺片段之說明字串(見watchFragments之getMissing)，空字串代表無缺片段，預設''</p></td>
         </tr>
 
     
@@ -2011,6 +2092,262 @@ event之tStartMs缺漏或非有效數字時，沿用前一段落之tMs(首段為
 
 
         
+            
+
+    
+
+    <h4 class="name" id="watchFragments"><span class="type-signature"></span>watchFragments<span class="signature">(opt<span class="signature-attributes">opt</span>)</span><span class="type-signature"> &rarr; {Object}</span></h4>
+
+    
+
+
+
+
+<dl class="details">
+    
+    <dt class="tag-description">Description:</dt>
+    <dd class="tag-description"><ul class="dummy"><li><p>由yt-dlp與其所起之ffmpeg的輸出，判定來源是否缺片段；兩者遇片段取不到時皆略過並以離開碼0結束，故不能由離開碼得知</p>
+<p>片段為清單所列者(HLS之播放清單，DASH之SegmentTimeline、SegmentList)，缺任一段即為不完整；
+DASH之清單只給編號規則與片長者，片段數由yt-dlp以各Period之片長推算，而各軌之實際長度常不相同，故某一軌於其Period之最末連續數段回404者為該軌於該Period到此為止，不算缺段；中間缺段、末段為404以外之狀態、第1個媒體片段即缺者為不完整。有多個Period者逐一判定，其界線由初始化片段得知，清單未給初始化片段者整軌視為一個Period</p></li></ul></dd>
+    
+
+    
+    <dt class="tag-source">Source:</dt>
+    <dd class="tag-source"><ul class="dummy"><li>
+        <a href="watchFragments.mjs.html">watchFragments.mjs</a>, <a href="watchFragments.mjs.html#line125">line 125</a>
+    </li></ul></dd>
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+    <h5 class="h5-examples">Example</h5>
+    
+    <pre class="prettyprint"><code>import watchFragments from './src/watchFragments.mjs'
+
+let w = watchFragments()
+w.putOut('[hlsnative] Total fragments: 4')
+w.putOut('[download] Destination: dl.mp4')
+w.putOut('[download] Got error: HTTP Error 404: Not Found. Retrying fragment 2 (10/10)...')
+console.log(w.putOut('[download] fragment not found; Skipping fragment 2 ...'))
+// true
+console.log(w.getMissing())
+// track 1: fragments are listed by the source, missing 2 (HTTP 404) of 4</code></pre>
+
+
+
+
+    <h5 class="h5-parameters">Parameters:</h5>
+    
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+        <th>Attributes</th>
+        
+
+        
+        <th>Default</th>
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>opt</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">Object</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    <code>{}</code>
+                
+                </td>
+            
+
+            <td class="description last"><p>輸入設定物件，預設{}</p>
+                <h6>Properties</h6>
+                
+
+<table class="params">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+        <th>Attributes</th>
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>getFragments</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">function</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+
+            <td class="description last"><p>輸入取得片段清單之函數，傳入該軌之輸出檔名，回傳yt-dlp資訊內該軌之片段陣列(每項可含url或path、duration)，供判定DASH之片段為清單所列或推算；只於該軌有片段被略過時呼叫，每軌至多1次；未給或取不到者視為推算且只有一個Period</p></td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+            </td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<h5 class="h5-returns">Returns:</h5>
+
+        
+<div class="param-desc">
+    <p>回傳物件，putOut(列)、putErr(列)各收yt-dlp之stdout、stderr之1列，回傳是否已可確定不完整之布林值；getMissing(ended)回傳各不完整之軌的說明字串(每軌1行，有多個Period者為每個不完整之Period各1行，只含固定詞彙與數字)，皆完整者為空字串，ended為下載是否已結束之布林值，未結束者不判定仍可能為該軌結尾之片段</p>
+</div>
+
+
+
+<dl class="param-type">
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">Object</span>
+
+
+
+    </dd>
+</dl>
+
+    
+
+
+
+        
     
 
     
@@ -2030,7 +2367,7 @@ event之tStartMs缺漏或非有效數字時，沿用前一段落之tMs(首段為
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Thu Dec 31 2026 21:36:12 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
+    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Sat Jan 02 2027 22:05:14 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
 </footer>
 
 <script>prettyPrint();</script>

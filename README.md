@@ -27,7 +27,7 @@ A download tool for video.
 
 | 名稱 | 參數 | 說明 |
 | --- | --- | --- |
-| WDwloadDlp | url, fp, [opt], [opt.funProg], [opt.maxRes], [opt.signal], [opt.debug], [opt.funLog] | 下載video檔案，存為mp4，核心調用yt-dlp，只能用於Windows作業系統 |
+| WDwloadDlp | url, fp, [opt], [opt.funProg], [opt.maxRes], [opt.skipMissingFragments], [opt.signal], [opt.debug], [opt.funLog] | 下載video檔案，存為mp4，核心調用yt-dlp，只能用於Windows作業系統 |
 | ensureBins | [opt] | 取得本套件之外部執行檔yt-dlp.exe: 首次使用時自GitHub主幹(master)下載(或自鏡像取得)，以清單之SHA-256與大小校驗，之後自快取取得(亦校驗) |
 
 <!-- wpt:api:end -->
@@ -131,6 +131,13 @@ test()
 - **`opt.funProg`**:進度函數 `(prog, nn, na) => {}`,`prog` 為百分比(不倒退)、`nn` 為已下載片段數、`na` 為片段總數(無片段資訊時 `nn` 為百分比、`na` 為 100);影音分軌者 `nn` 與 `na` 為已開始下載之各軌之和,故 `na` 可能於下一軌開始時增加;完成時以 `prog` 為 100、`nn` 與 `na` 皆為全部軌之總數呼叫一次.
   - 進度函數不影響下載:拋錯或回傳之 Promise 被拒時,下載與其後之回報照常,每次下載只以 `console.log` 印出第 1 次之失敗(固定訊息,附遮蔽後之原錯誤).故不能以拋錯中止下載,要中止者用 `opt.signal`.
 - **`opt.maxRes`**:畫質上限(正整數,單位 px),即一般所稱 720p 之 720,為畫面短邊之像素數(直式影片為寬).取不逾此值之最高畫質;全部格式皆逾此值者取其中最低者,不會因此失敗;來源未提供畫質資訊者不受影響.未給或非正整數者取最高畫質,長片可達數 GB.例:`await WDwloadDlp(url, './test.mp4', { maxRes: 720 })`.
+- **`opt.skipMissingFragments`**:來源缺片段時是否仍存下其餘片段(布林,預設 `false`).以分段供應之來源(HLS、DASH)有片段重試後仍取不到時:
+  - 預設即終止下載並以 `[fragmentMissing]` reject,既有之 `fp` 不變,不把缺片段之檔案當成完整者存下.
+  - 給 `true` 者不判定,略過取不到之片段,把其餘存為 `fp` 並 resolve `'ok'`;檔案於缺片段處少一段畫面或聲音,且不另行告知缺哪幾段.
+  - **清單列出各片段者**(HLS 之播放清單,DASH 之 `SegmentTimeline`、`SegmentList`):缺任一段即為不完整.
+  - **清單只給編號規則與片長者**(DASH):片段數由片長推算,而各軌之實際長度常不相同,故某一軌最末連續數段回 404 者視為該軌到此為止,照常完成;缺中間之片段、取不到而狀態不是 404、某一軌之第 1 段即取不到者,為不完整.分為多個 `Period`(例如正片中插有廣告)者,片段數依各 `Period` 之片長推算,故以[某一軌於某一 `Period`]為單位,逐一依前述判定.
+  - 已知限制:DASH 以 `SegmentTimeline`、`SegmentList` 列出,而各段等長且以連號命名者,`yt-dlp` 所給之資訊與只給編號規則者相同,無從分辨,依後者處置:其最末連續數段為 404 時會視為該軌到此為止.
+  - 已知限制:DASH 分為多個 `Period` 而清單未給初始化片段(`initialization`)者,`yt-dlp` 所給之資訊看不出各 `Period` 之界線,整軌視為一個 `Period`,故非最後一個 `Period` 之軌尾若本就不存在(404),會視為缺中間之片段而失敗;確認內容完整者可給 `true`.
 - **`opt.signal`**:取消用之 `AbortSignal`,見〈取消與限時〉.
 - **`opt.debug`、`opt.funLog`**:`opt` 須為一般物件且只讀其自有屬性,非預期之輸入視為未給、不報錯(`opt.signal` 除外);`debug: true` 時另輸出一次警告(出口為 `funLog(msg, { fn, reason, key })` 或 `console.warn`,不含傳入之值).
 - **錯誤**:除因 `opt.signal` 取消者外,皆 reject 字串,首行為 `[代碼] 說明與處置`,請以代碼判斷錯誤類型:
@@ -143,6 +150,7 @@ test()
 | `invalidSignal` | 給了 `opt.signal` 而不是 `AbortSignal`,或讀取時拋錯(尚未下載) | 無 |
 | `exeNotReady` | 取不到 `yt-dlp.exe` 或 `ffmpeg.exe`(見〈外部執行檔〉) | 錯誤碼與說明 |
 | `workFolderFailed` | 無法在系統暫存夾(環境變數 `TEMP`)下建立工作夾,或 `TEMP` 之路徑過長(逾 223 字元)(尚未下載) | 固定說明加錯誤碼;路徑過長者為長度上限 |
+| `fragmentMissing` | 來源缺片段,檔案不完整而未存下;請稍後重試,或給 `opt.skipMissingFragments: true` 存下其餘 | 下載進度(有片段資訊時),其後每軌 1 行:所缺片段之編號與 HTTP 狀態,如 `track 1: fragments are listed by the source, missing 2-4 (HTTP 403) of 4`;DASH 分為多個 `Period` 者,每個不完整之 `Period` 各 1 行,如 `track 1 period 2: fragments are counted from the duration, missing 7 (HTTP 404) of 10`(編號與總數為整軌者) |
 | `outputNotFound` | yt-dlp 正常結束而找不到下載之檔案 | 固定說明 |
 | `remuxFailed` | 下載之內容無法放進 mp4 容器(例如 vp8 之 webm、圖片),或影音合併失敗 | yt-dlp 之 ERROR、WARNING 原文,或固定說明 |
 | `superseded` | 同一行程內有較晚開始而 `fp` 相同之呼叫,本次結果未寫入 | 無 |
@@ -150,7 +158,7 @@ test()
 | `botCheck` | 網站要求登入以確認不是機器人,多因同一網路之請求過多;請稍後再試或改由其他網路 | 同下列 |
 | `unsupportedUrl`、`unavailable`、`sslFailed`、`dnsFailed`、`connectFailed`、`http403`、`http404`、`httpError`、`dlpFailed`、`execFailed` | yt-dlp 執行失敗 | 下載進度(有片段資訊時)與 yt-dlp 之 ERROR、WARNING 原文;`execFailed`(無 ERROR)為行程之結束原因與輸出末段 |
 
-除 yt-dlp 執行失敗者外,訊息不含路徑與檔案內容.yt-dlp 原文所帶之網址只保留來源與路徑,`url` 之查詢參數值(4 字元以上)與帳密單獨出現於原文者以 `***` 取代,故訊息可直接寫入記錄;影片代碼位於查詢參數者(如 `watch?v=…`)亦被取代,需要時由呼叫端自行記錄所下載之網址.
+除 yt-dlp 執行失敗者外,訊息不含路徑與檔案內容.yt-dlp 原文所帶之網址只保留來源與路徑,查詢參數、`#` 片段與帳密皆不出現;`url` 之查詢參數值與密碼(皆為 4 字元以上)、以冒號相連之帳號與密碼,單獨出現於原文者以 `***` 取代.單獨出現之帳號不取代(帳號多為常見之詞,取代會使訊息無法閱讀),帳號本身即為權杖者請勿直接記錄訊息.影片代碼位於查詢參數者(如 `watch?v=…`)亦被取代,需要時由呼叫端自行記錄所下載之網址.
 
 ## 下載字幕
 
@@ -221,8 +229,8 @@ await WDwloadDlp('https://www.youtube.com/watch?v=jfXg5ZslKg4', './test.mp4', { 
 - 同一 `signal` 可供多次呼叫共用,結束後不在其上留下監聽.
 - 未給、`undefined` 或 `null` 為不可取消.給了而不是 `AbortSignal`(例如誤傳 `AbortController`)者以 `[invalidSignal]` reject,不視為未給.
 - 同一 `fp` 較晚之呼叫開始下載後才取消者,較早之呼叫仍以 `[superseded]` reject.
-- 取消至 reject 通常在 1 秒內;工作夾仍被占用時最多再等約 5 秒,仍刪不掉者留待之後之呼叫清除(見〈外部執行檔〉).
-- `yt-dlp.exe` 每次執行先在暫存夾解壓約 30 MB 之 `_MEI…` 資料夾,被強制終止時不會自行刪除.故給了 `opt.signal` 時,yt-dlp 之 `TEMP`、`TMP` 改指到工作夾,使其隨工作夾刪除.已知限制:`TEMP` 逾 115 字元者不改(路徑過長會使 yt-dlp 無法啟動),取消時會在 `TEMP` 留下該資料夾.
+- 取消至 reject 通常在 1 秒內;工作夾仍被占用時最多再等約 5 秒,因其他原因刪不掉者不等待;仍刪不掉者留待之後之呼叫清除(見〈外部執行檔〉).
+- `yt-dlp.exe` 每次執行先在暫存夾解壓約 30 MB 之 `_MEI…` 資料夾,被強制終止時不會自行刪除.故可能終止 yt-dlp 時(給了 `opt.signal`,或 `WDwloadDlp` 未給 `opt.skipMissingFragments: true`),yt-dlp 之 `TEMP`、`TMP` 改指到工作夾,使其隨工作夾刪除.已知限制:`TEMP` 逾 115 字元者不改(路徑過長會使 yt-dlp 無法啟動),取消或因缺片段而終止時會在 `TEMP` 留下該資料夾.
 
 ## 外部執行檔
 
@@ -270,8 +278,9 @@ catch (err) {
 
 | 測試 | 需要 | 說明 |
 |---|---|---|
-| `dw_mp4`、`dw_m3u8`、`dw_container`、`dw_signal` | `ffmpeg.exe`(約 122 MB) | 真跑 `WDwloadDlp` 需要真 `ffmpeg.exe`.一律經共用取得點 `test/tools/ffmpegBins.mjs`(`ensureFfmpeg()`)於 `before` 取得,時限依 `wsemi`(1.9.76 起)之 `fsEnsureBinsBudget` 依 `w-ffmpeg` 之清單求得(鎖等候上限約 61 分;並行時最壞要先等他方、他方失敗才自行取得,故 `before` 取其 `concurrent: true` 之值約 122 分;不沿用全域 180 秒,每檔下載上限取 `fsEnsureBins` 之預設).快取在 `node_modules/w-ffmpeg/bin-cache`,`w-ffmpeg` 升版即清空,故升版後之首次跟跑會重新下載.取得走 `w-ffmpeg`(1.0.61 起)之公開入口 `WFfmpeg.ensureBins`,平行執行時由 `wsemi`(1.9.75 起)之 `fsEnsureBins` 跨程序鎖保證只下載一次(一個程序下載,其餘等候後讀快取).`W_DLP_TEST_TRACE=<檔案>` 時逐行記錄取得事件,`node test/tools/ffmpegTrace.mjs <檔案>` 彙總各分片之下載次數與等候鎖之程序 |
+| `dw_mp4`、`dw_m3u8`、`dw_container`、`dw_fragment`、`dw_signal` | `ffmpeg.exe`(約 122 MB) | 真跑 `WDwloadDlp` 需要真 `ffmpeg.exe`.一律經共用取得點 `test/tools/ffmpegBins.mjs`(`ensureFfmpeg()`)於 `before` 取得,時限依 `wsemi`(1.9.76 起)之 `fsEnsureBinsBudget` 依 `w-ffmpeg` 之清單求得(鎖等候上限約 61 分;並行時最壞要先等他方、他方失敗才自行取得,故 `before` 取其 `concurrent: true` 之值約 122 分;不沿用全域 180 秒,每檔下載上限取 `fsEnsureBins` 之預設).快取在 `node_modules/w-ffmpeg/bin-cache`,`w-ffmpeg` 升版即清空,故升版後之首次跟跑會重新下載.取得走 `w-ffmpeg`(1.0.61 起)之公開入口 `WFfmpeg.ensureBins`,平行執行時由 `wsemi`(1.9.75 起)之 `fsEnsureBins` 跨程序鎖保證只下載一次(一個程序下載,其餘等候後讀快取).`W_DLP_TEST_TRACE=<檔案>` 時逐行記錄取得事件,`node test/tools/ffmpegTrace.mjs <檔案>` 彙總各分片之下載次數與等候鎖之程序 |
 | `dw_container` | 無需外網(`ffmpeg.exe` 之取得見上一列) | 以真 `yt-dlp.exe` 與真 `ffmpeg.exe` 驗各容器換為 mp4、影音分軌之合併、不讀使用者設定檔、暫存夾名稱含特殊字元.樣本於測試開始時由 `ffmpeg.exe` 產生,由只綁 `127.0.0.1` 之服務(`test/tools/mediaServer.mjs`)供應;備妥 `ffmpeg.exe` 後設 `W_BIN_OFFLINE=1`,故不取 GitHub 主幹清單 |
+| `dw_fragment` | 無需外網(`ffmpeg.exe` 之取得見第 1 列) | 以真 `yt-dlp.exe` 與真 `ffmpeg.exe` 驗來源缺片段時之結果(HLS、DASH、由 `ffmpeg.exe` 下載者),並釘住所依據之 `ffmpeg.exe` 輸出字樣.樣本與服務同 `dw_container` |
 | `dw_signal` | 無需外網(`ffmpeg.exe` 之取得見第 1 列) | 以真 `yt-dlp.exe` 與真 `ffmpeg.exe` 驗下載中取消:行程與其子孫皆已結束、工作夾已刪、`fp` 原檔不變.樣本與服務同 `dw_container` |
 | `dw_m3u8`、`dw_subtitle`(`[noSubtitle]` 案) | 樣本無需外網 | m3u8 樣本(`w-demores` 之 `aigen_hls`)由本機 HTTP 服務(`test/tools/sampleServer.mjs`,只綁 `127.0.0.1`,樣本分段在 `test/fixtures/hls/`)供應,不連 CDN;測試期間 `yt-dlp.exe` 之對外請求一律經不通之代理(只有 `127.0.0.1` 直連),與網路是否暢通無關.限制:該代理只截斷 `yt-dlp.exe`;Node 自身之 `fetch` 不受影響,故 `WDwloadDlp` 仍會取 GitHub 主幹清單(取不到時退回基準清單),`dw_m3u8` 之 `ffmpeg.exe` 取得見第 1 列 |
 | `dw_mp4`、`dw_subtitle`(YouTube 之 6 案:手動軌、短網址與 `list` 參數、原文自動軌、機器翻譯、頻道頁、不存在之影片) | **外網**(YouTube) | 本套件核心功能之整合測試,下載 YouTube 真實影片與字幕,**須外網;網路不穩或影片變動時會紅**,不改為預設略過.只有 YouTube 當下之限制(`HTTP Error 429` 限流與 `[botCheck]`)標 pending |
@@ -313,6 +322,13 @@ catch (err) {
   - `fp` 之實際位置改於呼叫當時定案:下載期間其上層資料夾之連結改指他處時,原先寫入改指後之位置(可能蓋掉較晚開始之呼叫的結果),現在寫入呼叫當時之位置.下載期間 `fp` 本身才被換成符號連結者,原先寫入其所指之檔案,現在以 `[copyFailed]` reject.
   - `TEMP` 路徑逾 223 字元者改於建立工作夾之前以 `[workFolderFailed]` reject;原先一律以 `[execFailed]` reject(yt-dlp 無法啟動).
   - 就位失敗且同夾之暫存檔刪不掉者,`[copyFailed]` 多一行說明與錯誤碼;首行與次行不變.
+- 晚於 1.0.126 之版本:
+  - 來源缺片段者(HLS、DASH,判定見〈下載影音〉之 `opt.skipMissingFragments`)改以新代碼 `[fragmentMissing]` reject,既有之 `fp` 不變;原先略過所缺者,存下其餘並 resolve `'ok'`.要維持原先之行為者給 `opt.skipMissingFragments: true`.
+  - HLS 之全部片段皆取不到者,由 `[dlpFailed]` 改為 `[fragmentMissing]`.
+  - 未給 `opt.signal` 之 `WDwloadDlp` 呼叫,yt-dlp 之 `TEMP`、`TMP` 亦改指到工作夾(原先只在給了 `opt.signal` 時);給 `opt.skipMissingFragments: true` 而未給 `opt.signal` 者不變.
+  - 因 `opt.signal` 而遭拒之呼叫(無效,或呼叫時已中止)不再讀取其餘選項,故不輸出 `opt.funProg`、`opt.maxRes`、`opt.langs` 等之 `opt.debug` 警告,亦不用掉其每行程一次之額度;reject 之值不變.
+  - 失敗訊息內 yt-dlp 之原文去除網址之查詢參數與 `#` 片段時,保留網址後緊接之標點(至多 3 個,如 `),`);原先一併去除.查詢參數值與帳密仍不出現.
+  - 取消後工作夾因占用以外之原因刪不掉者,立即以取消之原因 reject;原先亦重試約 5 秒.
 
 ## Documentation
 To view documentation or get support, visit [docs](https://yuda-lyu.github.io/w-dwload-dlp/global.html).
