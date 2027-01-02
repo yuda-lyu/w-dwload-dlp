@@ -29,7 +29,7 @@
 <nav >
     
     
-    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#WDwloadDlp">WDwloadDlp</a></li><li><a href="global.html#dwloadSubtitle">dwloadSubtitle</a></li><li><a href="global.html#ensureBins">ensureBins</a></li><li><a href="global.html#parseDlpError">parseDlpError</a></li><li><a href="global.html#parseSubJson3">parseSubJson3</a></li><li><a href="global.html#pickSubTrack">pickSubTrack</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Global</h3><ul><li><a href="global.html#WDwloadDlp">WDwloadDlp</a></li><li><a href="global.html#dwloadSubtitle">dwloadSubtitle</a></li><li><a href="global.html#ensureBins">ensureBins</a></li><li><a href="global.html#parseDlpError">parseDlpError</a></li><li><a href="global.html#parseSubJson3">parseSubJson3</a></li><li><a href="global.html#pickSubTrack">pickSubTrack</a></li><li><a href="global.html#watchFragments">watchFragments</a></li></ul>
     
 </nav>
 
@@ -53,6 +53,7 @@ import get from 'lodash-es/get.js'
 import size from 'lodash-es/size.js'
 import sumBy from 'lodash-es/sumBy.js'
 import each from 'lodash-es/each.js'
+import filter from 'lodash-es/filter.js'
 import every from 'lodash-es/every.js'
 import isArray from 'lodash-es/isArray.js'
 import isPlainObject from 'lodash-es/isPlainObject.js'
@@ -67,6 +68,7 @@ import iseint from 'wsemi/src/iseint.mjs'
 import isfun from 'wsemi/src/isfun.mjs'
 import isErr from 'wsemi/src/isErr.mjs'
 import isAbortSignal from 'wsemi/src/isAbortSignal.mjs'
+import isbol from 'wsemi/src/isbol.mjs'
 import cint from 'wsemi/src/cint.mjs'
 import cdbl from 'wsemi/src/cdbl.mjs'
 import chkPath from 'wsemi/src/chkPath.mjs'
@@ -89,6 +91,7 @@ import fsDeleteFolderSafe from 'wsemi/src/fsDeleteFolderSafe.mjs'
 import WFfmpeg from 'w-ffmpeg'
 import ensureBins from './ensureBins.mjs'
 import parseDlpError from './parseDlpError.mjs'
+import watchFragments from './watchFragments.mjs'
 import pickSubTrack from './pickSubTrack.mjs'
 import parseSubJson3 from './parseSubJson3.mjs'
 
@@ -109,18 +112,25 @@ let reWork = /^\d{14}-[0-9A-Za-z]{6}$/
 //yt-dlp之-o會展開%(欄位)s、%環境變數%與$環境變數, 故引數內一律只給相對檔名, 工作夾改以子行程之工作目錄(cwd)指定, 暫存夾路徑含%或$者才不會被改寫(規則R3)
 let fnAny = 'dl'
 
+//fnFragments, yt-dlp於開始下載前寫出各軌片段清單之檔名(不以fnAny為前綴, 不會被當成結果檔); 供判定DASH之片段為清單所列或由片長推算(規則R14)
+//tmplFragments, 其內容之範本, 每部影片1列JSON: [{ format_id, fragments }, [各軌之{ format_id, fragments }]], 非影音分軌者片段於第1項, 第2項為字串
+let fnFragments = 'fragments.json'
+let tmplFragments = 'before_dl:[%(.{format_id,fragments})j,%(requested_formats.:.{format_id,fragments}|)j]'
+
 //LEN_CWD_MAX, 工作夾(yt-dlp行程之工作目錄)絕對路徑之長度上限, Windows不能以更長之資料夾作為行程之工作目錄
 //LEN_CWD_ADD, 工作夾較暫存夾(TEMP)多出之長度, 即'\w-dwload-dlp\'與工作夾名(時間14碼、連字號、隨機6碼)
 const LEN_CWD_MAX = 258
 const LEN_CWD_ADD = 35
 
-//LEN_TEMP_MAX, 給了opt.signal時, 工作夾絕對路徑不逾此長度者才兼作yt-dlp行程之暫存夾(見getOptAbort)
+//LEN_TEMP_MAX, 可能終止yt-dlp時, 工作夾絕對路徑不逾此長度者才兼作yt-dlp行程之暫存夾(見getOptAbort)
 //yt-dlp.exe為單檔執行檔, 每次先解壓至暫存夾下之_MEI夾, 其內路徑最長者(含_MEI夾名)為86字元(2026.12.12實測), 合計逾259字元即無法啟動; 取150為各版本之檔名差異留餘裕
 const LEN_TEMP_MAX = 150
 
 //MS_DEL_WAIT, N_DEL_MAX, 中止後刪除工作夾之重試間隔(ms)與次數上限: 剛被強制結束之行程其檔案仍可能被占用, 實測至多約1.2秒才刪得掉
+//CODES_DEL_BUSY, 刪除資料夾時之占用類錯誤碼(同fsDeleteFolderSafe所重試者), 只有此類可能於稍後成功
 const MS_DEL_WAIT = 100
 const N_DEL_MAX = 50
+const CODES_DEL_BUSY = ['EBUSY', 'EPERM', 'EACCES', 'ENOTEMPTY']
 
 //reDest, yt-dlp於每軌開始下載(含同一軌重來)時印出輸出檔名之列
 let reDest = /^\[download\] Destination: (.+)$/
@@ -190,7 +200,26 @@ function untilAbort(signal, fun) {
 }
 
 
-//getOptAbort, 給了signal時另交給execProcess之設定: signal使中止時終止yt-dlp與其子孫(含ffmpeg), 待其結束才拒絕;
+//linkAbort, 建立本次下載專用之中止來源, 使本套件自行終止yt-dlp(來源缺片段)與使用者取消走同一套機制: signal為其AbortSignal, 使用者之signal(可為null)中止時以同一原因一併中止;
+//stop(reason)自行中止, unlink()移除於使用者之signal上之監聽
+function linkAbort(signalUser) {
+    let ctl = new AbortController()
+    let onAbort = () => {
+        ctl.abort(signalUser.reason)
+    }
+    if (signalUser !== null) {
+        signalUser.addEventListener('abort', onAbort, { once: true })
+    }
+    let unlink = () => {
+        if (signalUser !== null) {
+            signalUser.removeEventListener('abort', onAbort)
+        }
+    }
+    return { signal: ctl.signal, stop: (reason) => ctl.abort(reason), unlink }
+}
+
+
+//getOptAbort, signal非null(可能終止yt-dlp)時另交給execProcess之設定: signal使中止時終止yt-dlp與其子孫(含ffmpeg), 待其結束才拒絕;
 //env使yt-dlp.exe之解壓夾(約30MB, 正常結束時由其自行刪除, 被強制結束時遺留)落在工作夾內而隨之刪除, 工作夾路徑過長者不改(否則無法啟動), 其解壓夾留在暫存夾
 function getOptAbort(signal, fdWork) {
     if (signal === null) {
@@ -237,6 +266,7 @@ function strFsError(err) {
 
 
 //mkLines, 把分段到達之輸出以整列(去除前後空白, 略過空列)交給funLine: put(文字)收一段, 未以換行結尾之部分留待下一段; end()於輸出結束時交出最後未換行之一列
+//\r亦視為換行: ffmpeg之進度列(stderr)以\r結尾, 其後之訊息接在同一列
 //子行程之輸出可在任一處被切開, 不緩衝則半列會被當成一列解析(進度列缺片段資訊、format(s):列缺格式), 致進度錯誤
 function mkLines(funLine) {
     let rest = ''
@@ -247,7 +277,7 @@ function mkLines(funLine) {
         }
     }
     let put = (s) => {
-        let ls = `${rest}${s}`.split('\n')
+        let ls = `${rest}${s}`.split(/[\r\n]/)
         rest = ls.pop()
         ls.forEach(give)
     }
@@ -361,10 +391,11 @@ function cleanStaleWork(fdRoot) {
 }
 
 
-//deleteWorkAborted, 取消後刪除工作夾: 占用類錯誤可能持續逾fsDeleteFolderSafe預設之0.3秒, 故改以不阻塞之等待重試, 仍刪不掉則忽略並留待之後調用的殘留清理
+//deleteWorkAborted, 取消後刪除工作夾: 占用類錯誤可能持續逾fsDeleteFolderSafe預設之0.3秒, 故改以不阻塞之等待重試, 其他錯誤不重試; 仍刪不掉則忽略並留待之後調用的殘留清理
 async function deleteWorkAborted(fdWork) {
     for (let i = 0; i &lt; N_DEL_MAX; i++) {
-        if (fsDeleteFolderSafe(fdWork, { retries: 0 }).error === undefined) {
+        let code = get(fsDeleteFolderSafe(fdWork, { retries: 0 }), 'error.code')
+        if (!CODES_DEL_BUSY.includes(code)) { //已刪除者無error
             return
         }
         await delay(MS_DEL_WAIT)
@@ -432,6 +463,7 @@ async function runInWork(signal, fun) {
  * 就位時先於fp之同夾寫入暫存檔再改名取代，失敗或中斷時既有之fp不變；
  * 同一行程內有較晚開始而fp為同一位置之調用時(例如逾時後重試)，較早之調用不寫入fp並以[superseded] reject，不論較晚之調用是否成功；不同行程之間不協調；
  * fp之實際位置(上層資料夾之連結與fp本身之連結)於調用當時定案，下載期間連結改指他處者仍寫入調用當時之位置；
+ * 以分段供應之來源(HLS、DASH)有片段重試後仍取不到者，不存下不完整之檔案，以[fragmentMissing] reject，見opt.skipMissingFragments；
  * 不讀使用者之yt-dlp設定檔；不設整體逾時，需要限時或取消者給opt.signal，例如AbortSignal.timeout(毫秒)
  *
  * @param {String} url 輸入網址字串，不得為空白，支援網站種類詳見yt-dlp；以-開頭之字串亦視為網址，不會被當成yt-dlp選項
@@ -439,10 +471,11 @@ async function runInWork(signal, fun) {
  * @param {Object} [opt={}] 輸入設定物件，須為一般物件，只讀其自有屬性，非一般物件視為未給，預設{}
  * @param {Function} [opt.funProg=null] 輸入回傳進度函數，傳入參數為prog代表進度百分比、nn代表當前已下載ts檔案數量、na代表全部須下載ts檔案數量，影音分軌者nn與na為已開始下載之各軌之和(故na可能於下一軌開始時增加，prog不倒退)，無片段資訊時nn為百分比、na為100；不影響下載：拋錯或回傳之Promise被拒時，下載與其後之回報照常，每次下載只以console.log印出第1次之失敗(固定訊息，附遮蔽後之原錯誤)，故不能以拋錯中止下載；非函數或讀取拋錯者視為未給，預設null
  * @param {Integer} [opt.maxRes=null] 輸入畫質上限正整數，單位px，即一般所稱720p之720，為畫面短邊之像素數(直式影片為寬)；給予時取不逾此值之最高畫質，全部格式皆逾此值者取其中最低者，來源未提供畫質資訊者不受影響；未給或非正整數者取最高畫質，預設null
+ * @param {Boolean} [opt.skipMissingFragments=false] 輸入來源缺片段時是否仍存下其餘片段，須為true才生效；false者，來源所列之片段(HLS之播放清單，DASH之SegmentTimeline、SegmentList)缺任一段即終止下載並以[fragmentMissing] reject，既有之fp不變；DASH之清單只給編號規則與片長者，片段數為依各Period之片長推算所得，某一軌於其Period之最末連續數段回404視為該軌於該Period到此為止而不算缺段，其餘同前；true者不判定，缺片段之檔案亦存為fp並resolve；非布林值或讀取拋錯者視為未給，預設false
  * @param {AbortSignal} [opt.signal=null] 輸入取消用之AbortSignal，中止時終止yt-dlp與其子孫程序(含ffmpeg)並於其結束後刪除工作夾，再以signal.reason(原值，可為任何型別)reject，請以signal.aborted判斷是否為取消；呼叫時已中止者不取執行檔、不建立工作夾亦不登記輸出位置；取得執行檔期間中止者立即reject，取得之工作由各調用共用故照常做完；檔案就位之前中止者fp原有之檔不變，就位之後(含最後一次opt.funProg內)才中止者照常resolve；中止後不再呼叫opt.funProg；同一signal可供多次調用共用，結束後不留監聽；限時可用AbortSignal.timeout(毫秒)；未給或null為不可取消，給了而非AbortSignal或讀取拋錯者以[invalidSignal] reject，預設null
- * @param {Boolean} [opt.debug=false] 輸入是否於opt.funProg、opt.maxRes為非預期之輸入時輸出警告，須為true才生效，警告不含傳入之值，同一行程各選項只警告一次，預設false
+ * @param {Boolean} [opt.debug=false] 輸入是否於opt.funProg、opt.maxRes、opt.skipMissingFragments為非預期之輸入時輸出警告，須為true才生效，警告不含傳入之值，同一行程各選項只警告一次，預設false
  * @param {Function} [opt.funLog=null] 輸入警告輸出函數，格式為(msg, { fn, reason, key })=>{}，未給則用console.warn，預設null
- * @returns {Promise} 回傳Promise，resolve回傳成功訊息，因opt.signal取消者reject回傳signal.reason原值，其餘reject回傳錯誤訊息字串，首行固定為`[代碼] 說明與處置`供調用方判斷錯誤類型，代碼可為osNotSupported、invalidUrl、invalidFp、invalidSignal、exeNotReady、workFolderFailed、outputNotFound、remuxFailed、superseded、copyFailed，以及yt-dlp執行失敗時由parseDlpError分類之unsupportedUrl、unavailable、botCheck、remuxFailed、sslFailed、dnsFailed、connectFailed、http403、http404、httpError、dlpFailed、execFailed；次行起為細節，yt-dlp執行失敗時依序為下載進度(有fragment資訊時)與yt-dlp之ERROR、WARNING原文，其餘只含固定詞彙與錯誤碼，不含路徑與檔案內容
+ * @returns {Promise} 回傳Promise，resolve回傳成功訊息，因opt.signal取消者reject回傳signal.reason原值，其餘reject回傳錯誤訊息字串，首行固定為`[代碼] 說明與處置`供調用方判斷錯誤類型，代碼可為osNotSupported、invalidUrl、invalidFp、invalidSignal、exeNotReady、workFolderFailed、fragmentMissing、outputNotFound、remuxFailed、superseded、copyFailed，以及yt-dlp執行失敗時由parseDlpError分類之unsupportedUrl、unavailable、botCheck、remuxFailed、sslFailed、dnsFailed、connectFailed、http403、http404、httpError、dlpFailed、execFailed；次行起為細節，yt-dlp執行失敗時依序為下載進度(有fragment資訊時)與yt-dlp之ERROR、WARNING原文，fragmentMissing時依序為下載進度(有fragment資訊時)與各軌所缺片段之編號及HTTP狀態，其餘只含固定詞彙與錯誤碼，不含路徑與檔案內容
  * @example
  * import fs from 'fs'
  * import WDwloadDlp from './src/WDwloadDlp.mjs'
@@ -512,14 +545,10 @@ async function WDwloadDlp(url, fp, opt = {}) {
         return Promise.reject(`[invalidFp] ${errFp}`)
     }
 
-    //funProg, 只讀opt之自有屬性且只讀1次, 非函數或讀取拋錯者視為未給(null); 列於keys使其先於opt.debug被讀; 於必給參數之檢測後才讀(同dwloadSubtitle), 使無效之呼叫不讀opt亦不警告
-    let rd = getOptReader('w-dwload-dlp WDwloadDlp', opt, { keys: ['funProg', 'maxRes', 'signal'] })
-    let funProg = rd('funProg', null, isfun, 'a function', 'none')
+    //opt, 只讀其自有屬性且各鍵只讀1次, 列於keys者先於opt.debug被讀; 於必給參數之檢測後才讀(同dwloadSubtitle), 使無效之呼叫不讀opt亦不警告
+    let rd = getOptReader('w-dwload-dlp WDwloadDlp', opt, { keys: ['funProg', 'maxRes', 'skipMissingFragments', 'signal'] })
 
-    //maxRes, 畫質上限, 非正整數者視為未給(null); 不用ispint: 其視Infinity為整數
-    let maxRes = rd('maxRes', null, (v) => iseint(v, { min: 1 }), 'a positive integer', 'none')
-
-    //signal, 呼叫時已取消者不登記, 故不使同一fp較早之調用成為[superseded]
+    //signal, 先於其餘選項判定, 使被拒絕之呼叫不印其餘選項之警告(每行程各只1次); 呼叫時已取消者不登記, 故不使同一fp較早之調用成為[superseded]
     let { signal, error } = readSignal(rd)
     if (error !== '') {
         return Promise.reject(error)
@@ -528,10 +557,19 @@ async function WDwloadDlp(url, fp, opt = {}) {
         return Promise.reject(signal.reason)
     }
 
+    //funProg, 非函數或讀取拋錯者視為未給(null)
+    let funProg = rd('funProg', null, isfun, 'a function', 'none')
+
+    //maxRes, 畫質上限, 非正整數者視為未給(null); 不用ispint: 其視Infinity為整數
+    let maxRes = rd('maxRes', null, (v) => iseint(v, { min: 1 }), 'a positive integer', 'none')
+
+    //skipMissing, true者不判定來源是否缺片段, 缺者略過而存下其餘
+    let skipMissing = rd('skipMissingFragments', false, isbol, 'a boolean', 'false')
+
     //target, 於檢測後、任何等待之前登記, 使序號即調用之先後
     let target = enterTarget(fpAbs)
     try {
-        return await dwloadToTarget(url, target, funProg, maxRes, signal)
+        return await dwloadToTarget(url, target, funProg, maxRes, skipMissing, signal)
     }
     finally {
         target.leave()
@@ -541,7 +579,7 @@ async function WDwloadDlp(url, fp, opt = {}) {
 
 
 //dwloadToTarget, 取得執行檔後於本次之工作夾內下載, 並就位至登記之位置
-async function dwloadToTarget(url, target, funProg, maxRes, signal) {
+async function dwloadToTarget(url, target, funProg, maxRes, skipMissing, signal) {
     let errTemp = null
 
     //fpExeDlp, fpExeFfmpeg, 經ensureBins取得yt-dlp.exe與ffmpeg.exe(快取、鏡像或GitHub, 皆依清單校驗), 首次使用才下載, 離線與內網之用法見README〈外部執行檔〉
@@ -570,9 +608,26 @@ async function dwloadToTarget(url, target, funProg, maxRes, signal) {
         return Promise.reject(signal.reason)
     }
 
-    return runInWork(signal, (fdWork) => {
-        return dwloadInWork(url, target, funProg, maxRes, signal, fpExeDlp, fpExeFfmpeg, fdWork)
-    })
+    //skipMissing者不判定缺片段, 只有使用者之signal可終止yt-dlp
+    if (skipMissing) {
+        return runInWork(signal, (fdWork) => {
+            return dwloadInWork(url, target, funProg, maxRes, signal, null, fpExeDlp, fpExeFfmpeg, fdWork)
+        })
+    }
+
+    //link, 其後至結束皆以link.signal判斷是否已中止(使用者取消或缺片段)
+    let link = linkAbort(signal)
+    try {
+        return await runInWork(link.signal, (fdWork) => {
+            return dwloadInWork(url, target, funProg, maxRes, link.signal, link.stop, fpExeDlp, fpExeFfmpeg, fdWork)
+        })
+    }
+    catch (err) {
+        return Promise.reject(isAborted(signal) ? signal.reason : err) //因缺片段而終止之期間使用者亦取消者, 以取消為準
+    }
+    finally {
+        link.unlink()
+    }
 
 }
 
@@ -585,8 +640,24 @@ function strCopyFailed(rc) {
 }
 
 
+//readFragments, 由工作夾內fnFragments取得輸出檔名為fn之軌的片段陣列, 取不到者回傳null; 影音分軌者之檔名為dl.f&lt;format_id>.&lt;副檔名>
+//多部影片者每部各附加1列, 正在下載者為最後1列
+function readFragments(fdWork, fn) {
+    let r = fsReadText(path.join(fdWork, fnFragments))
+    let line = r.error === undefined ? r.success.trim().split('\n').pop() : ''
+    let vs = null
+    try {
+        vs = JSON.parse(line)
+    }
+    catch (err) {} //無此檔或內容無法解析
+    let t = filter(get(vs, 1), (v) => fn.startsWith(`${fnAny}.f${get(v, 'format_id')}.`))[0]
+    return get(t || get(vs, 0), 'fragments', null)
+}
+
+
 //dwloadInWork, 於工作夾fdWork內執行yt-dlp下載, 並把結果檔就位至登記之位置; 不負責建立與刪除工作夾
-async function dwloadInWork(url, target, funProg, maxRes, signal, fpExeDlp, fpExeFfmpeg, fdWork) {
+//stop為自行中止signal之函數, 來源缺片段時用以終止yt-dlp(規則R14); 為null者不判定缺片段
+async function dwloadInWork(url, target, funProg, maxRes, signal, stop, fpExeDlp, fpExeFfmpeg, fdWork) {
 
     //emitProg, 回報進度: funProg(入口已限定為函數或null)拋出任何值或回傳之Promise被拒皆由evEmit攔下, 不影響下載與其後之回報(規則R9); 每次下載只印第1次之失敗, 所附之原錯誤經遮蔽(url整串與其查詢值)
     let diag = getDiag({ logDetail: true }, { secrets: () => getDiagSecrets({ urls: url }, { queryValues: 'all' }) })
@@ -849,20 +920,37 @@ async function dwloadInWork(url, target, funProg, maxRes, signal, fpExeDlp, fpEx
 
     }
 
+    //watch, 由yt-dlp與ffmpeg之輸出判定來源是否缺片段, 一經確定即終止, 不把其餘片段重試到底; 中止之原因即reject之字串, 其後同取消者處置
+    let watch = stop === null ? null : watchFragments({ getFragments: (fn) => readFragments(fdWork, fn) })
+    let strMissing = (ended) => parseDlpError('', { missing: watch.getMissing(ended), nnf, naf })
+    let watchLine = (put) => (line) => {
+        if (watch !== null &amp;&amp; !isAborted(signal) &amp;&amp; watch[put](line)) {
+            stop(strMissing(false))
+        }
+    }
+    let watchOut = watchLine('putOut')
+
     //outLines, stdout以整列解析: 每次收到者可能為多列, 亦可能於列中或多位元組字元中切開(後者由execProcess接好)
-    let outLines = mkLines(parseLine)
+    let outLines = mkLines((line) => {
+        parseLine(line)
+        watchOut(line)
+    })
 
     //stderr, yt-dlp之ERROR與WARNING皆輸出於stderr, 收集供失敗時提取錯誤; 全部收齊後才由parseDlpError分列, 故不受切開之位置影響
+    //errLines, 另以整列判定ffmpeg有無略過片段(yt-dlp改以ffmpeg下載者)
     let stderr = ''
+    let errLines = mkLines(watchLine('putErr'))
     let cbStderr = (msg) => {
         stderr += msg
+        errLines.put(msg)
     }
 
     //cmdDl
     //-o, 帶副檔名之範本使yt-dlp寫出之檔名反映其實際容器; --merge-output-format, 影音分軌者合併為mp4; --remux-video, 單一格式而非mp4者換為mp4(只換容器, 不重新編碼), 已為mp4者不動
     //-S res:N, 以畫質為第一排序: 取短邊不逾N之最高者, 皆逾N者取最低者(不會因此無格式可用而失敗); 未給opt.maxRes者不加, 沿用yt-dlp預設之最高畫質
+    //--print-to-file, 開始下載前寫出各軌之片段清單(見fnFragments); 不判定缺片段者不加
     //--, 其後一律視為網址; url以-開頭時(例如'--version'、'--exec=...')若不隔開會被yt-dlp當成選項(選項注入), 故url須置於--之後
-    let cmdDl = [...argsBase, '-o', `${fnAny}.%(ext)s`, '--merge-output-format', 'mp4', '--remux-video', 'mp4', '--ffmpeg-location', fpExeFfmpeg, ...(maxRes === null ? [] : ['-S', `res:${cint(maxRes)}`]), '--', url] //execProcess預設使用spawn不須雙引號括住
+    let cmdDl = [...argsBase, '-o', `${fnAny}.%(ext)s`, '--merge-output-format', 'mp4', '--remux-video', 'mp4', '--ffmpeg-location', fpExeFfmpeg, ...(maxRes === null ? [] : ['-S', `res:${cint(maxRes)}`]), ...(watch === null ? [] : ['--print-to-file', tmplFragments, fnFragments]), '--', url] //execProcess預設使用spawn不須雙引號括住
     // console.log('cmdDl', cmdDl)
 
     //execProcess
@@ -872,8 +960,9 @@ async function dwloadInWork(url, target, funProg, maxRes, signal, fpExeDlp, fpEx
             raw = isAborted(signal) ? '' : String(err) //取消者之err為signal.reason, 可為任何值而不一定能轉為字串
         })
     outLines.end()
+    errLines.end()
 
-    //check, 取消者不經parseDlpError; 此後至就位皆無等待, 故不須再查
+    //check, 取消者與因缺片段而終止者不經以下之分類; 此後至就位皆無等待, 故不須再查
     if (isAborted(signal)) {
         return Promise.reject(signal.reason)
     }
@@ -881,6 +970,11 @@ async function dwloadInWork(url, target, funProg, maxRes, signal, fpExeDlp, fpEx
     //check, parseDlpError由stderr提取ERROR並分類, 不再回傳含大量進度列之完整輸出
     if (raw !== null) {
         return Promise.reject(parseDlpError(stderr, { url, raw, nnf, naf }))
+    }
+
+    //check, 下載已結束才能判定者(DASH之某一軌最末所缺者是否為該軌結尾)
+    if (watch !== null &amp;&amp; watch.getMissing(true) !== '') {
+        return Promise.reject(strMissing(true))
     }
 
     //fnOut, 結果檔名
@@ -1013,15 +1107,18 @@ async function dwloadSubtitle(url, opt = {}) {
         return Promise.reject('[invalidUrl] url is not an effective string')
     }
 
-    //langs, signal
+    //signal, langs, 先判定signal(同WDwloadDlp)
     let rd = getOptReader('w-dwload-dlp dwloadSubtitle', opt, { keys: ['langs', 'signal'] })
-    let langs = parseLangs(rd)
     let { signal, error } = readSignal(rd)
     if (error !== '') {
         return Promise.reject(error)
     }
+    if (isAborted(signal)) {
+        return Promise.reject(signal.reason)
+    }
+    let langs = parseLangs(rd)
 
-    //fpExeDlp, 只下載字幕不須合併或轉檔, 故不取ffmpeg.exe; 呼叫時已取消者untilAbort不取執行檔
+    //fpExeDlp, 只下載字幕不須合併或轉檔, 故不取ffmpeg.exe
     let fpExeDlp = ''
     try {
         let binsDlp = await untilAbort(signal, () => ensureBins({ names: fnExeDlp }))
@@ -1155,7 +1252,7 @@ export default WDwloadDlp
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Thu Dec 31 2026 21:36:12 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
+    Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a> on Sat Jan 02 2027 22:05:14 GMT+0800 (台北標準時間) using the <a href="https://github.com/clenemt/docdash">docdash</a> theme.
 </footer>
 
 <script>prettyPrint();</script>
